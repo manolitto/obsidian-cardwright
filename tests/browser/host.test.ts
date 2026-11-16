@@ -97,6 +97,19 @@ describe("pinImages", () => {
     expect(front).not.toContain("blob:");
   });
 
+  it("hands back a picture the face hides without its bytes", async () => {
+    const hidden = `<div style="display:none">${picture(PNG)}</div>`;
+    host = mountLayoutHost(document, "pin", `${BASELINE.stylesheet}\n${TYPE}`, [
+      faceHtml({ body: picture(SVG) + hidden }),
+    ]);
+    await waitForSettledLayout(host.root);
+    await host.pinImages();
+    const [front] = host.faces();
+    expect(front).toContain(`src="${SVG}"`);
+    expect(front).not.toContain(PNG);
+    expect(front!.match(/<img/g)).toHaveLength(2);
+  });
+
   it("swaps a string's base64 pictures for the same blob URLs", async () => {
     host = mountLayoutHost(document, "pin", `${BASELINE.stylesheet}\n${TYPE}`, [
       faceHtml({ body: picture(PNG) }),

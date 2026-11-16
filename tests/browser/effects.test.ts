@@ -65,7 +65,7 @@ describe("fadeEdges", () => {
     const [img] = await mounted(
       `<img class="fade-edges" src="${solid(200, 100)}" style="display:block; width:50px">`
     );
-    expect(img!.src).toMatch(/^data:image\/png;base64,/);
+    expect(img!.src).toMatch(/^data:image\/webp;base64,/);
     const out = await pixels(img!);
     expect([out.width, out.height]).toEqual([200, 100]);
     // A corner pixel is sampled half a pixel into the gradient, so "clear"

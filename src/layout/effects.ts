@@ -42,7 +42,18 @@ export function readFade(img: HTMLImageElement): number {
 }
 
 /**
- * Bake the fade into one picture and put it back as a PNG data URI, its
+ * How the faded picture is encoded. It keeps an alpha channel, so not
+ * JPEG; lossy WebP at this quality is indistinguishable at card size and
+ * about a fifth of the PNG, which matters because the picture rides in the
+ * settled HTML once per face that shows it, and a deck's export document is
+ * every face in one string. A browser that cannot encode WebP hands back a
+ * PNG instead, which is equally valid.
+ */
+const FADE_TYPE = "image/webp";
+const FADE_QUALITY = 0.9;
+
+/**
+ * Bake the fade into one picture and put it back as a data URI, its
  * size unchanged. Resolves once the new picture has decoded, so a
  * measurement taken next sees the final box. A picture that has not
  * loaded, has no pixels, or is set to fade nothing is left alone.
@@ -80,7 +91,7 @@ export async function fadeImage(img: HTMLImageElement): Promise<void> {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  img.src = canvas.toDataURL("image/png");
+  img.src = canvas.toDataURL(FADE_TYPE, FADE_QUALITY);
   try {
     await img.decode();
   } catch {

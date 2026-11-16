@@ -37,7 +37,12 @@ export interface LayoutHost {
    * HTML form, and it is short anyway.
    */
   pin(html: string): string;
-  /** Every face's `.card-root` in print order, as HTML, wrappers dropped, pictures as data URIs again. */
+  /**
+   * Every face's `.card-root` in print order, as HTML, wrappers dropped,
+   * pictures as data URIs again. A picture the settled face does not show
+   * — a candidate's copy its CSS hides — loses its `src`: its bytes would
+   * ride along in every face and every export for nothing.
+   */
   faces(): string[];
   /** Take the host off the page. */
   remove(): void;
@@ -114,6 +119,11 @@ export function mountLayoutHost(
       for (let i = 0; i < wrappers.length; i++) {
         const cardRoot = wrappers[i]!.querySelector(".card-root");
         if (!cardRoot) continue;
+        const imgs = cardRoot.querySelectorAll("img[src]");
+        for (let j = 0; j < imgs.length; j++) {
+          const img = imgs[j]!;
+          if (img.getClientRects().length === 0) img.removeAttribute("src");
+        }
         let html = cardRoot.outerHTML;
         for (const [url, uri] of pinned) html = html.split(url).join(uri);
         out.push(html);

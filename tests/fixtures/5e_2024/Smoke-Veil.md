@@ -3,7 +3,7 @@
 A second-level spell with concentration and an area: the fixture with
 no higher-level line. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: spell

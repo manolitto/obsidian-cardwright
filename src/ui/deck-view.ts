@@ -20,7 +20,7 @@ import { t } from "./strings";
  * or the reader would not have asked.
  */
 
-export const DECK_VIEW_TYPE = "cardsmith-deck-preview";
+export const DECK_VIEW_TYPE = "cardwright-deck-preview";
 
 /** CSS pixels per millimetre at the 96 dpi a browser renders `mm` at. */
 const PX_PER_MM = 96 / 25.4;

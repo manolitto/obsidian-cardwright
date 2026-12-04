@@ -1,12 +1,12 @@
 {
-  "name": "obsidian-cardsmith",
+  "name": "obsidian-cardwright",
   "version": "0.9.24",
   "description": "Generate print-ready, double-sided card decks from your notes — board game components, RPG reference cards, or any deck you print.",
   "main": "main.js",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/manolitto/obsidian-cardsmith.git"
+    "url": "git+https://github.com/manolitto/obsidian-cardwright.git"
   },
   "keywords": [
     "obsidian",

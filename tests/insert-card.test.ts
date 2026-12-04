@@ -283,7 +283,7 @@ describe("the pictures a sample links", () => {
   it("are matched by file name, and a description's example is not one", async () => {
     const system = await loadedSystem("dragonbane");
     const block = [
-      "```cardsmith",
+      "```cardwright",
       "data:",
       "  # A picture, e.g. `[[Medaillon.png]]`.",
       "  artwork: '[[Nebelkraehe.jpg]]'",

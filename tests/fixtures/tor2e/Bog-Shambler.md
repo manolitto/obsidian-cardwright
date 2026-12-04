@@ -31,7 +31,7 @@ section — with the captions from the `en` table. The deck prints `de`
 and leaves it out. This section is a property nobody binds and stays
 off the card.
 
-```cardsmith
+```cardwright
 card:
   system: tor2e
   card-type: npc

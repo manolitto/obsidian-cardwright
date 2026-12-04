@@ -109,7 +109,7 @@ describe("the repository download", () => {
       1, 2,
     ]);
     expect(urls).toEqual([
-      "https://raw.githubusercontent.com/manolitto/obsidian-cardsmith/1.2.3/resources/systems/5e_2014/assets/samples/Ember%20Lance.png",
+      "https://raw.githubusercontent.com/manolitto/obsidian-cardwright/1.2.3/resources/systems/5e_2014/assets/samples/Ember%20Lance.png",
     ]);
   });
 });

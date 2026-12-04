@@ -1,6 +1,6 @@
 # Settings
 
-*Settings → Cardsmith* has two parts: the systems your cards can be
+*Settings → Cardwright* has two parts: the systems your cards can be
 rendered with, and four preferences.
 
 ## Systems
@@ -36,7 +36,7 @@ links*. The plugin reads them either way.
 ### Copying a bundled system into the vault
 
 *Copy into vault* on a bundled system's row writes every file of the
-system into a folder of the vault — `cardsmith/<id>` by default — so the
+system into a folder of the vault — `cardwright/<id>` by default — so the
 copy is yours to edit: change a colour, add a card type, swap a font.
 The system's sample pictures are downloaded from the plugin's GitHub
 repository for the copy; without a connection the copy fails and writes
@@ -49,7 +49,7 @@ nothing. The dialog asks for three things:
   off in favour of the copy: your notes keep saying `system: dragonbane`
   and render from the copy from now on. Choose a new id, and both stay
   on; the plugin then offers to rewrite the notes that name the old id in
-  their `cardsmith` or `cardsmith-deck` block, and only that line.
+  their `cardwright` or `cardwright-deck` block, and only that line.
 
 A copy stops receiving the plugin's updates: what a later release changes
 in the bundled system does not reach a folder you own. That is the point

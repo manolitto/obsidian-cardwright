@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: creature

@@ -7,7 +7,7 @@ past one face but not past one and a half — two fronts' worth, so a third
 front pads the count and the type grows to fill it. Invented for this
 deck, not a creature of any published bestiary.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: creature

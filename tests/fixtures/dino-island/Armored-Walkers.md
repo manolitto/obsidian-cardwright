@@ -5,7 +5,7 @@ Selected Taxonomy, the moves as a die-bulleted list, the illustration on
 the back. The deck prints `de` and leaves it out. Invented for this
 deck — a family of no published bestiary.
 
-```cardsmith
+```cardwright
 card:
   system: dino-island
   card-type: taxonomy

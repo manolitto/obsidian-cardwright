@@ -3,7 +3,7 @@
 No `card-type-label`: the back shows the game's name alone, and no `reference`
 on the front.
 
-```cardsmith
+```cardwright
 card:
   system: simple
   card-type: simple

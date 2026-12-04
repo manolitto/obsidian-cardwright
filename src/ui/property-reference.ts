@@ -98,7 +98,7 @@ export class PropertyReferenceModal extends Modal {
 
   private insert(mode: InsertMode): void {
     if (!this.target) {
-      new Notice(`Cardsmith: ${t("reference.no-editor")}`);
+      new Notice(`Cardwright: ${t("reference.no-editor")}`);
       return;
     }
     const block = this.block(mode);
@@ -109,7 +109,7 @@ export class PropertyReferenceModal extends Modal {
         ({ unavailable }) => {
           if (unavailable.length === 0) return;
           new Notice(
-            `Cardsmith: ${t("insert.pictures-unavailable", { names: unavailable.join(", ") })}`,
+            `Cardwright: ${t("insert.pictures-unavailable", { names: unavailable.join(", ") })}`,
             10000
           );
         }
@@ -121,7 +121,7 @@ export class PropertyReferenceModal extends Modal {
 
   private async copy(): Promise<void> {
     await navigator.clipboard.writeText(this.block("sample"));
-    new Notice(`Cardsmith: ${t("reference.copied")}`);
+    new Notice(`Cardwright: ${t("reference.copied")}`);
   }
 
   private block(mode: InsertMode): string {

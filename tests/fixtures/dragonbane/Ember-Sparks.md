@@ -5,7 +5,7 @@ spell block, Rank to Duration — and no English original on the left
 edge, because the card is the original. The deck prints `de` and leaves
 it out. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: rule

@@ -4,7 +4,7 @@ The same people in English: the name picks the dwarf's face through the
 English pattern, the trait and the table of names under the `en`
 captions. Out of the German deck. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: mini-d20
   card-type: heritage

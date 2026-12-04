@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: tor2e
   card-type: npc

@@ -13,7 +13,7 @@ describe("the renderer", () => {
     const diagnostics = collectDiagnostics();
     const note = parseNote(
       [
-        "```cardsmith",
+        "```cardwright",
         "card:",
         "  system: dragonbane",
         "  card-type: roll-table",

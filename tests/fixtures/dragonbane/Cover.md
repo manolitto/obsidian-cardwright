@@ -19,7 +19,7 @@ Dragonbane is a trademark of Fria Ligan AB. This deck is fan material.
 
 The same cover in English — the note is the card, everything before the first `##` heading — with the `en` back caption. The deck prints `de` and leaves it out. This section is a property nobody binds, so it stays off the card.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: generic

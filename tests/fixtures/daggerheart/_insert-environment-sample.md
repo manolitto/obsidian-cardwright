@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: daggerheart
   card-type: environment

@@ -23,7 +23,7 @@ export function repositoryDownload(
   version: string,
   get: (url: string) => Promise<ArrayBuffer>
 ): Download {
-  const base = `https://raw.githubusercontent.com/manolitto/obsidian-cardsmith/${encodeURIComponent(version)}/resources/systems`;
+  const base = `https://raw.githubusercontent.com/manolitto/obsidian-cardwright/${encodeURIComponent(version)}/resources/systems`;
   return async (path) => {
     const url = `${base}/${path.split("/").map(encodeURIComponent).join("/")}`;
     return new Uint8Array(await get(url));

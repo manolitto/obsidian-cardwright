@@ -3,7 +3,7 @@
 A cantrip: "Evocation Cantrip", the school before the word, and the
 Cantrip Upgrade after the text. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: spell

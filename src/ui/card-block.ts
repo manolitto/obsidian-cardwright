@@ -18,7 +18,7 @@ import { mountPreview, previewFaces } from "./preview-mount";
 import { t, uiLanguage } from "./strings";
 
 /*
- * The `cardsmith` block in reading view and live preview: the note's
+ * The `cardwright` block in reading view and live preview: the note's
  * cards, one shown at a time, laid out and mounted at the display height.
  *
  * The block is the note's declaration, but the card is the whole note —
@@ -61,7 +61,7 @@ export interface CardBlockContext {
   paperBackground(): PaperBackground;
 }
 
-/** The processor `registerMarkdownCodeBlockProcessor("cardsmith", …)` takes. */
+/** The processor `registerMarkdownCodeBlockProcessor("cardwright", …)` takes. */
 export function cardBlockProcessor(context: CardBlockContext) {
   return (source: string, el: HTMLElement, ctx: MarkdownPostProcessorContext): void => {
     const block = { source, line: () => ctx.getSectionInfo(el)?.lineStart };

@@ -11,7 +11,7 @@ range: melee
 damage: 2 phy
 ---
 
-```cardsmith
+```cardwright
 card:
   system: daggerheart
   card-type: adversary

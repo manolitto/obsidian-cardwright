@@ -2,7 +2,7 @@
 | ---- | ------ |
 |      |        |
 
-```cardsmith
+```cardwright
 card:
   system: dftq
   card-type: prompt

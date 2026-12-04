@@ -3,7 +3,7 @@
 The same single entry in English, with the zine's question as its
 heading. The deck prints `de` and leaves it out. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: dino-island
   card-type: roll-table

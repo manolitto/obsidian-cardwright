@@ -201,7 +201,7 @@ async function render(text: string, system: string) {
 
 const block = (system: string, cardType: string, data: string) =>
   [
-    "```cardsmith",
+    "```cardwright",
     "card:",
     `  system: ${system}`,
     `  card-type: ${cardType}`,
@@ -249,7 +249,7 @@ describe("a card with a tracker", () => {
       "| Stab | 3 |",
       "| Ring |  |",
       "",
-      "```cardsmith",
+      "```cardwright",
       "card:",
       "  system: simple",
       "table:",

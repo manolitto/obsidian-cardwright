@@ -1,4 +1,4 @@
-```cardsmith-deck
+```cardwright-deck
 system: dragonbane
 card-type: [gear, creature]
 

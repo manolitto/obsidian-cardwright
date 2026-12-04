@@ -5,7 +5,7 @@ attack table headed the way the Rules head it. The deck prints `de` and
 leaves it out. Invented for this deck — not a creature of any published
 bestiary.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: creature

@@ -4,7 +4,7 @@ The same archetype in English: its name picks the hood through the
 English pattern, the level-1 stats and the skill bonuses under the `en`
 captions. Out of the German deck. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: mini-d20
   card-type: archetype

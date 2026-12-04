@@ -133,8 +133,8 @@ describe("buildDeck over the fixture folders", () => {
     const { built } = await build(
       "dragonbane",
       deck.text.replace(
-        "```cardsmith-deck\n",
-        "```cardsmith-deck\nfold: cover\nhinge: { gap: 3 }\n"
+        "```cardwright-deck\n",
+        "```cardwright-deck\nfold: cover\nhinge: { gap: 3 }\n"
       )
     );
     expect(built.cards.every((c) => c.hinge?.gap === 3)).toBe(true);
@@ -176,7 +176,7 @@ describe("buildDeck over the fixture folders", () => {
   it("applies a card-copies override and warns about one that names nothing", async () => {
     const { built, diagnostics } = await build(
       "simple",
-      "```cardsmith-deck\nsystem: simple\ncard-copies:\n  - { name: linked-reference, copies: 3 }\n  - { name: Nobody, copies: 2 }\n```"
+      "```cardwright-deck\nsystem: simple\ncard-copies:\n  - { name: linked-reference, copies: 3 }\n  - { name: Nobody, copies: 2 }\n```"
     );
     expect(names(built.cards).filter((n) => n === "linked-reference")).toHaveLength(3);
     expect(built.cards).toHaveLength(10);
@@ -186,7 +186,7 @@ describe("buildDeck over the fixture folders", () => {
   it("prints a deck of two card sizes, each size on sheets of its own, the paper one way round", async () => {
     const deck = await deckNote("dragonbane");
     const built = await buildDeck(
-      "```cardsmith-deck\nsystem: dragonbane\ncard-languages: de\npaper-size: A4\n```",
+      "```cardwright-deck\nsystem: dragonbane\ncard-languages: de\npaper-size: A4\n```",
       deck.path,
       fixtureDeckSource,
       systems,
@@ -216,7 +216,7 @@ describe("buildDeck over the fixture folders", () => {
     const { built, diagnostics } = await build(
       "simple",
       [
-        "```cardsmith-deck",
+        "```cardwright-deck",
         "system: simple",
         "notes:",
         "  - Rope of Climbing",
@@ -238,7 +238,7 @@ describe("buildDeck over the fixture folders", () => {
   it("prints a note as often as it is named, times its copies", async () => {
     const { built } = await build(
       "simple",
-      '```cardsmith-deck\nsystem: simple\ncopies: 2\nnotes: [Rope of Climbing, Cloak of the Marsh, "[[Rope of Climbing]]"]\n```'
+      '```cardwright-deck\nsystem: simple\ncopies: 2\nnotes: [Rope of Climbing, Cloak of the Marsh, "[[Rope of Climbing]]"]\n```'
     );
     expect(names(built.cards)).toEqual([
       ...Array<string>(2).fill("Cloak of the Marsh"),
@@ -249,7 +249,7 @@ describe("buildDeck over the fixture folders", () => {
   it("adds the notes it names to its folder's, each once", async () => {
     const { built } = await build(
       "simple",
-      "```cardsmith-deck\nsystem: simple\nfolder: ../../fixtures/simple\nnotes: [Rope of Climbing]\n```"
+      "```cardwright-deck\nsystem: simple\nfolder: ../../fixtures/simple\nnotes: [Rope of Climbing]\n```"
     );
     expect(built.cards).toHaveLength(8);
   });
@@ -266,9 +266,9 @@ describe("buildDeck over the fixture folders", () => {
         document,
         collectDiagnostics()
       );
-    await expect(run("# Not a deck")).rejects.toThrow("no cardsmith-deck block");
+    await expect(run("# Not a deck")).rejects.toThrow("no cardwright-deck block");
     await expect(
-      run("```cardsmith-deck\nsystem: simple\ninclude-tags-all: nothing-has-this\n```")
+      run("```cardwright-deck\nsystem: simple\ninclude-tags-all: nothing-has-this\n```")
     ).rejects.toThrow("no cards");
   });
 
@@ -279,7 +279,7 @@ describe("buildDeck over the fixture folders", () => {
         Promise.resolve(
           ["Zwerg", "Elf"].map((name) => ({
             note: parseNote(
-              `\`\`\`cardsmith\ncard:\n  system: simple\ndata:\n  name: ${name}\n\`\`\``,
+              `\`\`\`cardwright\ncard:\n  system: simple\ndata:\n  name: ${name}\n\`\`\``,
               `Volk/${name}.md`,
               diagnostics
             )!,
@@ -289,7 +289,7 @@ describe("buildDeck over the fixture folders", () => {
       resolveNote: () => Promise.resolve(undefined),
     };
     const built = await buildDeck(
-      "```cardsmith-deck\nsystem: simple\ncopies: 2\n```",
+      "```cardwright-deck\nsystem: simple\ncopies: 2\n```",
       "Volk/Deck.md",
       memory,
       systems,

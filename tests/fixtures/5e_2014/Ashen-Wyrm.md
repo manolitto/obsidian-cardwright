@@ -6,7 +6,7 @@ throws one per ability, the proficiency bonus on the challenge line.
 The block shrinks to fit.
 Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: creature

@@ -5,7 +5,7 @@ cards, and the description runs onto a second one — well past the type
 floor, so the count holds on every platform. Invented for this
 deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: spell

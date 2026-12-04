@@ -3,7 +3,7 @@
 Every German card note in this folder — `Vial-of-Mist` and `Bog-Lurker`
 say `language: en` and stay out — the items first.
 
-```cardsmith-deck
+```cardwright-deck
 system: sw
 card-type: [item, monster]
 card-languages: de

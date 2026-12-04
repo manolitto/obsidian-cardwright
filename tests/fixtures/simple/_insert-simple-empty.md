@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: simple
   card-type: simple

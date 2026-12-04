@@ -5,7 +5,7 @@ says the language. `Humanoid` picks the cowled figure through the
 English pattern; the six-column stat block under the `en` captions. Out
 of the German deck. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: mini-d20
   card-type: bestiary

@@ -61,7 +61,7 @@ const NOTE = [
   "---",
   "# A card of system: dragonbane",
   "",
-  "```cardsmith",
+  "```cardwright",
   "card:",
   "  system: dragonbane",
   "  card-type: gear",
@@ -73,7 +73,7 @@ const NOTE = [
   "system: dragonbane",
   "```",
   "",
-  "```cardsmith-deck",
+  "```cardwright-deck",
   'system: "dragonbane" # the deck',
   "card-type: gear",
   "```",
@@ -102,15 +102,15 @@ describe("rewriteSystemId", () => {
 
   it("leaves another id, and a fence that never closes, alone", () => {
     expect(rewriteSystemId(NOTE, "simple", "x")).toBe(NOTE);
-    const open = "```cardsmith\ncard:\n  system: dragonbane\n";
+    const open = "```cardwright\ncard:\n  system: dragonbane\n";
     expect(rewriteSystemId(open, "dragonbane", "x")).toBe(
-      "```cardsmith\ncard:\n  system: x\n"
+      "```cardwright\ncard:\n  system: x\n"
     );
   });
 
   it("matches the id whatever its case, as the parser reads it", () => {
     const out = rewriteSystemId(
-      "```cardsmith\ncard:\n  system: Dragonbane\n```",
+      "```cardwright\ncard:\n  system: Dragonbane\n```",
       "dragonbane",
       "x"
     );
@@ -135,7 +135,7 @@ describe("entriesAfterCopy", () => {
       [other, bundled],
       "dragonbane",
       "dragonbane",
-      "cardsmith/dragonbane/dragonbane.yaml"
+      "cardwright/dragonbane/dragonbane.yaml"
     );
     expect(out).toEqual([
       other,
@@ -143,7 +143,7 @@ describe("entriesAfterCopy", () => {
       {
         type: "vault",
         id: "dragonbane",
-        path: "cardsmith/dragonbane/dragonbane.yaml",
+        path: "cardwright/dragonbane/dragonbane.yaml",
         active: true,
       },
     ]);
@@ -155,14 +155,14 @@ describe("entriesAfterCopy", () => {
       [bundled],
       "dragonbane",
       "dragonbane-mine",
-      "cardsmith/mine/dragonbane.yaml"
+      "cardwright/mine/dragonbane.yaml"
     );
     expect(out).toEqual([
       bundled,
       {
         type: "vault",
         id: "dragonbane-mine",
-        path: "cardsmith/mine/dragonbane.yaml",
+        path: "cardwright/mine/dragonbane.yaml",
         active: true,
       },
     ]);
@@ -245,7 +245,7 @@ describe("entriesAfterAdd", () => {
     const { entries, switchedOff } = entriesAfterAdd(
       [bundled, other, older, off],
       "simple",
-      "cardsmith/simple/simple.yaml"
+      "cardwright/simple/simple.yaml"
     );
     expect(switchedOff).toEqual([bundled, older]);
     expect(entries).toEqual([
@@ -253,7 +253,12 @@ describe("entriesAfterAdd", () => {
       other,
       { ...older, active: false },
       off,
-      { type: "vault", id: "simple", path: "cardsmith/simple/simple.yaml", active: true },
+      {
+        type: "vault",
+        id: "simple",
+        path: "cardwright/simple/simple.yaml",
+        active: true,
+      },
     ]);
     expect(findDuplicateActiveIds(entries)).toEqual([]);
   });

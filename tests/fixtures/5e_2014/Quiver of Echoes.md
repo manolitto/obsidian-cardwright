@@ -26,7 +26,7 @@ The quiver answers every arrow that leaves it. When you draw from it, the arrow 
 
 The quiver answers every arrow that leaves it. When you draw from it, the arrow you nocked last turn returns as an echo, grey and weightless, and flies true for as long as the song of the string lasts. The quiver answers every arrow that leaves it. When you draw from it, the arrow you nocked last turn returns as an echo, grey and weightless, and flies true for as long as the song of the string lasts. 
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: generic

@@ -2,7 +2,7 @@
 | ---- | -------- | -------- | ---- | ------------ | ------- | ----------- |
 |      |          |          |      |              |         |             |
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: roll-table

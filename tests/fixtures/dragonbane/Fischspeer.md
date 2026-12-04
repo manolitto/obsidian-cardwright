@@ -16,7 +16,7 @@ Buch: "[[Kampagnenbuch.pdf#page=12|Kampagnenbuch S. 12]]"
 ---
 #Ausrüstung #Waffe
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: gear

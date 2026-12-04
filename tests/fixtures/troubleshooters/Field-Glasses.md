@@ -4,7 +4,7 @@ The same gear kit in English: the picture, the contents, the trait and
 the story points under the `en` captions. The deck prints `de` and
 leaves it out. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: troubleshooters
   card-type: gear

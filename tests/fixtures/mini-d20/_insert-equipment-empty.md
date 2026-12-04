@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: mini-d20
   card-type: equipment

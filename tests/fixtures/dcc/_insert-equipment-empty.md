@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: dcc
   card-type: equipment

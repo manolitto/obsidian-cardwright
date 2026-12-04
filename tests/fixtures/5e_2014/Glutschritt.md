@@ -12,7 +12,7 @@ Als **Bonusaktion** kannst du dich bis zu 4,5 Meter weit an einen freien Ort tel
 
 Die Karte auf Deutsch, der Text aus einem Abschnitt `## Vorderseite` mit einer Tabelle und ohne Einleitung: `vorderseite` ist ein Alias, und eine Einleitung ist der kanonische `body` der ersten Eigenschaft des Platzes, gegen den eine über Alias erreichte Überschrift nicht ankommt. Ausgedacht für dieses Deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: generic

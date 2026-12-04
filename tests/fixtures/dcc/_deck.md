@@ -3,7 +3,7 @@
 Every German card note in this folder — `Haumesser` and `Stargazer` say
 `language: en` and stay out — occupations first.
 
-```cardsmith-deck
+```cardwright-deck
 system: dcc
 card-type: [occupation, equipment]
 card-languages: de

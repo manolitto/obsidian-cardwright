@@ -4,7 +4,7 @@ The same creature in English: the Bestiary's captions, the rarity pill
 matched through the English pattern, no English original in the footer.
 The deck prints `de` and leaves it out. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: creature

@@ -3,7 +3,7 @@
 Ein wundersamer Gegenstand auf Deutsch, der Einstimmung erfordert, mit
 Gewicht und Kosten. Für dieses Deck erfunden.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: item

@@ -4,7 +4,7 @@ A spell of the second level: the italic line spelt out from the level
 and the school, the four lines, concentration before the duration, the
 text and what a higher slot adds. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: spell

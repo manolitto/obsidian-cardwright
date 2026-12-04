@@ -9,9 +9,9 @@ import {
 } from "obsidian";
 import { DeckExporter, type ExportFormat } from "./export/exporter";
 import { VaultDeckSource } from "./deck/vault-source";
-import { CardsmithSettingTab } from "./settings/settings-tab";
+import { CardwrightSettingTab } from "./settings/settings-tab";
 import { reconcileSystemEntries } from "./settings/system-registry";
-import { DEFAULT_SETTINGS, type CardsmithSettings } from "./settings/types";
+import { DEFAULT_SETTINGS, type CardwrightSettings } from "./settings/types";
 import { CardRenderer } from "./render/renderer";
 import { VaultImageSource } from "./render/vault-images";
 import { repositoryDownload } from "./systems/bundled-source";
@@ -32,8 +32,8 @@ import { pickSystemAndCardType } from "./ui/pickers";
 import { PropertyReferenceModal } from "./ui/property-reference";
 import { resolveUiLanguage, setUiLanguage, t, uiLanguage } from "./ui/strings";
 
-export default class CardsmithPlugin extends Plugin {
-  override settings: CardsmithSettings = { ...DEFAULT_SETTINGS };
+export default class CardwrightPlugin extends Plugin {
+  override settings: CardwrightSettings = { ...DEFAULT_SETTINGS };
   systems!: SystemLibrary;
   /** One renderer for every surface — the preview, the deck view, the export. */
   renderer!: CardRenderer;
@@ -70,7 +70,7 @@ export default class CardsmithPlugin extends Plugin {
       new VaultImageSource(this.app)
     );
     this.registerMarkdownCodeBlockProcessor(
-      "cardsmith",
+      "cardwright",
       cardBlockProcessor({
         app: this.app,
         systems: this.systems,
@@ -91,7 +91,7 @@ export default class CardsmithPlugin extends Plugin {
       this.manifest.dir ?? ""
     );
     this.registerMarkdownCodeBlockProcessor(
-      "cardsmith-deck",
+      "cardwright-deck",
       deckBlockProcessor({
         app: this.app,
         systems: this.systems,
@@ -146,7 +146,7 @@ export default class CardsmithPlugin extends Plugin {
       callback: () => void this.showReference(),
     });
 
-    this.addSettingTab(new CardsmithSettingTab(this.app, this));
+    this.addSettingTab(new CardwrightSettingTab(this.app, this));
   }
 
   private async insertCard(
@@ -207,7 +207,7 @@ export default class CardsmithPlugin extends Plugin {
     if (!checking) {
       const progress = notice(t("progress.reading"), 0);
       void runExport(this.exporter, file, format, (message) =>
-        progress.setMessage(`Cardsmith: ${message}`)
+        progress.setMessage(`Cardwright: ${message}`)
       ).finally(() => progress.hide());
     }
     return true;
@@ -231,7 +231,7 @@ export default class CardsmithPlugin extends Plugin {
       {},
       DEFAULT_SETTINGS,
       await this.loadData()
-    ) as CardsmithSettings;
+    ) as CardwrightSettings;
     saved.systems = reconcileSystemEntries(saved.systems, BUNDLED_IDS);
     this.settings = saved;
     setUiLanguage(resolveUiLanguage(saved.language, getLanguage()));

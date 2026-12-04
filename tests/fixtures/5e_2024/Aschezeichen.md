@@ -4,7 +4,7 @@ Ein Zauber auf Deutsch, als Ritual wirkbar: „Erkenntniszauber 1. Grades“,
 die Schule vor dem Grad, „oder Ritual“ nach dem Zeitaufwand,
 „Konzentration, bis zu“ vor der Wirkungsdauer. Für dieses Deck erfunden.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: spell

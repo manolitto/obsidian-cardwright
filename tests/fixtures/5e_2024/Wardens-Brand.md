@@ -3,7 +3,7 @@
 A magic weapon: attunement by a class, and the statistics of the
 weapon — damage, properties, mastery, weight. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: item

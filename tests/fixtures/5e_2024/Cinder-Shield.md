@@ -4,7 +4,7 @@ A first-level reaction: the casting time carries its trigger, and the
 spell ends on its own at the start of the caster's next turn. Invented
 for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: spell

@@ -14,7 +14,7 @@ import { settingText } from "./setting-text";
 import { t, type StringKey } from "./strings";
 
 /*
- * The `cardsmith-deck` block in reading view and live preview: a summary
+ * The `cardwright-deck` block in reading view and live preview: a summary
  * of what the deck will print, and the buttons that print it.
  *
  * The summary is what parsing and filtering yield — the system, the card
@@ -52,7 +52,7 @@ export function deckBlockProcessor(context: DeckBlockContext) {
     const diagnostics = collectDiagnostics();
     // The parser reads a note; the block is handed over as one.
     const block = parseDeckBlock(
-      `\`\`\`cardsmith-deck\n${source}\n\`\`\``,
+      `\`\`\`cardwright-deck\n${source}\n\`\`\``,
       ctx.sourcePath,
       diagnostics
     );

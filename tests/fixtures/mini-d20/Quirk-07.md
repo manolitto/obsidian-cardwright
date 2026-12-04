@@ -4,7 +4,7 @@ The same quirk in English: the roll as a badge, the text as the body,
 the captions from the `en` tables. Out of the German deck. Invented for
 this deck.
 
-```cardsmith
+```cardwright
 card:
   system: mini-d20
   card-type: quirk

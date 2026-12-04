@@ -19,7 +19,7 @@ Dragonbane ist ein Warenzeichen von Fria Ligan AB. Dieses Deck ist Fan-Material.
 
 The note is the card: everything before the first `##` heading is the body — a picture where the author put it, a table, a hard break between two faces, a `###` sub-heading that stays inside the body. This section is a property nobody binds, so it stays off the card.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: generic

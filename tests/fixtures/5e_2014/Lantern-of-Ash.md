@@ -3,7 +3,7 @@
 A wondrous item that requires attunement, with its weight and cost.
 Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: item

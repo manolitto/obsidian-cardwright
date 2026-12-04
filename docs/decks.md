@@ -1,12 +1,12 @@
 # Decks
 
 A deck is a set of card notes — a folder of them, or notes named one by
-one — and a note that carries a `cardsmith-deck` block. The block says which notes are in, how they are
+one — and a note that carries a `cardwright-deck` block. The block says which notes are in, how they are
 ordered and how they go onto paper; the plugin lays the cards out, puts
 them on pages and writes a PDF or an HTML file.
 
 ````yaml from=tests/fixtures/simple/_deck.md
-```cardsmith-deck
+```cardwright-deck
 system: simple
 ```
 ````
@@ -37,7 +37,7 @@ listed (or none is).
 
 A deck that is a handful of cards from several folders names them:
 
-```cardsmith-deck
+```cardwright-deck
 system: dragonbane
 notes:
   - Wolf

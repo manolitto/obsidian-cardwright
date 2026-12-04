@@ -4,7 +4,7 @@ The same location in English: the zine's captions — "They might find:"
 on the front, the location moves on the back. The deck prints `de` and
 leaves it out. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: dino-island
   card-type: location

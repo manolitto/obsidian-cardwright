@@ -5,7 +5,7 @@ A charred wand of rowan that holds seven sparks. Speak its command word
 to loose one as a mote of fire that lights a candle, a fuse or a cloak.
 Once a day, at dawn, it regains every spark it has spent.
 
-```cardsmith
+```cardwright
 card:
   system: simple
   card-type: simple

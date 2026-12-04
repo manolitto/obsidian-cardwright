@@ -11,7 +11,7 @@ import { RemoteFileError } from "../systems/source";
 import { t } from "./strings";
 
 /*
- * The `cardsmith` block the insert commands write: `card:` naming the
+ * The `cardwright` block the insert commands write: `card:` naming the
  * system, the card type and the language the block is written in, `data:`
  * with every property the card type
  * puts on the card — its description as a comment above, its sample as
@@ -48,7 +48,7 @@ export function buildCardBlock(
   if (table) lines.push(...markdownTable(table, mode), "");
 
   lines.push(
-    "```cardsmith",
+    "```cardwright",
     "card:",
     `  system: ${system.id}`,
     `  card-type: ${cardType.declaration.id}`
@@ -244,7 +244,7 @@ export async function writeSamplePictures(
       bytes = await system.source.readBinary(path);
     } catch (error) {
       if (!(error instanceof RemoteFileError)) throw error;
-      console.warn(`[Cardsmith] ${error.message}`);
+      console.warn(`[Cardwright] ${error.message}`);
       unavailable.push(link);
       continue;
     }

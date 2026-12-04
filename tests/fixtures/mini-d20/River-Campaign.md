@@ -15,7 +15,7 @@ Merriweather and Wellfleet, both under the SIL Open Font License.
 
 The cover in English — the same deck title over the wordmark, its licences on the back from the note's own text, the captions from the `en` tables. Out of the German deck. This section is a property nobody binds and stays off the card.
 
-```cardsmith
+```cardwright
 card:
   system: mini-d20
   card-type: cover

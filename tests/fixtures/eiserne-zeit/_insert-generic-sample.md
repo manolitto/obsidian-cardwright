@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: eiserne-zeit
   card-type: generic
@@ -13,7 +13,7 @@ data:
   # Empty boxes to tick off with a pen. A number (`20`), a labelled row (`{ count: 20, label: Arrows }`) or a list of such rows. `group` (default 5) sets how many boxes stand together.
   tracker: # no sample
 
-  # Card body as markdown, inline in the cardsmith block. Takes precedence over the note's text. Use the note's text for tables and embedded pictures.
+  # Card body as markdown, inline in the cardwright block. Takes precedence over the note's text. Use the note's text for tables and embedded pictures.
   content: # no sample
 
   # Source reference. Runs rotated along the front's right edge, in caps. Convention: book title, comma, page — "The Dog Handler, p. 8".

@@ -4,7 +4,7 @@ A spell with a picture on top, no source of its own (the right edge falls
 back to the system's name), and a `subcategory` that equals `category`, so
 the back's subtitle stays out and only the name stands on the plaque. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: rule

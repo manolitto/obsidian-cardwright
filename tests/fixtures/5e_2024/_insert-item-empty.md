@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: item

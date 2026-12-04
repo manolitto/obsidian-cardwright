@@ -5,7 +5,7 @@ rank badge, the Core Rulebook's Trigger and Requirements lines and its
 four degrees of success. The deck prints `de` and leaves it out.
 Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: action

@@ -13,7 +13,7 @@ A character who spends a **night** without rest gets a bane on all rolls until t
 
 The same rule in English, the body from a `## Front` section, which wins over the intro above it. The deck prints `de` and leaves it out.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: generic

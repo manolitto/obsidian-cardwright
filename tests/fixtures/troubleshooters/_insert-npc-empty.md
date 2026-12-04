@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: troubleshooters
   card-type: npc

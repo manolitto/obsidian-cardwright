@@ -4,7 +4,7 @@
 | 2    | Which of the Queen's orders did you follow without believing in it? |
 | 3    | Who among the company do you trust the least, and why?              |
 
-```cardsmith
+```cardwright
 card:
   system: dftq
   card-type: prompt

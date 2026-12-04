@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: generic
@@ -19,7 +19,7 @@ data:
   # English original name. Set small at the bottom left of the card, prefixed "engl."; hidden on English cards.
   original-name:
 
-  # Card body as markdown, inline in the cardsmith block. Takes precedence over the note's text. Use the note's text for tables and embedded pictures.
+  # Card body as markdown, inline in the cardwright block. Takes precedence over the note's text. Use the note's text for tables and embedded pictures.
   content:
 
   # The section under a `## Vorderseite` or `## Front` heading in the note fills the card when the block sets no `content`. Fully rendered — tables, headings, lists and embedded pictures included.

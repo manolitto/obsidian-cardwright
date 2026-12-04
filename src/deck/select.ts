@@ -51,7 +51,7 @@ export function selectNotes<T extends DeckCandidate>(
       .toLowerCase();
     if (!systemId) {
       diagnostics.warn(
-        `${note.path}: the cardsmith block names no system:; not in the deck`
+        `${note.path}: the cardwright block names no system:; not in the deck`
       );
       return false;
     }

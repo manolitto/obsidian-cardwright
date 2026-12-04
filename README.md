@@ -1,11 +1,11 @@
-# Cardsmith
+# Cardwright
 
 An [Obsidian](https://obsidian.md) plugin that turns your notes into
 print-ready, double-sided card decks — board game components, reference
 cards, flash cards, any deck you print.
 
 A note is a card. A folder of notes is a deck. A *system* gives the cards
-their look and vocabulary: Cardsmith bundles [fourteen](#bundled-systems)
+their look and vocabulary: Cardwright bundles [fourteen](#bundled-systems)
 and lets you write your own in the vault.
 
 ## Bundled systems
@@ -29,26 +29,26 @@ system is also the thing to copy into the vault and make your own.
 ## Install
 
 - **From Obsidian**: *Settings → Community plugins → Browse*, search for
-  *Cardsmith*, install, enable. (Until the plugin is in the list, install
+  *Cardwright*, install, enable. (Until the plugin is in the list, install
   it through [BRAT](https://github.com/TfTHacker/obsidian42-brat): add the
-  repository `manolitto/obsidian-cardsmith` there.)
+  repository `manolitto/obsidian-cardwright` there.)
 - **From a checkout**, for development: link the repository into a vault's
   plugin folder and enable the *Hot Reload* community plugin there.
 
   ```bash
-  ln -s "$(pwd)" /path/to/vault/.obsidian/plugins/cardsmith
+  ln -s "$(pwd)" /path/to/vault/.obsidian/plugins/cardwright
   ```
 
-Cardsmith needs Obsidian 1.8.7 or newer. The PDF export needs the desktop
+Cardwright needs Obsidian 1.8.7 or newer. The PDF export needs the desktop
 app; everything else works on a phone too.
 
 ## Sixty seconds
 
-Put a `cardsmith` block in a note. This one uses the bundled `simple`
+Put a `cardwright` block in a note. This one uses the bundled `simple`
 system:
 
 ````yaml from=tests/fixtures/simple/Rope of Climbing.md
-```cardsmith
+```cardwright
 card:
   system: simple
   card-type: simple
@@ -77,7 +77,7 @@ reference* lists them.
 To print a folder of such notes, add a deck note beside them:
 
 ````yaml from=tests/fixtures/simple/_deck.md
-```cardsmith-deck
+```cardwright-deck
 system: simple
 ```
 ````
@@ -106,15 +106,15 @@ deck leaves the paper's edge clear on its own; see
 
 | | |
 |---|---|
-| [Cards](docs/cards.md) | The `cardsmith` block: card settings, where a card's properties come from, tables that make one card per row, pictures, the preview |
-| [Decks](docs/decks.md) | The `cardsmith-deck` block: selecting notes, sort order, copies, card and paper sizes, cut marks, duplex, folded cards, the two exports, the preview pane and how to print |
+| [Cards](docs/cards.md) | The `cardwright` block: card settings, where a card's properties come from, tables that make one card per row, pictures, the preview |
+| [Decks](docs/decks.md) | The `cardwright-deck` block: selecting notes, sort order, copies, card and paper sizes, cut marks, duplex, folded cards, the two exports, the preview pane and how to print |
 | [Settings](docs/settings.md) | The systems list, adding your own, copying a bundled one into the vault, the three preferences |
 | [Bundled systems](docs/systems.md) | The fourteen card designs that ship with the plugin, their card types, sizes and languages |
 | [Writing a system](docs/authoring/system.md) | A folder with a YAML root document, templates, stylesheets and fonts — starting from a copy of `simple` |
 
 ## Network use
 
-Cardsmith renders and exports with no network connection: every bundled
+Cardwright renders and exports with no network connection: every bundled
 system's templates, stylesheets, fonts and images ship inside the plugin.
 The one exception is a bundled system's **sample pictures**, the
 illustrations of the sample cards. They are downloaded from this
@@ -143,5 +143,5 @@ copy of `simple`, and [CONTRIBUTING.md](CONTRIBUTING.md) the rest.
 
 MIT for the code. The bundled fonts, icons, images and the games the
 systems are drawn for carry their own terms — [NOTICE.md](NOTICE.md)
-lists them. Cardsmith is an unofficial, fan-made tool, affiliated with
+lists them. Cardwright is an unofficial, fan-made tool, affiliated with
 none of the publishers named there.

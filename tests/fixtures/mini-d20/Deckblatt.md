@@ -15,7 +15,7 @@ Merriweather und Wellfleet, beide unter der SIL Open Font License.
 
 The cover: the deck's title over the wordmark on the front, its licences on the back — the note's own text, before the first `##` heading, with `###` sub-heads. This section is a property nobody binds and stays off the card. Listed first in the deck.
 
-```cardsmith
+```cardwright
 card:
   system: mini-d20
   card-type: cover

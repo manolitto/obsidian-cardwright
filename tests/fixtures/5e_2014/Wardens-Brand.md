@@ -3,7 +3,7 @@
 A magic weapon: attunement by a class, the damage and the properties,
 and a mastery this edition leaves unprinted. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: item

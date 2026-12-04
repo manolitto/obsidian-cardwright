@@ -1,4 +1,4 @@
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: gear

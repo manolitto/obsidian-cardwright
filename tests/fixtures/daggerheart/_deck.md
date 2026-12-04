@@ -6,6 +6,6 @@ cards, cut marks on. The block names only the system: the folder is this
 note's own, and the card-type list leaves the order to the system's
 declaration.
 
-```cardsmith-deck
+```cardwright-deck
 system: daggerheart
 ```

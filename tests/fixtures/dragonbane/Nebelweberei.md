@@ -6,7 +6,7 @@ card paginates onto further fronts. The one fixture that exercises the split
 on a card built around `cs-fill-*` spacers — the stat box parks a third of
 the way down, and what is left pools at the foot. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: rule

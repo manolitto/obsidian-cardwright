@@ -1,4 +1,4 @@
-```cardsmith-deck
+```cardwright-deck
 system: simple
 card-type: simple
 

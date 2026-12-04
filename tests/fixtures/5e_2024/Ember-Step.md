@@ -16,7 +16,7 @@ the origin and a label of its own on the back: a `###` inside the body, a
 list kept together, a `## Notes` section nobody binds. Invented for this
 deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: generic

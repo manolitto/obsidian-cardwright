@@ -4,7 +4,7 @@ The same weapon in English: the Core Rulebook's item captions, the
 rarity pill matched through the English pattern. The deck prints `de`
 and leaves it out. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: item

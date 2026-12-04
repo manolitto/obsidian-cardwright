@@ -6,7 +6,7 @@ initiative set, damage and condition immunities on one line, gear,
 the legendary actions opened by their preamble, habitat and treasure
 under the block. The block shrinks to fit. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: creature

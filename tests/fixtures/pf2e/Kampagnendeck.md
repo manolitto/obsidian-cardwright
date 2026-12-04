@@ -20,7 +20,7 @@ Pathfinder ist ein Warenzeichen von Paizo Inc. Dieses Deck ist Fan-Material unte
 
 The note is the card: everything before the first `##` heading is the body — a picture where the author put it, a table, a hard break that sends the rest onto the back, a `###` sub-heading that stays inside the body. This section is a property nobody binds, so it stays off the card.
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: generic

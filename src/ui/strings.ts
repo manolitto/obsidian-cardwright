@@ -27,7 +27,7 @@ const en = {
   "preview.laying-out": "Laying out…",
   "preview.no-card": "This note yields no card.",
   "preview.second-block":
-    "A note holds one cardsmith block, and this is not the first. For several cards from one note, use a table; for several cards on one subject, write a note per card and gather them in a deck.",
+    "A note holds one cardwright block, and this is not the first. For several cards from one note, use a table; for several cards on one subject, write a note per card and gather them in a deck.",
   "preview.clipped":
     "Content was cut at the smallest type size; the card prints as shown.",
   "preview.step": "{index} / {count}",
@@ -173,7 +173,7 @@ const en = {
   "copy.done": "Copied into {path} and switched on",
   "copy.rewrite.title": "Rewrite the notes?",
   "copy.rewrite.body":
-    "{count} notes name system: {from} in their cardsmith or cardsmith-deck block. Rewrite them to {to}?",
+    "{count} notes name system: {from} in their cardwright or cardwright-deck block. Rewrite them to {to}?",
   "copy.rewrite.confirm": "Rewrite {count} notes",
   "copy.rewrite.skip": "Leave them",
   "copy.rewrite.done": "{count} notes rewritten",
@@ -234,7 +234,7 @@ const de: Strings = {
   "preview.laying-out": "Wird gesetzt…",
   "preview.no-card": "Diese Notiz ergibt keine Karte.",
   "preview.second-block":
-    "Eine Notiz enthält einen cardsmith-Block, und dies ist nicht der erste. Für mehrere Karten aus einer Notiz eignet sich eine Tabelle; für mehrere Karten zu einem Thema eine Notiz pro Karte, gesammelt in einem Deck.",
+    "Eine Notiz enthält einen cardwright-Block, und dies ist nicht der erste. Für mehrere Karten aus einer Notiz eignet sich eine Tabelle; für mehrere Karten zu einem Thema eine Notiz pro Karte, gesammelt in einem Deck.",
   "preview.clipped":
     "Der Inhalt wurde bei der kleinsten Schriftgröße abgeschnitten; die Karte wird so gedruckt.",
   "preview.step": "{index} / {count}",
@@ -381,7 +381,7 @@ const de: Strings = {
   "copy.done": "Nach {path} kopiert und eingeschaltet",
   "copy.rewrite.title": "Notizen umschreiben?",
   "copy.rewrite.body":
-    "{count} Notizen nennen system: {from} in ihrem cardsmith- oder cardsmith-deck-Block. Auf {to} umschreiben?",
+    "{count} Notizen nennen system: {from} in ihrem cardwright- oder cardwright-deck-Block. Auf {to} umschreiben?",
   "copy.rewrite.confirm": "{count} Notizen umschreiben",
   "copy.rewrite.skip": "So lassen",
   "copy.rewrite.done": "{count} Notizen umgeschrieben",

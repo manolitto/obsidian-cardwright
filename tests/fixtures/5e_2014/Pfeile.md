@@ -3,7 +3,7 @@
 Munition mit Kästchen zum Abstreichen: der Tracker steht, wie das
 System ihn setzt, unter der roten Linie am Ende der Vorderseite.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: item

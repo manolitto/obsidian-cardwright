@@ -2,7 +2,7 @@
 
 No `name` in the block: the title falls back to the note's file name.
 
-```cardsmith
+```cardwright
 card:
   system: simple
   card-type: simple

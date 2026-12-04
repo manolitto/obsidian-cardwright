@@ -19,7 +19,7 @@ Preis: 10 Gold
 Verfügbarkeit: Ungewöhnlich
 ---
 
-\`\`\`cardsmith
+\`\`\`cardwright
 card:
   system: dragonbane
   card-type: gear

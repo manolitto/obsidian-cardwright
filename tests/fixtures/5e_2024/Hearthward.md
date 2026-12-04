@@ -3,7 +3,7 @@
 A ritual: "or Ritual" after the casting time, a material component
 with a price, and a list in the description. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: spell

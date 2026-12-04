@@ -5,7 +5,7 @@ English original hidden because the card is English. The deck prints
 `de` and leaves it out. Invented for this deck — no row of any published
 table.
 
-```cardsmith
+```cardwright
 card:
   system: dcc
   card-type: occupation

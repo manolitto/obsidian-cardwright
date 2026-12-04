@@ -6,7 +6,7 @@ import { coerceScalar, loadNoteYaml } from "./yaml";
 /**
  * A card note, taken apart.
  *
- * A note is a card note iff it carries a `cardsmith` block. The block says
+ * A note is a card note iff it carries a `cardwright` block. The block says
  * which system and card type render it and may carry values (`data:`) and a
  * column map (`table:`); the note's frontmatter carries values too, on equal
  * standing; a `statblock` block — the block another plugin renders as a
@@ -52,8 +52,7 @@ export interface CardNote {
 export type TableColumns = Record<string, string | string[]>;
 
 /** The block, line-anchored, whitespace-tolerant after the fence. */
-const CARD_FORGE_BLOCK =
-  /^```[^\S\r\n]*cardsmith[^\S\r\n]*\r?\n([\s\S]*?)^```[^\S\r\n]*$/gm;
+const CARD_BLOCK = /^```[^\S\r\n]*cardwright[^\S\r\n]*\r?\n([\s\S]*?)^```[^\S\r\n]*$/gm;
 
 /** A `statblock` block, anchored and spaced like the card block. */
 const STATBLOCK_BLOCK =
@@ -63,7 +62,7 @@ const STATBLOCK_BLOCK =
 const FENCED_CODE = /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\S\r\n]*$/gm;
 
 /**
- * Take a note apart. `undefined` when the note has no `cardsmith` block —
+ * Take a note apart. `undefined` when the note has no `cardwright` block —
  * with nothing reported, since a note that is not a card is not a problem.
  * A block whose YAML does not parse is reported, naming the note, and the
  * note is not a card either.
@@ -81,7 +80,7 @@ export function parseNote(
   if (!first) return undefined;
   if (blocks.length > 1) {
     diagnostics.warn(
-      `${path}: ${blocks.length} cardsmith blocks; reading the first and ignoring the rest`
+      `${path}: ${blocks.length} cardwright blocks; reading the first and ignoring the rest`
     );
   }
 
@@ -103,7 +102,7 @@ export function parseNote(
 
 // ── The block ──────────────────────────────────────────────────────
 
-/** A `cardsmith` block of a note: where its opening fence stands, and what it holds. */
+/** A `cardwright` block of a note: where its opening fence stands, and what it holds. */
 export interface CardBlock {
   /** The zero-based line of the opening fence in the note's text. */
   line: number;
@@ -112,7 +111,7 @@ export interface CardBlock {
 }
 
 /**
- * The note's `cardsmith` blocks, in order. Only the first is the card: the
+ * The note's `cardwright` blocks, in order. Only the first is the card: the
  * note's frontmatter, sections, statblock and table are all note-wide, so a
  * second block would have nothing of its own to read. The preview uses the
  * list to tell the first block from the others.
@@ -121,7 +120,7 @@ export function cardBlocks(text: string): CardBlock[] {
   const source = text.replace(/\r\n?/g, "\n");
   const { rest } = splitFrontmatter(source);
   const offset = source.split("\n").length - rest.split("\n").length;
-  return [...rest.matchAll(CARD_FORGE_BLOCK)].map((match) => ({
+  return [...rest.matchAll(CARD_BLOCK)].map((match) => ({
     line: offset + rest.slice(0, match.index).split("\n").length - 1,
     source: match[1] ?? "",
   }));
@@ -139,21 +138,21 @@ function parseBlock(
     doc = loadNoteYaml(yaml);
   } catch (error) {
     diagnostics.warn(
-      `${path}: the cardsmith block is not valid YAML: ${describe(error)}`
+      `${path}: the cardwright block is not valid YAML: ${describe(error)}`
     );
     return undefined;
   }
   if (doc === null) return { card: {}, data: {} };
   if (!isMapping(doc)) {
     diagnostics.warn(
-      `${path}: the cardsmith block must be a mapping with card: and data:`
+      `${path}: the cardwright block must be a mapping with card: and data:`
     );
     return undefined;
   }
   for (const key of Object.keys(doc)) {
     if (!BLOCK_KEYS.includes(key)) {
       diagnostics.warn(
-        `${path}: "${key}:" in the cardsmith block is not one of ${BLOCK_KEYS.join(", ")}; ignoring it`
+        `${path}: "${key}:" in the cardwright block is not one of ${BLOCK_KEYS.join(", ")}; ignoring it`
       );
     }
   }

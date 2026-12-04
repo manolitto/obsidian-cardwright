@@ -20,7 +20,7 @@ and enable the *Hot Reload* community plugin there; every build reloads the
 plugin.
 
 ```bash
-ln -s "$(pwd)" /path/to/vault/.obsidian/plugins/cardsmith
+ln -s "$(pwd)" /path/to/vault/.obsidian/plugins/cardwright
 ```
 
 ## Tests

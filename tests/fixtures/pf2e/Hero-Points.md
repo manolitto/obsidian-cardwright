@@ -14,7 +14,7 @@ At the start of each session every character gains **1 Hero Point**, up to 3.
 | all | avoid death: stabilise at 0 HP |
 | — | unspent points are lost at the session's end |
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: generic

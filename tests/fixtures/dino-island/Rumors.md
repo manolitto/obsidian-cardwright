@@ -8,7 +8,7 @@ The same table in English, one card per row: the roll and the entry from
 the columns the `table:` map names. The deck prints `de` and leaves it
 out. The rumors are invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: dino-island
   card-type: roll-table

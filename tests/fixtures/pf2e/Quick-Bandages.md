@@ -4,7 +4,7 @@ The same feat in English: every labelled line the Core Rulebook's feat
 block has, then the rules text and the trailing "Special" note. The deck
 prints `de` and leaves it out. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: feat

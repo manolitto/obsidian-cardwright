@@ -11,7 +11,7 @@ Ein Charakter, der eine **Nacht** ohne Rast verbringt, erhält einen Nachteil au
 - Zweite Nacht: zwei Nachteile
 %% /keep-together %%
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: generic

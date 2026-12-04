@@ -6,7 +6,7 @@ type: ability
 recall-cost: 1
 ---
 
-```cardsmith
+```cardwright
 card:
   system: daggerheart
   card-type: domain

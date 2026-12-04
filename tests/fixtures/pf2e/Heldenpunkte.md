@@ -11,7 +11,7 @@ Zu Beginn jeder Sitzung erhält jeder Charakter **1 Heldenpunkt**, höchstens ab
 - **Alle Heldenpunkte:** dem Tod entrinnen
 %% /keep-together %%
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: generic

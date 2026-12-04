@@ -1,10 +1,10 @@
 # Cards
 
-A note is a card when it carries a `cardsmith` block. The block names the
+A note is a card when it carries a `cardwright` block. The block names the
 system and the card type; the card's content comes from the whole note.
 
 ````yaml from=tests/fixtures/simple/Rope of Climbing.md
-```cardsmith
+```cardwright
 card:
   system: simple
   card-type: simple
@@ -45,7 +45,7 @@ A property is looked up in six places, each winning over the one before:
 1. **The note's text.** Everything before the first `##` heading is the
    property `body`; every `##` heading is a property named after it in
    kebab-case — `## Front Side` becomes `front-side`. Code blocks are
-   dropped, so the `cardsmith` block itself never lands on a card.
+   dropped, so the `cardwright` block itself never lands on a card.
 2. **A `statblock` block** — the block the
    [Fantasy Statblocks](https://plugins.javalent.com/statblocks) plugin
    renders — key by key. A note that already has one needs nothing copied;
@@ -86,7 +86,7 @@ notice of anyone who is not looking for its wearer.
 **Category**:: Wondrous Item
 Reference:: Core Rules, p. 158
 
-```cardsmith
+```cardwright
 card:
   system: simple
   card-type: simple
@@ -94,7 +94,7 @@ card:
 ```
 ````
 
-A note kept for a stat-block plugin needs only the `cardsmith` block
+A note kept for a stat-block plugin needs only the `cardwright` block
 beside its statblock; here `data: { name: Nebelkriecher }` prints over
 the statblock's own `name:`:
 
@@ -117,7 +117,7 @@ Ein Charakter, der eine **Nacht** ohne Rast verbringt, erhält einen Nachteil au
 - Zweite Nacht: zwei Nachteile
 %% /keep-together %%
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: generic
@@ -143,7 +143,7 @@ of headers folds into a list property. Blank cells set nothing, so the
 frontmatter and `data:` still answer for them.
 
 ````yaml from=tests/fixtures/dragonbane/Fischfang.md
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: roll-table

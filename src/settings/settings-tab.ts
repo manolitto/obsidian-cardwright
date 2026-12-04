@@ -1,6 +1,6 @@
 import { App, Notice, normalizePath, PluginSettingTab, Setting } from "obsidian";
 import type { PaperBackground } from "../definitions/deck-settings";
-import type CardsmithPlugin from "../main";
+import type CardwrightPlugin from "../main";
 import { copySystemIntoVault } from "../ui/copy-system";
 import { SystemFileSuggest } from "../ui/system-file-suggest";
 import { t } from "../ui/strings";
@@ -19,10 +19,10 @@ import type { OpenTarget, SystemEntry, UiLanguage } from "./types";
  * document, read and checked on the spot, and either registered or refused
  * with the messages under the field.
  */
-export class CardsmithSettingTab extends PluginSettingTab {
+export class CardwrightSettingTab extends PluginSettingTab {
   constructor(
     app: App,
-    private readonly plugin: CardsmithPlugin
+    private readonly plugin: CardwrightPlugin
   ) {
     super(app, plugin);
   }

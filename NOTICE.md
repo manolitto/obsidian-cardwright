@@ -1,12 +1,12 @@
 # Third-party notices
 
-Cardsmith's own code, templates and stylesheets are licensed under the
+Cardwright's own code, templates and stylesheets are licensed under the
 [MIT License](LICENSE). This file documents the **bundled third-party
 material** that carries terms of its own: the fonts, the icons, the
 decorative art, and the games whose cards the bundled systems are drawn
 for.
 
-> **Cardsmith is an unofficial, fan-made tool.** It is not published,
+> **Cardwright is an unofficial, fan-made tool.** It is not published,
 > endorsed, sponsored by or affiliated with any of the publishers named
 > below. All trademarks and copyrights are the property of their respective
 > owners. A bundled system is a card *design* — layouts, field names, a
@@ -178,16 +178,16 @@ trade dress, artwork and proper nouns remain the property of their owners.
 > translation of the Public Game Content made for this project; there
 > are no previous modifications by others.
 
-Daggerheart™ Compatible. Terms at Daggerheart.com. Cardsmith is not
+Daggerheart™ Compatible. Terms at Daggerheart.com. Cardwright is not
 connected with, sponsored or endorsed by Darrington Press or Critical
 Role.
 
 ### Paizo Community Use notice (pf2e)
 
-> Cardsmith uses trademarks and/or copyrights owned by Paizo Inc., used
+> Cardwright uses trademarks and/or copyrights owned by Paizo Inc., used
 > under Paizo's Community Use Policy (paizo.com/licenses/communityuse). We
 > are expressly prohibited from charging you to use or access this content.
-> Cardsmith is not published, endorsed, or specifically approved by Paizo.
+> Cardwright is not published, endorsed, or specifically approved by Paizo.
 > For more information about Paizo Inc. and Paizo products, visit
 > paizo.com.
 

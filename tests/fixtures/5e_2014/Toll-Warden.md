@@ -3,7 +3,7 @@
 A non-player character with a picture on the back. Invented for this
 deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: creature

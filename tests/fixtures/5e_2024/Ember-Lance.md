@@ -4,7 +4,7 @@ A spell of the second level: "Level 2 Evocation" with its classes,
 concentration before the duration, the text and what a higher slot
 adds. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: spell

@@ -5,7 +5,7 @@ Stealth line stands without a caption, then Disable, the defences, the
 effects and the reset clause. The deck prints `de` and leaves it out.
 Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: trap

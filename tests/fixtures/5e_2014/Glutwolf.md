@@ -4,7 +4,7 @@ Eine Kreatur auf Deutsch, ohne Bild: die Beschriftungen des deutschen
 Spielerhandbuchs, die Einträge mit Doppelpunkt, die Rückseite mit dem W20 und der
 Beschriftung, die die Notiz setzt. Für dieses Deck erfunden.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2014
   card-type: creature

@@ -4,7 +4,7 @@ The same character in English, with a picture on the back where the
 German one has the logo, and the captions from the `en` table. The deck
 prints `de` and leaves it out. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: troubleshooters
   card-type: npc

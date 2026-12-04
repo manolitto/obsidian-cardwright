@@ -4,7 +4,7 @@ A creature whose values live in a `statblock` block, the way a note kept
 for a stat-block plugin carries them: plain YAML keys under the plugin's
 vocabulary (`hp`, `ac`, `sourcebook`), `Key::` lines beside them — one of
 them continued as a list — and the plugin's own `layout:` key, which no
-property reads. The `cardsmith` block names the card and overrides one
+property reads. The `cardwright` block names the card and overrides one
 value, so the card prints the block's name over the statblock's. Invented
 for this deck — no creature of any published bestiary.
 
@@ -58,7 +58,7 @@ Beschreibung:: "Ein Schemen aus feuchtem Dunst, der nachts über das Moor zieht 
 sourcebook: [[Kampagnenbuch S. 44]]
 ```
 
-```cardsmith
+```cardwright
 card:
   system: pf2e
   card-type: creature

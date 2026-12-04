@@ -2,7 +2,7 @@
 | ---- | ----- |
 |      |       |
 
-```cardsmith
+```cardwright
 card:
   system: dino-island
   card-type: roll-table

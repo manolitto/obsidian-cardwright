@@ -22,7 +22,7 @@ canonical names: the captions from the `en` table, the grip glyph in
 English, no English original on the left edge. The deck prints `de` and
 leaves it out.
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: gear

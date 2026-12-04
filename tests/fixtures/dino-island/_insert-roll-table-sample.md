@@ -4,7 +4,7 @@
 | 2    | At night there's music from the complex — always the same song. |
 | 3    | The pterosaurs avoid the eastern cliffs. Nobody knows why.      |
 
-```cardsmith
+```cardwright
 card:
   system: dino-island
   card-type: roll-table

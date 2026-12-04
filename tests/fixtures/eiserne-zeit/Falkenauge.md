@@ -1,6 +1,6 @@
 #Talent #Falknerin
 
-```cardsmith
+```cardwright
 card:
   system: eiserne-zeit
 data:

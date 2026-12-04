@@ -123,7 +123,7 @@ describe.each([
 describe("plain paper", () => {
   it("stamps the pages, and a design that paints a texture drops it", async () => {
     const block = (background: string) =>
-      `\`\`\`cardsmith-deck\nsystem: dragonbane\ncard-type: gear\ncard-size: poker\npaper-background: ${background}\n\`\`\``;
+      `\`\`\`cardwright-deck\nsystem: dragonbane\ncard-type: gear\ncard-size: poker\npaper-background: ${background}\n\`\`\``;
 
     const textured = await mounted(
       deckDocument(await build("dragonbane", block("textured")), "t").html

@@ -15,7 +15,7 @@ deck, not a table of any rulebook.
 | 2–3 | Silt Eel | Fish trap | D4 | Slippery, tough and surprisingly nourishing. |
 | 9–10 | | Net | 2D6 | Something large tugs at the net and will not come ashore. |
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: roll-table

@@ -45,7 +45,7 @@ export interface VaultSystemEntry {
  */
 export type SystemEntry = BundledSystemEntry | VaultSystemEntry;
 
-export interface CardsmithSettings {
+export interface CardwrightSettings {
   /**
    * The system registry. Systems are registered, never searched for: an
    * explicit entry is validated when it is added and its error reported where
@@ -78,7 +78,7 @@ export interface CardsmithSettings {
   openIn: OpenTarget;
 }
 
-export const DEFAULT_SETTINGS: CardsmithSettings = {
+export const DEFAULT_SETTINGS: CardwrightSettings = {
   systems: [],
   language: "auto",
   previewHeight: 350,

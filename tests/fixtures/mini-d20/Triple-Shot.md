@@ -4,7 +4,7 @@ The same ability in English: the archetype's wikilink picks the hood
 through the English pattern, the tags as pills, the rule under "Effect".
 Out of the German deck. Invented for this deck.
 
-```cardsmith
+```cardwright
 card:
   system: mini-d20
   card-type: ability

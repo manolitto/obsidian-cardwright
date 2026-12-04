@@ -4,7 +4,7 @@
 | 2–3  | 2        | 3        | Mud eel     | Fish trap          | d4      | Slippery, tough and surprisingly filling.    |
 | 4–6  | 4        | 6        | River trout | Fishing rod        | d8      | Silver and quick; bites only at dusk.        |
 
-```cardsmith
+```cardwright
 card:
   system: dragonbane
   card-type: roll-table

@@ -5,7 +5,7 @@ the modifiers and saving throws from the scores, the initiative from
 Dexterity, the proficiency bonus from the challenge rating. Invented for
 this deck.
 
-```cardsmith
+```cardwright
 card:
   system: 5e_2024
   card-type: creature

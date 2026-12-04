@@ -5,7 +5,7 @@ Every German card note in this folder — the English ones say
 creature card type prints `large` on its own; a deck is one grid, so
 `card-size:` here puts every card on poker.
 
-```cardsmith-deck
+```cardwright-deck
 system: pf2e
 card-type: [generic, creature, item, feat, action, trap]
 card-languages: de

@@ -8,7 +8,7 @@ notice of anyone who is not looking for its wearer.
 **Category**:: Wondrous Item
 Reference:: Core Rules, p. 158
 
-```cardsmith
+```cardwright
 card:
   system: simple
   card-type: simple

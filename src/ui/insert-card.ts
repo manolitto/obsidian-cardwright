@@ -1,4 +1,4 @@
-import { dump } from "js-yaml";
+import { writeYaml } from "../util/yaml";
 import type { App, Editor } from "obsidian";
 import type { SampleTable, SystemPath } from "../definitions/game-system";
 import {
@@ -139,12 +139,12 @@ function markdownTable(table: SampleTable, mode: InsertMode): string[] {
 }
 
 /**
- * `key: value` as YAML under `data:`, through js-yaml so a list, a map or
+ * `key: value` as YAML under `data:`, through the YAML writer so a list, a map or
  * a string with line breaks comes out in a form the note loader reads
  * back as written.
  */
 function yamlLines(key: string, value: unknown): string[] {
-  const text = dump({ [key]: value }, { indent: 2, lineWidth: -1, noRefs: true });
+  const text = writeYaml({ [key]: value }, { indent: 2, lineWidth: 0 });
   return text
     .trimEnd()
     .split("\n")

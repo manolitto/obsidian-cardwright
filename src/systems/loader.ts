@@ -1,4 +1,4 @@
-import { load } from "js-yaml";
+import { readYaml } from "../util/yaml";
 import { buildAliasMap, type AliasMap } from "../definitions/bindings";
 import { mergeCardSettings, type CardSettings } from "../definitions/card-settings";
 import { mergeClassifiers, type Classifiers } from "../definitions/classifiers";
@@ -120,7 +120,7 @@ export async function loadSystem(
 
   let doc: unknown;
   try {
-    doc = load(text);
+    doc = readYaml(text);
   } catch (error) {
     diagnostics.warn(`${source.root}/${source.document}: ${describe(error)}`);
     return undefined;
@@ -332,7 +332,7 @@ async function readCardTypeDocument(
   }
   let mapping: unknown;
   try {
-    mapping = load(text);
+    mapping = readYaml(text);
   } catch (error) {
     diagnostics.warn(`${context}: ${path}: ${describe(error)}`);
     return undefined;

@@ -1,11 +1,11 @@
-import { load } from "js-yaml";
+import { readYaml } from "../util/yaml";
 
 /**
  * YAML as a note writes it — with wikilinks in it.
  *
  * A note's frontmatter and its `cardwright` block are YAML, and an author
  * writes `image: [[Beil.png]]` there without quoting it, because that is what
- * Obsidian itself accepts. To js-yaml the same line is a nested flow sequence
+ * Obsidian itself accepts. To a YAML parser the same line is a nested flow sequence
  * (`[["Beil.png"]]`), and the embed form `![[Beil.png]]` starts with a tag
  * indicator and does not parse at all. So the brackets are swapped for
  * private-use characters before the parse and swapped back after, and a
@@ -22,7 +22,7 @@ export function loadNoteYaml(text: string): unknown {
     .replace(/!\[\[/g, EMBED_OPEN)
     .replace(/\[\[/g, LINK_OPEN)
     .replace(/\]\]/g, LINK_CLOSE);
-  return repairLinkArrays(restoreLinks(load(guarded)));
+  return repairLinkArrays(restoreLinks(readYaml(guarded)));
 }
 
 /**
@@ -75,7 +75,7 @@ function restoreLinks(value: unknown): unknown {
 }
 
 /**
- * A `[[x]]` that reached js-yaml unguarded — the brackets were already
+ * A `[[x]]` that reached the parser unguarded — the brackets were already
  * encoded, say — parses to a one-element list of a one-element list of a
  * string, and that shape means nothing else in a note. Fold it back into the
  * link it was. A genuine `[a, b]` list is a flat list of strings and is left
@@ -92,7 +92,7 @@ export function repairLinkArrays(value: unknown): unknown {
   return value;
 }
 
-/** A mapping, as opposed to a list or a value js-yaml typed — a `Date`, say. */
+/** A mapping, as opposed to a list or a value the parser typed. */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const proto: unknown = Object.getPrototypeOf(value);

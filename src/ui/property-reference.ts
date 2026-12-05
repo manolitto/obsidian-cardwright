@@ -1,4 +1,4 @@
-import { dump } from "js-yaml";
+import { writeYaml } from "../util/yaml";
 import { Modal, Notice, type App, type MarkdownView } from "obsidian";
 import { CARD_SETTING_KEYS } from "../definitions/card-settings";
 import { propertyDescription, propertySample } from "../definitions/property-defs";
@@ -147,6 +147,6 @@ function sampleText(sample: unknown): string {
   if (sample === undefined) return "—";
   if (sample === null) return "~";
   if (typeof sample !== "object") return String(sample);
-  const text = dump(sample, { indent: 2, lineWidth: 80, noRefs: true }).trimEnd();
+  const text = writeYaml(sample, { indent: 2, lineWidth: 80 }).trimEnd();
   return text.length > 160 ? `${text.slice(0, 157)}…` : text;
 }

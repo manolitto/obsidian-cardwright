@@ -55,7 +55,7 @@ export class DeckView extends ItemView {
   }
 
   override getIcon(): string {
-    return "layout-grid";
+    return "gallery-horizontal-end";
   }
 
   override async onOpen(): Promise<void> {

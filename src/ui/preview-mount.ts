@@ -3,6 +3,7 @@ import type { PaperBackground } from "../definitions/deck-settings";
 import { foldSides, type FoldSides } from "../export/compose";
 import type { LaidOutCard } from "../layout/engine";
 import { hoistFontFaces } from "../layout/host";
+import { parseHtml, styleElement } from "../util/html";
 import { CARD_PRESETS, DEFAULT_CARD_PRESET, type CardSize } from "../model/card-size";
 
 /*
@@ -133,11 +134,10 @@ export function mountPreview(
       `</div>`
     );
   };
-  root.innerHTML =
-    `<style>${css}\n${MOUNT_CSS}</style>` +
-    `<div class="${facesClass}">` +
-    faces.map(item).join("") +
-    `</div>`;
+  root.append(
+    styleElement(doc, `${css}\n${MOUNT_CSS}`),
+    parseHtml(doc, `<div class="${facesClass}">` + faces.map(item).join("") + `</div>`)
+  );
 
   return {
     root,

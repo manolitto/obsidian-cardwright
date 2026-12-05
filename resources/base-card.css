@@ -326,6 +326,27 @@
  */
 
 /*
+ * The engine's own geometry. `.cs-body-scaled` is on a body the engine has
+ * scaled: its box is stretched by the inverse of the scale and shrunk back
+ * by `transform`, from its top left corner, and the slot holding it lets
+ * the stretched box run on rather than clip it. `!important` because the
+ * body was measured in exactly this geometry and nothing may move it.
+ * `.cs-hyphens-off` is on the engine's hyphenation probe, never on a face.
+ */
+.card-body-scalable.cs-body-scaled {
+  transform-origin: top left !important;
+}
+
+:has(> .card-body-scalable.cs-body-scaled) {
+  overflow: visible !important;
+}
+
+.cs-hyphens-off {
+  -webkit-hyphens: none !important;
+  hyphens: none !important;
+}
+
+/*
  * The page counter. A template that wants "2 / 3" beside its title renders
  * an empty `<span class="cs-overflow-counter"></span>` where the counter
  * should sit; the engine writes nothing into it and only publishes the two

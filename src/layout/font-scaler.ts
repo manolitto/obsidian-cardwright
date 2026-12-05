@@ -26,6 +26,10 @@ import type {
 export const BINARY_SEARCH_ITERATIONS = 12;
 export const FALLBACK_MIN_SCALE = 0.5;
 
+/** On a body once it is scaled: the base stylesheet shrinks it from its top
+ * left corner and lets the slot holding it show the stretched box. */
+export const BODY_SCALED_CLASS = "cs-body-scaled";
+
 /** A candidate set with its decision rule, as the settings chain resolves it. */
 export interface LayoutConfig {
   layouts: readonly LayoutCandidate[];
@@ -210,9 +214,7 @@ export function scaleOneBody(htmlEl: HTMLElement, forcedScale?: number): boolean
   ) {
     // Forced-scale path: skip the binary search, lay out at the locked
     // scale and report whether content still overflows.
-    htmlEl.style.transformOrigin = "top left";
-    const fixedContainer = htmlEl.parentElement;
-    if (fixedContainer) fixedContainer.style.overflow = "visible";
+    htmlEl.classList.add(BODY_SCALED_CLASS);
     const fixedInv = (100 / forcedScale).toFixed(2) + "%";
     htmlEl.style.width = fixedInv;
     htmlEl.style.height = fixedInv;
@@ -232,9 +234,7 @@ export function scaleOneBody(htmlEl: HTMLElement, forcedScale?: number): boolean
     (availableH > 0 && contentH > availableH) || hasHorizontalOverflow(htmlEl);
   if (!needsScale) return false;
 
-  htmlEl.style.transformOrigin = "top left";
-  const container = htmlEl.parentElement;
-  if (container) container.style.overflow = "visible";
+  htmlEl.classList.add(BODY_SCALED_CLASS);
 
   const minScale = resolveBodyMinScale(htmlEl);
   // Probe in the SAME geometry the search commits below — width AND the

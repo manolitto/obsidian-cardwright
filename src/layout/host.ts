@@ -1,4 +1,9 @@
+import { parseHtml, styleElement } from "../util/html";
 import { FACE_CLASS } from "./overflow-splitter";
+
+/** The host off the page: laid out, so it can be measured, but never seen. */
+const HOST_CSS =
+  ":host { position: absolute; left: -99999px; top: 0; visibility: hidden; }\n";
 
 /*
  * The measurement host: a card's faces on the page, hidden, under the
@@ -62,17 +67,18 @@ export function mountLayoutHost(
   const css = hoistFontFaces(doc, systemId, stylesheet);
 
   const host = doc.createElement("div");
-  host.style.position = "absolute";
-  host.style.left = "-99999px";
-  host.style.top = "0";
-  host.style.visibility = "hidden";
   host.setAttribute("aria-hidden", "true");
   doc.body.appendChild(host);
 
   const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = `<style>${css}</style><div>${faces
-    .map((face) => `<div class="${FACE_CLASS}">${face}</div>`)
-    .join("")}</div>`;
+  const container = doc.createElement("div");
+  for (const face of faces) {
+    const wrapper = doc.createElement("div");
+    wrapper.className = FACE_CLASS;
+    wrapper.append(parseHtml(doc, face));
+    container.append(wrapper);
+  }
+  root.append(styleElement(doc, HOST_CSS + css), container);
 
   const win = doc.defaultView;
   /** Blob URL → the data URI it stands in for. */

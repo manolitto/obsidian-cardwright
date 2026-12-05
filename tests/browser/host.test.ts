@@ -37,9 +37,10 @@ describe("mountLayoutHost", () => {
     const roots = host.root.querySelectorAll<HTMLElement>(".card-root");
     expect(roots).toHaveLength(2);
     expect(roots[0]!.getBoundingClientRect().width).toBeCloseTo((63 / 25.4) * 96, 0);
-    const wrapper = (host.root.host as HTMLElement).style;
+    const wrapper = getComputedStyle(host.root.host);
     expect(wrapper.visibility).toBe("hidden");
     expect(wrapper.position).toBe("absolute");
+    expect(roots[0]!.getBoundingClientRect().right).toBeLessThan(0);
 
     const faces = host.faces();
     expect(faces).toHaveLength(2);
@@ -81,8 +82,8 @@ describe("pinImages", () => {
     expect(imgs[0]!.getBoundingClientRect().height).toBe(30);
     expect(imgs[1]!.getBoundingClientRect().height).toBe(30);
 
-    // A restore from the HTML string — what the splitter does on every
-    // trial — parses the short URL and the picture is there at once.
+    // The body read back as HTML and parsed again carries the short URL,
+    // and the picture is there at once.
     const body = host.root.querySelector<HTMLElement>(".card-body-scalable")!;
     const snapshot = body.innerHTML;
     expect(snapshot).not.toContain("data:");

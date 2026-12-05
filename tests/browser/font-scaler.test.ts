@@ -68,7 +68,8 @@ describe("scaleOneBody", () => {
     expect(el.style.width).toBe((100 / scale).toFixed(2) + "%");
     expect(el.style.height).toBe(el.style.width);
     expect(el.style.minHeight).toBe(el.style.width);
-    expect(el.style.transformOrigin).toBe("left top");
+    expect(el.classList.contains("cs-body-scaled")).toBe(true);
+    expect(getComputedStyle(el).transformOrigin).toBe("0px 0px");
     // … and measured in that frame, the content fits.
     expect(fitsCommitted(el)).toBe(true);
   });

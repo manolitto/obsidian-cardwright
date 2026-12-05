@@ -44,7 +44,7 @@ export interface RenderState {
   glyphs: GlyphTables;
   classifiers: Classifiers;
   /** A body rendered — `markdown="block"` — with the system's embed markup. */
-  block(text: string): string;
+  block: (text: string) => string;
   diagnostics: Diagnostics;
 }
 

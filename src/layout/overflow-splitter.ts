@@ -1,4 +1,5 @@
 import type { LayoutCandidate, OverflowMode } from "../definitions/card-settings";
+import { parseHtml } from "../util/html";
 import {
   csApplyLayoutClasses,
   csEligible,
@@ -9,6 +10,7 @@ import {
   compareLayoutCandidates,
   readScaleFromTransform,
   resolveBodyMinScale,
+  BODY_SCALED_CLASS,
   scaleRoot,
   scaleTitlesInRoot,
   type CfCandidateRun,
@@ -121,6 +123,11 @@ export const BODY_CONTINUES_CLASS = "cs-body-continues";
 export const SPLIT_HEAD_CLASS = "cs-split-head";
 export const SPLIT_CONTINUATION_CLASS = "cs-split-continuation";
 
+/* On the hyphenation probe only, never on a settled face: the base
+ * stylesheet turns hyphenation off under it, so a break that survives is one
+ * the browser made for want of room. */
+export const HYPHENS_OFF_CLASS = "cs-hyphens-off";
+
 /* Forced card-break marker. A `%% card-break %%` line in the note body (see
  * `block-markdown.ts`) renders to an invisible `<div class="cs-card-break">`
  * body block. The splitter treats it as a HARD breakpoint: content up to the
@@ -205,6 +212,19 @@ export interface OverflowSplitResult {
   clipped: boolean;
   /** The number of front faces produced (1 = no expansion). */
   cardCount: number;
+}
+
+/* A container's children, copied, to be put back by `restoreChildren` as
+ * often as a trial needs: a trial cut moves and trims the live nodes, and
+ * every trial starts again from the same state. */
+type ChildSnapshot = readonly Node[];
+
+function snapshotChildren(el: Element): ChildSnapshot {
+  return Array.from(el.childNodes, (node) => node.cloneNode(true));
+}
+
+function restoreChildren(el: Element, snapshot: ChildSnapshot): void {
+  el.replaceChildren(...snapshot.map((node) => node.cloneNode(true)));
 }
 
 /* The document a node lives in — the plugin window's or the test page's,
@@ -319,7 +339,7 @@ function applyFrontFaceMarkers(orderedRoots: ArrayLike<HTMLElement>): void {
  * Always correct to apply: performSplit only runs once the single card already
  * overflows at the scale floor, so the committed group always has >1 face and
  * the counter always ends up shown. Clones spawned below inherit the class +
- * props via `innerHTML`; the guard skips re-setting an inherited placeholder. */
+ * props as copies; the guard skips re-setting an inherited placeholder. */
 /* Make a freshly spawned face into the continuation it will print as, BEFORE
  * its body is measured.
  *
@@ -1143,23 +1163,23 @@ function countBlockLines(el: Element | undefined): number {
 /* Whether the block at index `k` fits WHOLE on a fresh (otherwise empty) face:
  * isolate it in `body` (drop every sibling block), measure, restore. Used as the
  * widow/orphan safety guard — we only move a block whole when it won't just be
- * re-split on the next face. Always restores `originalHTML` before returning. */
+ * re-split on the next face. Always restores `original` before returning. */
 function blockFitsOnFreshFace(
   body: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   k: number
 ): boolean {
-  body.innerHTML = originalHTML;
+  restoreChildren(body, original);
   const blocks = topLevelBlocks(body);
   if (k >= blocks.length) {
-    body.innerHTML = originalHTML;
+    restoreChildren(body, original);
     return false;
   }
   for (let i = blocks.length - 1; i >= 0; i--) {
     if (i !== k && blocks[i]!.parentNode) blocks[i]!.parentNode!.removeChild(blocks[i]!);
   }
   const fits = bodyFits(body);
-  body.innerHTML = originalHTML;
+  restoreChildren(body, original);
   return fits;
 }
 
@@ -1172,7 +1192,7 @@ function blockFitsOnFreshFace(
  * not every whole block fits). */
 function largestWholePrefixThatFits(
   body: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   blockCount: number
 ): number {
   let lo = 0,
@@ -1181,7 +1201,7 @@ function largestWholePrefixThatFits(
   const MAX_ITER = 16;
   for (let iter = 0; iter < MAX_ITER && lo < hi; iter++) {
     const mid = Math.floor((lo + hi + 1) / 2);
-    body.innerHTML = originalHTML;
+    restoreChildren(body, original);
     const blocks = topLevelBlocks(body);
     for (let i = blocks.length - 1; i >= mid; i--) {
       if (blocks[i]!.parentNode) blocks[i]!.parentNode!.removeChild(blocks[i]!);
@@ -1202,7 +1222,7 @@ function largestWholePrefixThatFits(
  * the committed cut, so what we measure is exactly what we commit. */
 function maxBoundaryWordsThatFit(
   body: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   prefixWords: number,
   bWords: number,
   respectKeepTogether: boolean,
@@ -1214,7 +1234,7 @@ function maxBoundaryWordsThatFit(
   const MAX_ITER = 16;
   for (let iter = 0; iter < MAX_ITER && lo < hi; iter++) {
     const mid = Math.floor((lo + hi + 1) / 2);
-    body.innerHTML = originalHTML;
+    restoreChildren(body, original);
     trimBodyToFirstNWords(
       body,
       prefixWords + mid,
@@ -1240,7 +1260,7 @@ function maxBoundaryWordsThatFit(
  * `largestWholePrefixThatFits`, one nesting level down. */
 function largestChildPrefixThatFits(
   body: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   k: number,
   childCount: number
 ): number {
@@ -1250,7 +1270,7 @@ function largestChildPrefixThatFits(
   const MAX_ITER = 16;
   for (let iter = 0; iter < MAX_ITER && lo < hi; iter++) {
     const mid = Math.floor((lo + hi + 1) / 2);
-    body.innerHTML = originalHTML;
+    restoreChildren(body, original);
     const blocks = topLevelBlocks(body);
     for (let i = blocks.length - 1; i > k; i--) {
       if (blocks[i]!.parentNode) blocks[i]!.parentNode!.removeChild(blocks[i]!);
@@ -1320,17 +1340,17 @@ function splitContainerAtChild(
  * read off the live DOM. */
 function trySplitBreakableContainer(
   body: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   k: number
 ): DocumentFragment | null {
-  body.innerHTML = originalHTML;
+  restoreChildren(body, original);
   let container = topLevelBlocks(body)[k];
   if (!container) return null;
   const childCount = breakableChildren(container).length;
   if (childCount < 2) return null;
-  const j = largestChildPrefixThatFits(body, originalHTML, k, childCount);
+  const j = largestChildPrefixThatFits(body, original, k, childCount);
   if (j < 1) return null;
-  body.innerHTML = originalHTML;
+  restoreChildren(body, original);
   container = topLevelBlocks(body)[k]!;
   return splitContainerAtChild(body, container, j);
 }
@@ -1362,7 +1382,7 @@ function trySplitBreakableContainer(
  * stops rather than looping forever.
  *
  * The body's own inline styles (transform / width / height / min-height) are
- * preserved across `innerHTML` resets because they live on the body element
+ * preserved across the snapshot restores because they live on the body element
  * itself, not on its children. */
 export function moveOverflowChildren(
   srcBody: HTMLElement,
@@ -1379,7 +1399,7 @@ export function moveOverflowChildren(
   // card-break is honoured even when the content fits, so it bypasses this.
   if (!marker && bodyFits(srcBody)) return { moved: 0, remainsClipped: false };
 
-  const originalHTML = srcBody.innerHTML;
+  const original = snapshotChildren(srcBody);
 
   // Forced card-break: cut EXACTLY at the marker. Extract [marker … end-of-body]
   // into a fragment — `extractContents` straddles every ancestor between the
@@ -1404,7 +1424,7 @@ export function moveOverflowChildren(
       dstContainer.classList.add(BODY_CONTINUED_CLASS);
       return { moved: 1, remainsClipped: false };
     }
-    srcBody.innerHTML = originalHTML; // pre-marker overflows — restore, fall through
+    restoreChildren(srcBody, original); // pre-marker overflows — restore, fall through
   }
 
   const totalWords = countWords(srcBody);
@@ -1415,20 +1435,20 @@ export function moveOverflowChildren(
   // to a whole-body word split (the behaviour for one big prose container).
   if (blockCount <= 1) {
     if (blockCount === 1 && isBreakableContainer(topLevelBlocks(srcBody)[0])) {
-      let soleFragment = trySplitBreakableContainer(srcBody, originalHTML, 0);
+      let soleFragment = trySplitBreakableContainer(srcBody, original, 0);
       // The fill guard applies here as it does at a later boundary: a template
       // that wraps the whole body in one block sends every cut through this
       // path, and a clean break between the wrapper's children can leave the
       // face as empty as any other.
       soleFragment = fillGuard(
         srcBody,
-        originalHTML,
+        original,
         soleFragment,
         0,
         totalWords,
         true,
         function () {
-          return trySplitBreakableContainer(srcBody, originalHTML, 0);
+          return trySplitBreakableContainer(srcBody, original, 0);
         }
       );
       if (soleFragment) {
@@ -1440,16 +1460,16 @@ export function moveOverflowChildren(
       // Not even one child fits on an otherwise-empty face — fall through to the
       // word split, which cuts inside the first item (oversized-item fallback).
     }
-    return wordSplitWholeBody(srcBody, dstContainer, originalHTML, totalWords);
+    return wordSplitWholeBody(srcBody, dstContainer, original, totalWords);
   }
 
   // 1) Largest prefix of whole blocks that fit. k is in [0, blockCount-1] (the
   //    caller has verified the body overflows here — a forced break that fits was
   //    already committed above).
-  const k = largestWholePrefixThatFits(srcBody, originalHTML, blockCount);
+  const k = largestWholePrefixThatFits(srcBody, original, blockCount);
 
   // 2) Inspect the boundary block B = blocks[k] in a pristine state.
-  srcBody.innerHTML = originalHTML;
+  restoreChildren(srcBody, original);
   const blocks = topLevelBlocks(srcBody);
   const boundary = blocks[k];
   if (!boundary) {
@@ -1475,7 +1495,7 @@ export function moveOverflowChildren(
     // keep the prefix blocks + the items that fit, flow the rest (+ trailing
     // blocks) to the next face. No mid-sentence cut, so the widow/orphan line
     // guard below is unnecessary (each item is whole).
-    fragment = trySplitBreakableContainer(srcBody, originalHTML, k);
+    fragment = trySplitBreakableContainer(srcBody, original, k);
     // Same fill guard the word-split path uses. Breaking between children is
     // the DEFAULT, so most cuts arrive here, and an unguarded one can leave a
     // face nearly blank: a spell card's face 1/4 carrying two short stat lines
@@ -1483,19 +1503,19 @@ export function moveOverflowChildren(
     // paragraph moved whole to the next face.
     fragment = fillGuard(
       srcBody,
-      originalHTML,
+      original,
       fragment,
       prefixWords,
       boundaryWords,
       true,
       function () {
-        return trySplitBreakableContainer(srcBody, originalHTML, k);
+        return trySplitBreakableContainer(srcBody, original, k);
       }
     );
     if (!fragment && k >= 1) {
       // Not even one child fits alongside the prefix — move the whole container
       // (and trailing blocks) to the next face, where it recurses as a sole block.
-      fragment = moveWholeBlockToEnd(srcBody, originalHTML, k);
+      fragment = moveWholeBlockToEnd(srcBody, original, k);
       // And the fill guard again, because this is the one boundary where a
       // whole block leaves the face without any cut having been attempted at
       // all: the child search failed, so the cut the guard compares against
@@ -1505,13 +1525,13 @@ export function moveOverflowChildren(
       // and nothing else. Word-cutting into that first child fills it.
       fragment = fillGuard(
         srcBody,
-        originalHTML,
+        original,
         fragment,
         prefixWords,
         boundaryWords,
         true,
         function () {
-          return moveWholeBlockToEnd(srcBody, originalHTML, k);
+          return moveWholeBlockToEnd(srcBody, original, k);
         }
       );
     }
@@ -1527,14 +1547,14 @@ export function moveOverflowChildren(
       // marked predecessor of the boundary travels with it instead of being
       // stranded as the last block, and a keep-with-prev boundary block pulls its
       // predecessor along.
-      fragment = moveWholeBlockToEnd(srcBody, originalHTML, k);
+      fragment = moveWholeBlockToEnd(srcBody, original, k);
     } else {
       // Splittable boundary, or k === 0 (not even the first whole block fits).
       // Word-split within the boundary block: keep prefix whole + first j words.
       let respectKeepTogether = true;
       let bestJ = maxBoundaryWordsThatFit(
         srcBody,
-        originalHTML,
+        original,
         prefixWords,
         boundaryWords,
         true
@@ -1547,14 +1567,14 @@ export function moveOverflowChildren(
         respectKeepTogether = false;
         bestJ = maxBoundaryWordsThatFit(
           srcBody,
-          originalHTML,
+          original,
           prefixWords,
           boundaryWords,
           false
         );
         if (bestJ === 0) {
           // Not even one word fits — clip on this face; stop the spawn loop.
-          srcBody.innerHTML = originalHTML;
+          restoreChildren(srcBody, original);
           return { moved: 0, remainsClipped: true };
         }
       } else if (bestJ === 0) {
@@ -1563,7 +1583,7 @@ export function moveOverflowChildren(
         // `moveWholeBlockToEnd` resets to pristine first — required here, since the
         // preceding `maxBoundaryWordsThatFit` left `srcBody` trimmed — and honours
         // cs-keep-with-next / cs-keep-with-prev.
-        fragment = moveWholeBlockToEnd(srcBody, originalHTML, k);
+        fragment = moveWholeBlockToEnd(srcBody, original, k);
       }
 
       // Widow/orphan protection. If the committed cut would strand fewer than
@@ -1578,13 +1598,13 @@ export function moveOverflowChildren(
         bestJ > 0 &&
         k >= 1 &&
         respectKeepTogether &&
-        blockFitsOnFreshFace(srcBody, originalHTML, k)
+        blockFitsOnFreshFace(srcBody, original, k)
       ) {
-        srcBody.innerHTML = originalHTML;
+        restoreChildren(srcBody, original);
         trimBodyToFirstNWords(srcBody, prefixWords + bestJ, true);
         const headLines = countBlockLines(topLevelBlocks(srcBody)[k]);
         // Whole-block line count, measured in isolation (same width as in context).
-        srcBody.innerHTML = originalHTML;
+        restoreChildren(srcBody, original);
         const isoBlocks = topLevelBlocks(srcBody);
         for (let ib = isoBlocks.length - 1; ib >= 0; ib--) {
           if (ib !== k && isoBlocks[ib]!.parentNode)
@@ -1593,12 +1613,12 @@ export function moveOverflowChildren(
         const totalLines = countBlockLines(topLevelBlocks(srcBody)[0]);
         const tailLines = Math.max(1, totalLines - headLines);
         if (headLines < MIN_SPLIT_LINES || tailLines < MIN_SPLIT_LINES) {
-          fragment = moveWholeBlockToEnd(srcBody, originalHTML, k);
+          fragment = moveWholeBlockToEnd(srcBody, original, k);
         }
       }
 
       if (!fragment) {
-        srcBody.innerHTML = originalHTML;
+        restoreChildren(srcBody, original);
         fragment = trimBodyToFirstNWords(
           srcBody,
           prefixWords + bestJ,
@@ -1610,13 +1630,13 @@ export function moveOverflowChildren(
         // second binary search only on the faces that actually collapsed.
         fragment = fillGuard(
           srcBody,
-          originalHTML,
+          original,
           fragment,
           prefixWords,
           boundaryWords,
           respectKeepTogether,
           function () {
-            srcBody.innerHTML = originalHTML;
+            restoreChildren(srcBody, original);
             return trimBodyToFirstNWords(
               srcBody,
               prefixWords + bestJ,
@@ -1629,7 +1649,7 @@ export function moveOverflowChildren(
   }
 
   if (!fragment) {
-    srcBody.innerHTML = originalHTML;
+    restoreChildren(srcBody, original);
     return { moved: 0, remainsClipped: false };
   }
 
@@ -1637,7 +1657,7 @@ export function moveOverflowChildren(
   // Flag the pagination relationship so CSS can undo first-face-only positioning
   // on the continuation (e.g. bottom-anchored content flowing to the top of the
   // next face). Classes live on the body elements, so they survive the
-  // `innerHTML` resets above (which only touch children) and the destination
+  // snapshot restores above (which only touch children) and the destination
   // carries `cs-body-continued` before the caller measures it.
   srcBody.classList.add(BODY_CONTINUES_CLASS);
   dstContainer.classList.add(BODY_CONTINUED_CLASS);
@@ -1654,22 +1674,20 @@ export function moveOverflowChildren(
  * Leaves `srcBody` holding the tail; every caller restores it. */
 function tailLinesAfterCut(
   srcBody: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   n: number,
   respectKeepTogether: boolean
 ): number {
-  srcBody.innerHTML = originalHTML;
+  restoreChildren(srcBody, original);
   const tail = trimBodyToFirstNWords(srcBody, n, respectKeepTogether, false);
   if (!tail) return 0;
-  const holder = docOf(srcBody).createElement("div");
-  holder.appendChild(tail);
-  srcBody.innerHTML = holder.innerHTML;
+  srcBody.replaceChildren(tail);
   // The block the cut ran through, innermost first: the wrapper it straddled
   // carries the marker too, and it is the paragraph's lines that are at stake.
   const splits = srcBody.querySelectorAll("." + SPLIT_CONTINUATION_CLASS);
   for (let i = splits.length - 1; i >= 0; i--) {
     if (!splits[i]!.querySelector("." + SPLIT_CONTINUATION_CLASS))
-      return countBlockLines(splits[i]!);
+      return countBlockLines(splits[i]);
   }
   return countBlockLines(topLevelBlocks(srcBody)[0]);
 }
@@ -1699,7 +1717,7 @@ function tailLinesAfterCut(
  * third only on those that would have widowed. */
 function fillGuard(
   srcBody: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   fragment: DocumentFragment | null,
   prefixWords: number,
   boundaryWords: number,
@@ -1710,7 +1728,7 @@ function fillGuard(
   const wholeFill = faceFill(srcBody);
   const flatJ = maxBoundaryWordsThatFit(
     srcBody,
-    originalHTML,
+    original,
     prefixWords,
     boundaryWords,
     respectKeepTogether,
@@ -1720,20 +1738,20 @@ function fillGuard(
     flatJ > 0
       ? widowFreeWords(
           srcBody,
-          originalHTML,
+          original,
           prefixWords,
           flatJ,
           respectKeepTogether,
           wholeFill
         )
       : 0;
-  srcBody.innerHTML = originalHTML;
+  restoreChildren(srcBody, original);
   const flat =
     bestJ > 0
       ? trimBodyToFirstNWords(srcBody, prefixWords + bestJ, respectKeepTogether, false)
       : null;
   if (flat && faceFill(srcBody) > wholeFill) return flat;
-  srcBody.innerHTML = originalHTML;
+  restoreChildren(srcBody, original);
   return redo();
 }
 
@@ -1747,14 +1765,14 @@ function fillGuard(
  * from pristine after this returns. */
 function widowFreeWords(
   srcBody: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   prefixWords: number,
   flatJ: number,
   respectKeepTogether: boolean,
   wholeFill: number
 ): number {
   if (
-    tailLinesAfterCut(srcBody, originalHTML, prefixWords + flatJ, respectKeepTogether) >=
+    tailLinesAfterCut(srcBody, original, prefixWords + flatJ, respectKeepTogether) >=
     MIN_SPLIT_LINES
   ) {
     return flatJ;
@@ -1767,7 +1785,7 @@ function widowFreeWords(
     const mid = Math.floor((lo + hi + 1) / 2);
     const lines = tailLinesAfterCut(
       srcBody,
-      originalHTML,
+      original,
       prefixWords + mid,
       respectKeepTogether
     );
@@ -1781,7 +1799,7 @@ function widowFreeWords(
   if (best === 0) return flatJ;
   // The head has to stay worth having: a pull-back that drops the face back
   // under the boundary it beat has bought a widow's worth of nothing.
-  srcBody.innerHTML = originalHTML;
+  restoreChildren(srcBody, original);
   trimBodyToFirstNWords(srcBody, prefixWords + best, respectKeepTogether, false);
   return faceFill(srcBody) > wholeFill ? best : flatJ;
 }
@@ -1849,10 +1867,10 @@ export function keepMarkerBoundary(body: Node, k: number): number {
  * with `body` left trimmed by a prior binary search). */
 function moveWholeBlockToEnd(
   body: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   k: number
 ): DocumentFragment | null {
-  body.innerHTML = originalHTML;
+  restoreChildren(body, original);
   return extractFromBlockToEnd(body, keepMarkerBoundary(body, k));
 }
 
@@ -1863,7 +1881,7 @@ function moveWholeBlockToEnd(
 function wordSplitWholeBody(
   srcBody: HTMLElement,
   dstContainer: HTMLElement,
-  originalHTML: string,
+  original: ChildSnapshot,
   totalWords: number
 ): MoveResult {
   if (totalWords === 0) {
@@ -1881,7 +1899,7 @@ function wordSplitWholeBody(
 
     for (let iter = 0; iter < MAX_ITER && lo < hi; iter++) {
       const mid = Math.floor((lo + hi + 1) / 2);
-      srcBody.innerHTML = originalHTML;
+      restoreChildren(srcBody, original);
       trimBodyToFirstNWords(srcBody, mid, respectKeepTogether);
       if (bodyFits(srcBody)) {
         best = mid;
@@ -1895,7 +1913,7 @@ function wordSplitWholeBody(
     respectKeepTogether = false; // last-resort retry: allow splitting it
   }
 
-  srcBody.innerHTML = originalHTML;
+  restoreChildren(srcBody, original);
 
   if (best === 0) {
     return { moved: 0, remainsClipped: true };
@@ -1920,7 +1938,7 @@ function wordSplitWholeBody(
  *
  *   - Returns the newly-created back .card-root on success, so the caller can
  *     re-scale its body to the locked groupScale.
- *   - Returns null on failure (no frontHtml, no backRoot, no body, or nothing
+ *   - Returns null on failure (no front, no backRoot, no body, or nothing
  *     could be moved); caller falls back to "warn" or to overflow-cards
  *     depending on strategy.
  *
@@ -1932,25 +1950,23 @@ function wordSplitWholeBody(
 function splitIntoBackAsFront(
   frontBody: HTMLElement,
   backRoot: HTMLElement | null,
-  frontHtml: string
+  frontTemplate: DocumentFragment | null
 ): HTMLElement | null {
   if (!backRoot) return null;
-  if (!frontHtml) return null;
+  if (!frontTemplate) return null;
   const parent = backRoot.parentElement;
   if (!parent) return null;
 
-  // Snapshot the original back BEFORE mutating, so the whole operation is
-  // transactional: if nothing actually flows into the clone we restore the
-  // pristine back instead of leaving an emptied front-clone face committed.
+  // The original back is kept aside, not discarded, so the whole operation is
+  // transactional: if nothing actually flows into the clone the pristine back
+  // goes back in instead of leaving an emptied front-clone face committed.
   // This guards the marginal case where the caller's trigger check flagged the
   // front body as clipped at the font floor but `moveOverflowChildren` — using
   // the +1px-tolerant `bodyFits` — sees the body as fitting and moves nothing.
-  const originalBackHtml = backRoot.outerHTML;
-
-  // Replace the back's card-root with a fresh copy of the front HTML.
-  // outerHTML reassignment detaches the old node and parses the new HTML in
-  // place, so the parent now holds the cloned front structure.
-  backRoot.outerHTML = frontHtml;
+  //
+  // Replace the back's card-root with a fresh copy of the front, so the parent
+  // now holds the cloned front structure.
+  backRoot.replaceWith(frontTemplate.cloneNode(true));
   const newBackRoot = parent.querySelector<HTMLElement>(".card-root");
   if (!newBackRoot) return null;
 
@@ -1958,17 +1974,17 @@ function splitIntoBackAsFront(
 
   const newBackBody = newBackRoot.querySelector<HTMLElement>(".card-body-scalable");
   if (!newBackBody) {
-    newBackRoot.outerHTML = originalBackHtml;
+    newBackRoot.replaceWith(backRoot);
     return null;
   }
 
   // Clear the duplicated body, then move the front body's tail into it.
-  newBackBody.innerHTML = "";
+  newBackBody.replaceChildren();
   const moved = moveOverflowChildren(frontBody, newBackBody);
   if (moved.moved === 0) {
     // Nothing flowed onto the clone — roll back to the pristine back face so a
     // marginal (sub-pixel) overflow can't strand an empty continuation face.
-    newBackRoot.outerHTML = originalBackHtml;
+    newBackRoot.replaceWith(backRoot);
     return null;
   }
   return newBackRoot;
@@ -2002,8 +2018,7 @@ function applyForcedBodyScale(bodyEl: HTMLElement, scale: number): boolean {
   bodyEl.style.width = "";
   bodyEl.style.height = "";
   bodyEl.style.minHeight = "";
-  bodyEl.style.transformOrigin = "top left";
-  if (bodyEl.parentElement) bodyEl.parentElement.style.overflow = "visible";
+  bodyEl.classList.add(BODY_SCALED_CLASS);
   const inv = (100 / scale).toFixed(2) + "%";
   bodyEl.style.width = inv;
   // Stretch the layout box main-axis. `height` alone is ignored by flex
@@ -2195,15 +2210,14 @@ function hyphenateCut(
       // `overflow-wrap` breaks mid-word too, and a hyphen there would be a
       // lie. A dictionary break disappears when hyphenation does; a
       // break-for-want-of-room stays exactly where it was.
-      probe.style.hyphens = "none";
-      probe.style.setProperty("-webkit-hyphens", "none");
+      probe.classList.add(HYPHENS_OFF_CLASS);
       if (lineStartIndex(probe, lines + 1) !== brk) carried = m;
     }
   }
   probe.remove();
   if (carried < 0) return false;
 
-  const tailBefore = tail.innerHTML;
+  const tailBefore = snapshotChildren(tail);
   const moved = takeLeadingChars(tail, carried);
   // The head may already end in the whitespace the cut left behind; the probe
   // measured a rendering where it collapses, and the committed text should not
@@ -2215,7 +2229,7 @@ function hyphenateCut(
 
   // The fragment did not fit after all — put it back exactly as it was.
   added.remove();
-  tail.innerHTML = tailBefore;
+  restoreChildren(tail, tailBefore);
   return false;
 }
 
@@ -2348,7 +2362,7 @@ function dropTailSection(body: HTMLElement): void {
   const heads: HTMLElement[] = [];
   let seenContent = false;
   for (let i = 0; i < kids.length; i++) {
-    if (isHeading(kids[i]!) && seenContent) heads.push(kids[i]!);
+    if (isHeading(kids[i]) && seenContent) heads.push(kids[i]!);
     if (rendersContent(kids[i]!)) seenContent = true;
   }
   if (heads.length === 0) return;
@@ -2464,7 +2478,8 @@ export function scaleAndSplitInDom(
   opts: OverflowSplitOptions
 ): OverflowSplitResult {
   const mode = opts.mode;
-  const frontHtml = opts.frontHtml;
+  // The front as rendered, parsed once; every back-as-front face is a copy.
+  const renderedFront = opts.frontHtml ? parseHtml(docOf(root), opts.frontHtml) : null;
   const layoutCfg = opts.layout;
   const candidates = layoutCfg.layouts;
   const decision = layoutCfg.decision;
@@ -2534,27 +2549,27 @@ export function scaleAndSplitInDom(
   // can be re-simulated at different scales. Titles' inline font-sizes and the
   // bodies' min-scale transforms are serialized into the HTML, so restoring it
   // reproduces the measured starting state without re-running title scaling.
-  const pristineHTML = container.innerHTML;
+  const pristine = snapshotChildren(container);
 
   /* Run the resolved strategy with every body locked to `scale`, producing the
    * full overflow group (parity front-only pagination, back-injection, or
    * spawned overflow cards) but NO finalization (parity padding / markers /
    * relayout — those run once, after the committed scale is chosen).
    *
-   * `needRestore`: when true the container is first reset to `pristineHTML` and
+   * `needRestore`: when true the container is first reset to `pristine` and
    * all node refs re-queried (used for re-simulation at trial scales).
    *
    * Returns the split state: `cardCount` counts physical cards (fronts; the
    * back is the same card's other face), `markerTargets` the committed roots in
    * print order. */
   function performSplit(scale: number, needRestore: boolean): SplitState {
-    if (needRestore) container!.innerHTML = pristineHTML;
+    if (needRestore) restoreChildren(container!, pristine);
 
     // Re-stamp the rendering candidate's `.cs-layout-<name>`. A restore resets
     // the roots to the pristine snapshot's classes, and each candidate renders
     // under its own class (which conditional CSS keys on), so it must be
     // re-applied here BEFORE measuring. Clones/pads spawned below inherit it via
-    // `innerHTML`; finalizeGroup re-asserts it on the final committed group.
+    // the copy; finalizeGroup re-asserts it on the final committed group.
     stampLayout(root, currentCandidate);
 
     const pcs = container!.querySelectorAll<HTMLElement>(FACE_SELECTOR);
@@ -2569,7 +2584,7 @@ export function scaleAndSplitInDom(
     // into a back-as-front content clone. Spawned "then-cards" use this for their
     // (content-less) backs — cloning the mutated `oBack` would duplicate the
     // injected back's body onto every spawned card's back.
-    const pristineBackInner = oBack ? oBack.innerHTML : null;
+    const pristineBack = oBack ? (oBack.cloneNode(true) as HTMLElement) : null;
 
     const st: SplitState = {
       cardCount: 1,
@@ -2581,8 +2596,8 @@ export function scaleAndSplitInDom(
 
     // Reserve the CSS "X / N" counter's header space before any body
     // measurement (see reserveOverflowCounter). Clones spawned below inherit
-    // the activation class + placeholder props via `innerHTML`; the
-    // back-as-front clone (built from the `frontHtml` string, which carries
+    // the activation class + placeholder props as copies; the
+    // back-as-front clone (a copy of the rendered front, which carries
     // neither) is reserved explicitly when created.
     reserveOverflowCounter(oFrontRoot);
 
@@ -2613,8 +2628,7 @@ export function scaleAndSplitInDom(
         fbIter < MAX_OVERFLOW_CARDS
       ) {
         fbIter++;
-        const fbFront = oFront.cloneNode(false) as HTMLElement;
-        fbFront.innerHTML = oFront.innerHTML;
+        const fbFront = oFront.cloneNode(true) as HTMLElement;
         container!.appendChild(fbFront);
 
         const fbFrontRoot = fbFront.querySelector<HTMLElement>(".card-root");
@@ -2628,7 +2642,7 @@ export function scaleAndSplitInDom(
         markContinuationFace(fbFrontRoot);
         reserveOverflowCounter(fbFrontRoot);
 
-        fbFrontBody.innerHTML = "";
+        fbFrontBody.replaceChildren();
         const fbMoved = moveOverflowChildren(fbSource, fbFrontBody);
         if (fbMoved.moved === 0) {
           fbFront.remove();
@@ -2664,7 +2678,7 @@ export function scaleAndSplitInDom(
     // not the now-fitting front.
     let spawnSource = oFrontBody;
     if (mode === "back-then-cards" && (st.clipped || bodyHasForcedBreak(oFrontBody))) {
-      const nbRoot = splitIntoBackAsFront(oFrontBody, oBackRoot, frontHtml);
+      const nbRoot = splitIntoBackAsFront(oFrontBody, oBackRoot, renderedFront);
       if (nbRoot) {
         markContinuationFace(nbRoot);
         reserveOverflowCounter(nbRoot);
@@ -2690,10 +2704,10 @@ export function scaleAndSplitInDom(
         iter < MAX_OVERFLOW_CARDS
       ) {
         iter++;
-        const newFront = oFront.cloneNode(false) as HTMLElement;
-        newFront.innerHTML = oFront.innerHTML;
-        const newBack = oBack ? (oBack.cloneNode(false) as HTMLElement) : null;
-        if (newBack && pristineBackInner !== null) newBack.innerHTML = pristineBackInner;
+        const newFront = oFront.cloneNode(true) as HTMLElement;
+        const newBack = pristineBack
+          ? (pristineBack.cloneNode(true) as HTMLElement)
+          : null;
 
         container!.appendChild(newFront);
         if (newBack) container!.appendChild(newBack);
@@ -2709,7 +2723,7 @@ export function scaleAndSplitInDom(
         // Clear the destination body, then run the word-level binary-search
         // cut. The footer lives OUTSIDE `.card-body-scalable` (a flex sibling
         // of the content container), so cloning the original front carries it along.
-        newFrontBody.innerHTML = "";
+        newFrontBody.replaceChildren();
         const moveResult = moveOverflowChildren(sourceBody, newFrontBody);
         if (moveResult.moved === 0) {
           // Couldn't free any room (single oversized child). Drop + stop.
@@ -2748,7 +2762,7 @@ export function scaleAndSplitInDom(
           const sbRoot = splitIntoBackAsFront(
             newFrontBody,
             newBack.querySelector<HTMLElement>(".card-root"),
-            frontHtml
+            renderedFront
           );
           if (sbRoot) {
             markContinuationFace(sbRoot);
@@ -2800,15 +2814,14 @@ export function scaleAndSplitInDom(
   ): void {
     const frontTemplate = container!.querySelector<HTMLElement>(FACE_SELECTOR);
     while (st.cardCount < targetP && frontTemplate) {
-      const pad = frontTemplate.cloneNode(false) as HTMLElement;
-      pad.innerHTML = frontTemplate.innerHTML;
+      const pad = frontTemplate.cloneNode(true) as HTMLElement;
       container!.appendChild(pad);
       const padRoot = pad.querySelector<HTMLElement>(".card-root");
       const padBody = padRoot
         ? padRoot.querySelector<HTMLElement>(".card-body-scalable")
         : null;
       if (padBody) {
-        padBody.innerHTML = "";
+        padBody.replaceChildren();
         applyForcedBodyScale(padBody, scale);
       }
       if (padRoot) st.markerTargets.push(padRoot);

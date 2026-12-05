@@ -33,6 +33,13 @@ export const BODY_SCALED_CLASS = "cs-body-scaled";
  * stretched box rather than clip it. */
 export const SCALED_SLOT_CLASS = "cs-scaled-slot";
 
+/** Take a body's scale off: its transform and the stretch that goes with it. */
+export function clearBodyScale(body: HTMLElement): void {
+  for (const property of ["transform", "width", "height", "min-height"]) {
+    body.style.removeProperty(property);
+  }
+}
+
 /** Stamp a body as scaled, and the slot holding it. */
 export function markBodyScaled(body: HTMLElement): void {
   body.classList.add(BODY_SCALED_CLASS);
@@ -132,7 +139,7 @@ export function scaleFontSize(el: HTMLElement): void {
   // Resetting first also means containerW/H are measured with the title at
   // its true cascade size (e.g. the flex-constrained width once the counter
   // shares the header row), so both faces shrink against an identical box.
-  el.style.fontSize = "";
+  el.style.removeProperty("font-size");
 
   // Measure the container's CONTENT box, not its padding box. `clientWidth`
   // /`clientHeight` include the padding, but the title only ever gets the
@@ -207,10 +214,7 @@ export function scaleFontSize(el: HTMLElement): void {
  * the first (clipped-at-min) card, so the group reads as one paginated
  * sheet instead of cards with mismatched font sizes. */
 export function scaleOneBody(htmlEl: HTMLElement, forcedScale?: number): boolean {
-  htmlEl.style.transform = "";
-  htmlEl.style.width = "";
-  htmlEl.style.height = "";
-  htmlEl.style.minHeight = "";
+  clearBodyScale(htmlEl);
 
   const availableH = htmlEl.clientHeight;
   if (availableH === 0) return false;

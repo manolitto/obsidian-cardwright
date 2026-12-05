@@ -17,7 +17,7 @@ const PX_PER_MM = 96 / 25.4;
 
 /** The few members of an element the search reads and writes. */
 interface FakeTitle {
-  style: { fontSize: string };
+  style: { fontSize: string; removeProperty(name: "font-size"): void };
   parentElement: FakeContainer | null;
   readonly clientWidth: number;
   readonly scrollWidth: number;
@@ -61,7 +61,12 @@ function model(opts: {
     clientWidth: Math.round(opts.cardWidth),
     clientHeight: opts.containerH ?? 1000,
   };
-  const style = { fontSize: "" };
+  const style = {
+    fontSize: "",
+    removeProperty() {
+      style.fontSize = "";
+    },
+  };
   const fontPx = () => (style.fontSize ? parseFloat(style.fontSize) : opts.cascadePx);
   const el: FakeTitle = {
     style,

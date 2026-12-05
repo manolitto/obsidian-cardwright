@@ -328,8 +328,8 @@
 /*
  * The engine's own geometry. `.cs-body-scaled` is on a body the engine has
  * scaled: its box is stretched by the inverse of the scale and shrunk back
- * by `transform`, from its top left corner, and the slot holding it lets
- * the stretched box run on rather than clip it. `!important` because the
+ * by `transform`, from its top left corner; `.cs-scaled-slot` is on the
+ * slot holding it, which lets the stretched box run on rather than clip it. `!important` because the
  * body was measured in exactly this geometry and nothing may move it.
  * `.cs-hyphens-off` is on the engine's hyphenation probe, never on a face.
  */
@@ -337,7 +337,7 @@
   transform-origin: top left !important;
 }
 
-:has(> .card-body-scalable.cs-body-scaled) {
+.cs-scaled-slot {
   overflow: visible !important;
 }
 

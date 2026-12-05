@@ -1,7 +1,7 @@
 {
   "name": "obsidian-cardwright",
   "version": "1.0.0",
-  "description": "Generate print-ready, double-sided card decks from your notes — board game components, RPG reference cards, or any deck you print.",
+  "description": "Turn your notes into print-ready, double-sided card decks: board game components, reference cards, flash cards, any deck you print. Export to PDF or HTML in fourteen bundled designs, or your own.",
   "main": "main.js",
   "license": "MIT",
   "repository": {

@@ -204,8 +204,8 @@ Bundled into `main.js`:
 | Package | Licence |
 |---|---|
 | handlebars | MIT |
-| js-yaml | MIT |
 | marked | MIT |
+| yaml | ISC |
 
 Build and test tooling (esbuild, TypeScript, Vitest, Playwright, the
 Obsidian API typings) is not distributed with the plugin.

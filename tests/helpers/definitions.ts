@@ -1,4 +1,4 @@
-import { load } from "js-yaml";
+import { readYaml } from "../../src/util/yaml";
 import { IGNORE_DIAGNOSTICS, type Diagnostics } from "../../src/definitions/diagnostics";
 import {
   mergePropertyDefs,
@@ -20,12 +20,12 @@ export function props(
 ): PropertyDefsMap {
   return sources.reduce<PropertyDefsMap>(
     (base, source) =>
-      mergePropertyDefs(base, parsePropertyDefs(load(source), diagnostics)),
+      mergePropertyDefs(base, parsePropertyDefs(readYaml(source), diagnostics)),
     {}
   );
 }
 
 /** Parse one YAML document, for the cases that want the raw shape. */
 export function yaml(source: string): unknown {
-  return load(source);
+  return readYaml(source);
 }

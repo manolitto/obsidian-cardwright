@@ -63,15 +63,15 @@ export class BundledSystemSource implements SystemSource {
   }
 
   async readText(path: SystemPath): Promise<string> {
-    if (path in this.system.remote) {
-      return new TextDecoder().decode(await this.fetchRemote(path));
-    }
+    const remote = this.system.remote[path];
+    if (remote) return new TextDecoder().decode(await this.fetchRemote(path, remote));
     const file = this.file(path);
     return "text" in file ? file.text : decodeText(file.base64);
   }
 
   async readBinary(path: SystemPath): Promise<Uint8Array> {
-    if (path in this.system.remote) return (await this.fetchRemote(path)).slice();
+    const remote = this.system.remote[path];
+    if (remote) return (await this.fetchRemote(path, remote)).slice();
     const file = this.file(path);
     return "text" in file
       ? new TextEncoder().encode(file.text)
@@ -85,10 +85,10 @@ export class BundledSystemSource implements SystemSource {
   }
 
   /** One download per path and session; a failed one is tried again next time. */
-  private fetchRemote(path: SystemPath): Promise<Uint8Array> {
+  private fetchRemote(path: SystemPath, expected: RemoteFile): Promise<Uint8Array> {
     let pending = this.downloads.get(path);
     if (!pending) {
-      pending = this.downloadChecked(path, this.system.remote[path]!);
+      pending = this.downloadChecked(path, expected);
       this.downloads.set(path, pending);
       pending.catch(() => this.downloads.delete(path));
     }

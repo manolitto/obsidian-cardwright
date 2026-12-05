@@ -76,7 +76,7 @@ export class DeckExporter {
       this.source,
       this.systems,
       this.renderer,
-      document,
+      activeDocument,
       diagnostics,
       (phase, done, total) => {
         progress(

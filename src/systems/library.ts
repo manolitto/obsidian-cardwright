@@ -1,4 +1,4 @@
-import { load } from "js-yaml";
+import { readYaml } from "../util/yaml";
 import { collectDiagnostics } from "../definitions/diagnostics";
 import { BUNDLED_SYSTEMS } from "../generated/bundled-systems";
 import { findDuplicateActiveIds } from "../settings/system-registry";
@@ -183,7 +183,7 @@ export class SystemLibrary {
   private async readDocument(path: string): Promise<Record<string, unknown> | undefined> {
     try {
       const source = new VaultSystemSource(path, this.files);
-      const doc: unknown = load(await source.readText(source.document));
+      const doc: unknown = readYaml(await source.readText(source.document));
       return doc && typeof doc === "object"
         ? (doc as Record<string, unknown>)
         : undefined;

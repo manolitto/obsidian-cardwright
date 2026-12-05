@@ -1,4 +1,4 @@
-import { dump } from "js-yaml";
+import { writeYaml } from "../util/yaml";
 import { SELECTION_KEYS } from "../deck/block";
 import { CARD_SETTING_KEYS } from "../definitions/card-settings";
 import { DECK_SETTING_KEYS } from "../definitions/deck-settings";
@@ -45,5 +45,5 @@ export function buildDeckBlock(
 
 /** A default on one line: a scalar as YAML writes it, a list or a map in flow style. */
 function flow(value: unknown): string {
-  return dump(value, { flowLevel: 0, lineWidth: -1, noRefs: true }).trimEnd();
+  return writeYaml(value, { collectionStyle: "flow", lineWidth: 0 }).trimEnd();
 }

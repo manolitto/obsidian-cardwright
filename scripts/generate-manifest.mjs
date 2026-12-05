@@ -33,7 +33,7 @@ import { createHash } from "crypto";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
 import { basename, dirname, join, relative, resolve } from "path";
 import { fileURLToPath } from "url";
-import { load } from "js-yaml";
+import { parse } from "yaml";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SYSTEMS_DIR = join(ROOT, "resources", "systems");
@@ -78,7 +78,7 @@ function walk(dir) {
 }
 
 function readListing() {
-  const doc = load(readFileSync(LISTING, "utf-8"));
+  const doc = parse(readFileSync(LISTING, "utf-8"));
   const systems = doc && typeof doc === "object" ? doc.systems : undefined;
   if (!Array.isArray(systems) || systems.length === 0) {
     fail(`${relative(ROOT, LISTING)} must list at least one system under systems:`);
@@ -94,7 +94,7 @@ function readSystem(listedPath) {
   } catch {
     fail(`listed system "${listedPath}" does not exist`);
   }
-  const doc = load(source);
+  const doc = parse(source);
   const id = doc && typeof doc === "object" ? String(doc.id ?? "").trim() : "";
   if (!id) fail(`${listedPath} declares no id:`);
   const name = String(doc.name ?? "").trim() || id;

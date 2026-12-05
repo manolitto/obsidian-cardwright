@@ -1,4 +1,4 @@
-import { load } from "js-yaml";
+import { readYaml } from "../util/yaml";
 import BASE_CARD_YAML from "../../resources/base-card.yaml";
 import BASE_CARD_CSS from "../../resources/base-card.css";
 import {
@@ -44,7 +44,7 @@ export const BASELINE: Baseline = readBaseline(BASE_CARD_YAML, BASE_CARD_CSS);
 /** Exposed for the test that proves the shipped document reads clean. */
 export function readBaseline(yaml: string, stylesheet: string): Baseline {
   const diagnostics = collectDiagnostics();
-  const doc = load(yaml);
+  const doc = readYaml(yaml);
   if (typeof doc !== "object" || doc === null || Array.isArray(doc)) {
     throw new Error("base-card.yaml must be a mapping");
   }

@@ -29,9 +29,7 @@ system is also the thing to copy into the vault and make your own.
 ## Install
 
 - **From Obsidian**: *Settings → Community plugins → Browse*, search for
-  *Cardwright*, install, enable. (Until the plugin is in the list, install
-  it through [BRAT](https://github.com/TfTHacker/obsidian42-brat): add the
-  repository `manolitto/obsidian-cardwright` there.)
+  *Cardwright*, install, enable.
 - **From a checkout**, for development: link the repository into a vault's
   plugin folder and enable the *Hot Reload* community plugin there.
 

@@ -10,6 +10,7 @@ import {
   compareLayoutCandidates,
   readScaleFromTransform,
   resolveBodyMinScale,
+  clearBodyScale,
   markBodyScaled,
   scaleRoot,
   scaleTitlesInRoot,
@@ -370,13 +371,16 @@ function markContinuationFace(cardRoot: HTMLElement): void {
   scaleTitlesInRoot(cardRoot);
 }
 
+/* What the reserved counter reads until the real numbers are stamped. */
+const RESERVED_COUNTER = { index: 1, total: 2 };
+
 function reserveOverflowCounter(cardRoot: HTMLElement): void {
   cardRoot.classList.add(OVERFLOW_ACTIVE_CLASS);
   if (!cardRoot.style.getPropertyValue("--cs-front-index")) {
-    cardRoot.style.setProperty("--cs-front-index", "1");
+    cardRoot.style.setProperty("--cs-front-index", String(RESERVED_COUNTER.index));
   }
   if (!cardRoot.style.getPropertyValue("--cs-front-total")) {
-    cardRoot.style.setProperty("--cs-front-total", "2");
+    cardRoot.style.setProperty("--cs-front-total", String(RESERVED_COUNTER.total));
   }
 }
 
@@ -2014,10 +2018,7 @@ function splitIntoBackAsFront(
  * layout box at the forced scale. */
 function applyForcedBodyScale(bodyEl: HTMLElement, scale: number): boolean {
   if (!(scale > 0)) return false;
-  bodyEl.style.transform = "";
-  bodyEl.style.width = "";
-  bodyEl.style.height = "";
-  bodyEl.style.minHeight = "";
+  clearBodyScale(bodyEl);
   markBodyScaled(bodyEl);
   const inv = (100 / scale).toFixed(2) + "%";
   bodyEl.style.width = inv;

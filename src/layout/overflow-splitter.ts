@@ -10,7 +10,7 @@ import {
   compareLayoutCandidates,
   readScaleFromTransform,
   resolveBodyMinScale,
-  BODY_SCALED_CLASS,
+  markBodyScaled,
   scaleRoot,
   scaleTitlesInRoot,
   type CfCandidateRun,
@@ -2018,7 +2018,7 @@ function applyForcedBodyScale(bodyEl: HTMLElement, scale: number): boolean {
   bodyEl.style.width = "";
   bodyEl.style.height = "";
   bodyEl.style.minHeight = "";
-  bodyEl.classList.add(BODY_SCALED_CLASS);
+  markBodyScaled(bodyEl);
   const inv = (100 / scale).toFixed(2) + "%";
   bodyEl.style.width = inv;
   // Stretch the layout box main-axis. `height` alone is ignored by flex

@@ -5,7 +5,9 @@ name: Release
 # under that tag with the three files a plugin release holds. The notes
 # are written by hand on the draft before it is published; the tag must
 # equal the version in manifest.json, which tests/version.test.ts holds to
-# package.json and versions.json.
+# package.json and versions.json. The built files get a signed build
+# provenance attestation, so anyone can check they came from this
+# repository's workflow: `gh attestation verify main.js --repo <owner>/<repo>`.
 
 on:
   push:
@@ -14,6 +16,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -38,6 +42,12 @@ jobs:
 
       # Also checks main.js against the bundle-size budget (postbuild).
       - run: npm run build
+
+      - uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            styles.css
 
       - name: Draft the release
         env:

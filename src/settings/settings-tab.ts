@@ -5,6 +5,7 @@ import {
   PluginSettingTab,
   type Setting,
   type SettingDefinitionItem,
+  type TFile,
 } from "obsidian";
 import type CardwrightPlugin from "../main";
 import { copySystemIntoVault } from "../ui/copy-system";
@@ -55,21 +56,16 @@ export class CardwrightSettingTab extends PluginSettingTab {
             name: t("settings.start.name"),
             desc: t("settings.start.desc"),
             render: (row: Setting) => {
-              row.addButton((button) => {
-                button
-                  .setButtonText(t("sample.create"))
-                  .setCta()
-                  .onClick(() => {
-                    // Settings in a window of their own would stay in front
-                    // of the note opened behind them: once the note is
-                    // there, that window closes. Not before — the pickers
-                    // open in the window that was active.
-                    const win = this.containerEl.win;
-                    void this.plugin.createSample().then((file) => {
-                      if (file && win !== window) win.close();
-                    });
-                  });
-              });
+              this.startButton(row, t("sample.create"), () => this.plugin.createSample());
+            },
+          },
+          {
+            name: t("settings.start.deck-name"),
+            desc: t("settings.start.deck-desc"),
+            render: (row: Setting) => {
+              this.startButton(row, t("sample.create-deck"), () =>
+                this.plugin.createSampleDeck()
+              );
             },
           },
         ],
@@ -164,6 +160,30 @@ export class CardwrightSettingTab extends PluginSettingTab {
     await this.plugin.saveSettings();
     // The page is in the language it was drawn in; draw it again.
     if (key === "language") this.update();
+  }
+
+  /**
+   * A *Getting started* button: runs `create`, which opens a note. Settings
+   * in a window of their own would stay in front of it, so once the note
+   * is there that window closes — not before: the pickers open in the
+   * window that was active.
+   */
+  private startButton(
+    row: Setting,
+    label: string,
+    create: () => Promise<TFile | undefined>
+  ): void {
+    row.addButton((button) => {
+      button
+        .setButtonText(label)
+        .setCta()
+        .onClick(() => {
+          const win = this.containerEl.win;
+          void create().then((file) => {
+            if (file && win !== window) win.close();
+          });
+        });
+    });
   }
 
   private systemRow(row: Setting, entry: SystemEntry): void {

@@ -280,9 +280,22 @@ export function availableNotePath(
   name: string,
   exists: (path: string) => boolean
 ): string {
+  return availablePath(folder, name, ".md", exists);
+}
+
+/**
+ * The first free path for `name` + `extension` in `folder` — a folder's
+ * when the extension is `""`: `name`, else `name 1`, `name 2`, ….
+ */
+export function availablePath(
+  folder: string,
+  name: string,
+  extension: string,
+  exists: (path: string) => boolean
+): string {
   const stem = folder === "" || folder === "/" ? name : `${folder}/${name}`;
   for (let n = 0; ; n++) {
-    const path = n === 0 ? `${stem}.md` : `${stem} ${n}.md`;
+    const path = n === 0 ? `${stem}${extension}` : `${stem} ${n}${extension}`;
     if (!exists(path)) return path;
   }
 }

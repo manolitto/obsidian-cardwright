@@ -21,6 +21,11 @@ in that folder and opens it: its system is the one the folder's card notes
 name — asked for when they name several or none — and its card types
 those of that system the notes use.
 
+To see a deck before writing one, *Create a sample deck* under *Getting
+started* in the plugin's settings — or *Create sample deck* in the
+command palette — asks for a system and creates a folder with a sample
+card of every card type and a deck note beside them, and opens the deck.
+
 ## Which notes
 
 | Key | Meaning |

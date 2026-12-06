@@ -12,6 +12,7 @@ import {
   buildCardBlock,
   insertAtCursor,
   availableNotePath,
+  availablePath,
   linkedSamplePictures,
   replaceLines,
   sampleNoteName,
@@ -382,6 +383,12 @@ describe("a sample in a note of its own", () => {
     expect(availableNotePath("Cards", "A", (p) => taken.has(p))).toBe("Cards/A 2.md");
     expect(availableNotePath("", "A", (p) => taken.has(p))).toBe("A.md");
     expect(availableNotePath("/", "B", () => false)).toBe("B.md");
+  });
+
+  it("takes the first free folder path the same way", () => {
+    const taken = new Set(["Cards/Deck", "Cards/Deck 1"]);
+    expect(availablePath("Cards", "Deck", "", (p) => taken.has(p))).toBe("Cards/Deck 2");
+    expect(availablePath("", "Deck", "", () => false)).toBe("Deck");
   });
 });
 

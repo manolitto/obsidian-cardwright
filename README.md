@@ -74,7 +74,9 @@ creates a note with every property filled in and opens it; *Insert sample
 card block at cursor* writes the same block into the open note, and *Show
 property reference* lists them.
 
-To print a folder of such notes, add a deck note beside them:
+To print a folder of such notes, add a deck note beside them — or let
+*Create a sample deck* under *Getting started* make a folder of sample
+cards with its deck note:
 
 ````yaml from=tests/fixtures/simple/_deck.md
 ```cardwright-deck

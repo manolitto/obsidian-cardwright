@@ -33,6 +33,7 @@ import {
 } from "./ui/insert-card";
 import {
   createDeckNote,
+  createSampleDeck,
   createSampleNote,
   replaceWithSample,
   type SampleContext,
@@ -158,6 +159,11 @@ export default class CardwrightPlugin extends Plugin {
       callback: () => void this.createSample(),
     });
     this.addCommand({
+      id: "create-sample-deck",
+      name: t("command.create-sample-deck"),
+      callback: () => void this.createSampleDeck(),
+    });
+    this.addCommand({
       id: "insert-deck-block",
       name: t("command.insert-deck"),
       editorCallback: (editor) => void this.insertDeck(editor),
@@ -217,6 +223,11 @@ export default class CardwrightPlugin extends Plugin {
   /** Create a sample card note and open it — the command, the settings, the welcome. */
   createSample(): Promise<TFile | undefined> {
     return createSampleNote(this.sampleContext());
+  }
+
+  /** Create a sample deck and open its deck note — the command and the settings. */
+  createSampleDeck(): Promise<TFile | undefined> {
+    return createSampleDeck(this.sampleContext());
   }
 
   private sampleContext(): SampleContext {

@@ -7,6 +7,7 @@ import { notice } from "./export-run";
 import { buildDeckBlock, deckCardTypes, soleSystem } from "./insert-deck";
 import {
   availableNotePath,
+  availablePath,
   buildCardBlock,
   replaceLines,
   sampleNoteName,
@@ -60,26 +61,96 @@ async function createNote(
   const { app } = context;
   const picked = await pick(context, options.scope);
   if (!picked) return undefined;
-  const block = buildCardBlock(picked.system, picked.cardType, uiLanguage(), "sample");
-
-  const folder =
-    options.folder ??
-    app.fileManager.getNewFileParent(app.workspace.getActiveFile()?.path ?? "").path;
+  const folder = options.folder ?? newNoteFolder(app);
   await ensureFolder(app, folder);
+  const { file, unavailable } = await writeSampleNote(context, picked, folder);
+  reportUnavailable(unavailable);
+  await openCreated(app, file);
+  return file;
+}
+
+/**
+ * Pick a system and create a sample deck for it where Obsidian puts a new
+ * note: a folder `<system> – sample deck` with one sample card note per
+ * card type and a deck note beside them, which opens — so *Export PDF* is
+ * one click away. Returns the deck note, or nothing when dismissed.
+ */
+export function createSampleDeck(context: SampleContext): Promise<TFile | undefined> {
+  return reported(async () => {
+    const { app } = context;
+    const system = await pickSystem(app, context.systems, context.entries());
+    if (!system) return undefined;
+    const name = system.declaration.name;
+    const exists = (path: string) => app.vault.getAbstractFileByPath(path) !== null;
+
+    const parent = newNoteFolder(app);
+    await ensureFolder(app, parent);
+    const folder = availablePath(
+      parent,
+      sampleNoteName(t("sample.deck-folder", { system: name })),
+      "",
+      exists
+    );
+    // Card notes and pictures take a moment, a download more.
+    const progress = notice(t("sample.deck-progress", { system: name }), 0);
+    try {
+      await app.vault.createFolder(folder);
+      const unavailable: string[] = [];
+      const cardTypes = Object.values(system.cardTypes);
+      for (const cardType of cardTypes) {
+        const written = await writeSampleNote(context, { system, cardType }, folder);
+        unavailable.push(...written.unavailable);
+      }
+      reportUnavailable([...new Set(unavailable)]);
+
+      const block = buildDeckBlock(
+        system.id,
+        cardTypes.map((cardType) => cardType.declaration.id),
+        uiLanguage()
+      );
+      const path = availableNotePath(
+        folder,
+        sampleNoteName(t("deck.note-name", { folder: name })),
+        exists
+      );
+      const file = await app.vault.create(path, block);
+      await openCreated(app, file);
+      return file;
+    } finally {
+      progress.hide();
+    }
+  });
+}
+
+/**
+ * Write the sample note for a card type in `folder`: its block, under a
+ * free name, and the pictures it links. Not opened; the pictures out of
+ * reach are returned for the caller to report once.
+ */
+async function writeSampleNote(
+  context: SampleContext,
+  picked: PickedCardType,
+  folder: string
+): Promise<{ file: TFile; unavailable: string[] }> {
+  const { app } = context;
+  const { system, cardType } = picked;
+  const block = buildCardBlock(system, cardType, uiLanguage(), "sample");
   const path = availableNotePath(
     folder,
     sampleNoteName(
-      picked.system.declaration.name,
-      Object.keys(picked.system.cardTypes).length > 1
-        ? picked.cardType.declaration.id
-        : undefined
+      system.declaration.name,
+      Object.keys(system.cardTypes).length > 1 ? cardType.declaration.id : undefined
     ),
     (candidate) => app.vault.getAbstractFileByPath(candidate) !== null
   );
   const file = await app.vault.create(path, block);
-  await writePictures(context, picked, block, file.path);
-  await openCreated(app, file);
-  return file;
+  const { unavailable } = await writeSamplePictures(app, system, block, file.path);
+  return { file, unavailable };
+}
+
+/** Where Obsidian puts a new note, seen from the note open now. */
+function newNoteFolder(app: App): string {
+  return app.fileManager.getNewFileParent(app.workspace.getActiveFile()?.path ?? "").path;
 }
 
 /**
@@ -198,6 +269,11 @@ async function writePictures(
     block,
     notePath
   );
+  reportUnavailable(unavailable);
+}
+
+/** The sample pictures that could not be downloaded, named once. */
+function reportUnavailable(unavailable: readonly string[]): void {
   if (unavailable.length > 0) {
     notice(t("insert.pictures-unavailable", { names: unavailable.join(", ") }), 10000);
   }

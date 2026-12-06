@@ -37,9 +37,33 @@ export async function pickSystemAndCardType(
   entries: readonly SystemEntry[],
   scope: PickerScope = {}
 ): Promise<PickedCardType | undefined> {
+  const system = await pickSystem(app, library, entries, scope.systemId);
+  if (!system) return undefined;
+
+  const all = Object.values(system.cardTypes);
+  const listed = all.filter((c) => scope.cardTypeIds?.includes(c.declaration.id));
+  const cardTypes = listed.length > 0 ? listed : all;
+  const cardType =
+    cardTypes.length === 1
+      ? cardTypes[0]
+      : await pick(app, cardTypes, t("picker.card-type"), (c) => c.declaration.id);
+  if (!cardType) return undefined;
+  return { system, cardType };
+}
+
+/**
+ * The system picker alone: an active system by name — `systemId`, when
+ * given, the only one offered — skipped when there is one; a system that
+ * does not load says why when chosen.
+ */
+export async function pickSystem(
+  app: App,
+  library: PickerLibrary,
+  entries: readonly SystemEntry[],
+  systemId?: string
+): Promise<LoadedSystem | undefined> {
   const active = entries.filter(
-    (entry) =>
-      entry.active && (scope.systemId === undefined || entry.id === scope.systemId)
+    (entry) => entry.active && (systemId === undefined || entry.id === systemId)
   );
   const loaded = await Promise.all(
     active.map(async (entry) => ({ id: entry.id, ...(await library.load(entry.id)) }))
@@ -64,16 +88,7 @@ export async function pickSystemAndCardType(
     new Notice(`Cardwright: ${choice.messages.join("; ")}`, 12000);
     return undefined;
   }
-
-  const all = Object.values(choice.system.cardTypes);
-  const listed = all.filter((c) => scope.cardTypeIds?.includes(c.declaration.id));
-  const cardTypes = listed.length > 0 ? listed : all;
-  const cardType =
-    cardTypes.length === 1
-      ? cardTypes[0]
-      : await pick(app, cardTypes, t("picker.card-type"), (c) => c.declaration.id);
-  if (!cardType) return undefined;
-  return { system: choice.system, cardType };
+  return choice.system;
 }
 
 /** One `FuzzySuggestModal`, as a promise: the item chosen, or nothing when dismissed. */

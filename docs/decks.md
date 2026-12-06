@@ -14,8 +14,12 @@ system: simple
 That is a complete deck: every card note of the `simple` system in the
 deck note's own folder, on A4 in whichever orientation holds more cards.
 Everything else has a default. *Insert deck block at cursor* in the
-command palette writes a block with every key as a comment, each with its
-explanation.
+command palette, or *Insert deck block* in the editor's context menu,
+writes a block with every key as a comment, each with its explanation.
+*New deck for this folder* in a folder's context menu creates a deck note
+in that folder and opens it: its system is the one the folder's card notes
+name — asked for when they name several or none — and its card types
+those of that system the notes use.
 
 ## Which notes
 

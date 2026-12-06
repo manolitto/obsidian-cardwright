@@ -5,7 +5,7 @@ import { parseDeckBlock, SELECTION_KEYS } from "../src/deck/block";
 import { CARD_SETTING_KEYS } from "../src/definitions/card-settings";
 import { DECK_SETTING_KEYS } from "../src/definitions/deck-settings";
 import { collectDiagnostics } from "../src/definitions/diagnostics";
-import { buildDeckBlock } from "../src/ui/insert-deck";
+import { buildDeckBlock, deckCardTypes, soleSystem } from "../src/ui/insert-deck";
 import { STRINGS } from "../src/ui/strings";
 import { FIXTURES_DIR } from "./helpers/render-fixture";
 
@@ -80,5 +80,28 @@ describe("the deck template", () => {
       expect(diagnostics.messages, line).toEqual([]);
       expect(deck).toBeDefined();
     }
+  });
+});
+
+describe("a deck for a folder", () => {
+  it("takes the system the folder's notes agree on", () => {
+    expect(soleSystem(["dragonbane", "dragonbane", undefined])).toBe("dragonbane");
+  });
+
+  it("takes none when the notes name several or none", () => {
+    expect(soleSystem(["dragonbane", "pf2e"])).toBeUndefined();
+    expect(soleSystem([undefined])).toBeUndefined();
+    expect(soleSystem([])).toBeUndefined();
+  });
+
+  it("collects the card types the notes use, in the system's order", () => {
+    expect(
+      deckCardTypes(["gear", "creature", "rule"], ["rule", "gear", undefined, "rule"])
+    ).toEqual(["gear", "rule"]);
+  });
+
+  it("collects every card type when the notes use none", () => {
+    expect(deckCardTypes(["gear", "creature"], [])).toEqual(["gear", "creature"]);
+    expect(deckCardTypes(["gear", "creature"], ["spell"])).toEqual(["gear", "creature"]);
   });
 });

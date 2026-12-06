@@ -276,5 +276,6 @@ system offers the same choice in place of the card, and puts the sample
 where the block stands; a deck block that matches no note offers to
 create a sample card of its system in its first folder. On a fresh
 install, a notice offers the sample once. A right-click offers the same
-in two places: *Insert sample card block* in a note, at the cursor, and
-*New sample card note* on a folder, in that folder.
+in two places: *Insert sample card block* (and *Insert empty card
+block*) in a note, at the cursor, and *New sample card note* (and *New
+empty card note*) on a folder, in that folder.

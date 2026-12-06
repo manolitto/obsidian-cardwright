@@ -40,11 +40,26 @@ import {
 } from "./ui/create-sample";
 import { pickSystemAndCardType } from "./ui/pickers";
 import { PropertyReferenceModal } from "./ui/property-reference";
-import { resolveUiLanguage, setUiLanguage, t, uiLanguage } from "./ui/strings";
+import {
+  resolveUiLanguage,
+  setUiLanguage,
+  t,
+  uiLanguage,
+  type StringKey,
+} from "./ui/strings";
 
 /** The icons of the plugin's menu entries: a card, and the deck view's own. */
 const CARD_ICON = "file-plus";
 const DECK_ICON = "gallery-horizontal-end";
+
+/**
+ * A menu entry's title, with the plugin's name in front: a native menu
+ * (macOS) shows no icons, and a section only a separator, so the name is
+ * what says whose entry it is.
+ */
+function menuTitle(key: StringKey): string {
+  return `Cardwright: ${t(key)}`;
+}
 
 export default class CardwrightPlugin extends Plugin {
   override settings: CardwrightSettings = { ...DEFAULT_SETTINGS };
@@ -175,21 +190,29 @@ export default class CardwrightPlugin extends Plugin {
     });
 
     // The same actions where someone new to Obsidian right-clicks: in a
-    // note, and on a folder. A section of their own keeps them together.
+    // note, and on a folder. A section of their own keeps them together,
+    // the plugin's name in each title says whose they are.
     this.registerEvent(
       this.app.workspace.on("editor-menu", (menu, editor, info) => {
         menu.addItem((item) => {
           item
             .setSection("cardwright")
             .setIcon(CARD_ICON)
-            .setTitle(t("menu.insert-sample"))
+            .setTitle(menuTitle("menu.insert-sample"))
             .onClick(() => void this.insertCard(editor, "sample", info.file?.path));
         });
         menu.addItem((item) => {
           item
             .setSection("cardwright")
+            .setIcon(CARD_ICON)
+            .setTitle(menuTitle("menu.insert-empty"))
+            .onClick(() => void this.insertCard(editor, "empty", info.file?.path));
+        });
+        menu.addItem((item) => {
+          item
+            .setSection("cardwright")
             .setIcon(DECK_ICON)
-            .setTitle(t("menu.insert-deck"))
+            .setTitle(menuTitle("menu.insert-deck"))
             .onClick(() => void this.insertDeck(editor));
         });
       })
@@ -202,14 +225,23 @@ export default class CardwrightPlugin extends Plugin {
           item
             .setSection("cardwright")
             .setIcon(CARD_ICON)
-            .setTitle(t("menu.new-sample"))
+            .setTitle(menuTitle("menu.new-sample"))
             .onClick(() => void createSampleNote(this.sampleContext(), { folder }));
         });
         menu.addItem((item) => {
           item
             .setSection("cardwright")
+            .setIcon(CARD_ICON)
+            .setTitle(menuTitle("menu.new-empty"))
+            .onClick(
+              () => void createSampleNote(this.sampleContext(), { folder, mode: "empty" })
+            );
+        });
+        menu.addItem((item) => {
+          item
+            .setSection("cardwright")
             .setIcon(DECK_ICON)
-            .setTitle(t("menu.new-deck"))
+            .setTitle(menuTitle("menu.new-deck"))
             .onClick(() => void createDeckNote(this.sampleContext(), source, folder));
         });
       })

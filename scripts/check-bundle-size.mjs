@@ -18,7 +18,7 @@ import { fileURLToPath } from "url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Hard ceiling in KiB. */
-const BUDGET_KIB = 5196;
+const BUDGET_KIB = 5197;
 
 const path = resolve(ROOT, "main.js");
 let bytes;

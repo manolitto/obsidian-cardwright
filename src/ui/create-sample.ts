@@ -10,6 +10,7 @@ import {
   availablePath,
   buildCardBlock,
   replaceLines,
+  type InsertMode,
   sampleNoteName,
   writeSamplePictures,
 } from "./insert-card";
@@ -43,27 +44,39 @@ export interface SampleContext {
 }
 
 /**
- * Pick a system and card type, create a sample note for it in `folder` —
- * else where Obsidian puts a new note — and open it. Returns the note, or
- * nothing when the pickers were dismissed.
+ * Pick a system and card type, create a card note for it in `folder` —
+ * else where Obsidian puts a new note — and open it: the sample, or with
+ * `mode: "empty"` the empty block. Returns the note, or nothing when the
+ * pickers were dismissed.
  */
 export function createSampleNote(
   context: SampleContext,
-  options: { folder?: string; scope?: PickerScope } = {}
+  options: CardNoteOptions = {}
 ): Promise<TFile | undefined> {
   return reported(() => createNote(context, options));
 }
 
+interface CardNoteOptions {
+  folder?: string;
+  scope?: PickerScope;
+  mode?: InsertMode;
+}
+
 async function createNote(
   context: SampleContext,
-  options: { folder?: string; scope?: PickerScope }
+  options: CardNoteOptions
 ): Promise<TFile | undefined> {
   const { app } = context;
   const picked = await pick(context, options.scope);
   if (!picked) return undefined;
   const folder = options.folder ?? newNoteFolder(app);
   await ensureFolder(app, folder);
-  const { file, unavailable } = await writeSampleNote(context, picked, folder);
+  const { file, unavailable } = await writeSampleNote(
+    context,
+    picked,
+    folder,
+    options.mode
+  );
   reportUnavailable(unavailable);
   await openCreated(app, file);
   return file;
@@ -113,7 +126,7 @@ export function createSampleDeck(context: SampleContext): Promise<TFile | undefi
         sampleNoteName(t("deck.note-name", { folder: name })),
         exists
       );
-      const file = await app.vault.create(path, block);
+      const file = await app.vault.create(path, noteText(block));
       await openCreated(app, file);
       return file;
     } finally {
@@ -123,18 +136,20 @@ export function createSampleDeck(context: SampleContext): Promise<TFile | undefi
 }
 
 /**
- * Write the sample note for a card type in `folder`: its block, under a
- * free name, and the pictures it links. Not opened; the pictures out of
- * reach are returned for the caller to report once.
+ * Write the note for a card type in `folder`: its block (the sample
+ * unless `mode` says otherwise), under a free name, and the pictures it
+ * links. Not opened; the pictures out of reach are returned for the
+ * caller to report once.
  */
 async function writeSampleNote(
   context: SampleContext,
   picked: PickedCardType,
-  folder: string
+  folder: string,
+  mode: InsertMode = "sample"
 ): Promise<{ file: TFile; unavailable: string[] }> {
   const { app } = context;
   const { system, cardType } = picked;
-  const block = buildCardBlock(system, cardType, uiLanguage(), "sample");
+  const block = buildCardBlock(system, cardType, uiLanguage(), mode);
   const path = availableNotePath(
     folder,
     sampleNoteName(
@@ -143,7 +158,7 @@ async function writeSampleNote(
     ),
     (candidate) => app.vault.getAbstractFileByPath(candidate) !== null
   );
-  const file = await app.vault.create(path, block);
+  const file = await app.vault.create(path, noteText(block));
   const { unavailable } = await writeSamplePictures(app, system, block, file.path);
   return { file, unavailable };
 }
@@ -195,23 +210,30 @@ export function createDeckNote(
       sampleNoteName(t("deck.note-name", { folder: name })),
       (candidate) => app.vault.getAbstractFileByPath(candidate) !== null
     );
-    const file = await app.vault.create(path, block);
+    const file = await app.vault.create(path, noteText(block));
     await openCreated(app, file);
     return file;
   });
 }
 
 /**
+ * A new note's text: an empty first line, then the block. The cursor
+ * stands on that line when the note opens, before the block rather than
+ * in it, so live preview shows the card or the deck, not its source.
+ */
+function noteText(block: string): string {
+  return `\n${block}`;
+}
+
+/**
  * Open a note just created in a new tab, so nothing the reader has open
- * is replaced, with the cursor after its block — live preview then shows
- * the card or the deck rather than the source the cursor would sit in.
+ * is replaced, with the cursor on its empty first line (`noteText`).
  */
 async function openCreated(app: App, file: TFile): Promise<void> {
   const leaf = app.workspace.getLeaf("tab");
   await leaf.openFile(file, { active: true });
   if (leaf.view instanceof MarkdownView) {
-    const editor = leaf.view.editor;
-    editor.setCursor({ line: editor.lastLine(), ch: 0 });
+    leaf.view.editor.setCursor({ line: 0, ch: 0 });
   }
   // Said as well, for where the note opens behind something — the
   // settings on a phone.

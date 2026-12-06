@@ -10,6 +10,11 @@ Licence:  the GUST Font License (GFL), reproduced below — an addendum
           to the LaTeX Project Public License v1.3c
           (https://www.latex-project.org/lppl.txt). It permits free use,
           distribution and modification.
+Modified: the bundled files are subsets — Latin-1, Latin Extended-A
+          and a few arrows and mathematical signs, every OpenType
+          feature kept — made with fontTools' pyftsubset. Glyph
+          outlines, metrics and names are unchanged. NOTICE.md in the
+          repository's root lists every subset font.
 
 The files in this folder, tex-gyre-bonum-regular.woff2, -bold.woff2,
 -italic.woff2 and -bold-italic.woff2, are texgyrebonum-regular.otf,

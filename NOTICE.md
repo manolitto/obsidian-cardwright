@@ -21,7 +21,14 @@ Every bundled font is redistributable under an open licence, and the
 licence text travels beside the font files in its system's `fonts/`
 folder. The files are WOFF2 — the plugin embeds every font in `main.js` —
 and most are the `latin` / `latin-ext` subsets as Google Fonts serves them.
-No glyph, metric or name-table data was altered.
+
+Some files are subset further, with fontTools' `pyftsubset`, to keep the
+plugin small: TeX Gyre Bonum, TeX Gyre Pagella and Bangers to Latin-1,
+Latin Extended-A and a few arrows and mathematical signs; the `latin-ext`
+files of EB Garamond and Cormorant Garamond to Latin Extended-A, the
+capital sharp s and a few signs. Every OpenType feature is kept; glyph
+outlines, metrics and the name table are unchanged. None of these fonts
+carries a Reserved Font Name. Every other file is as its source serves it.
 
 | Font | Systems | Licence | Licence file |
 |---|---|---|---|
@@ -42,7 +49,7 @@ No glyph, metric or name-table data was altered.
 | Pathfinder 2e action glyphs (five symbols) | pf2e | Paizo Community Use Policy | `pf2e/fonts/pathfinder-2e-actions-LICENSE.txt` — see the Paizo notice below |
 | Rubik Distressed | dino-island | SIL OFL 1.1 | `dino-island/fonts/rubik-distressed-OFL.txt` |
 | Source Sans 3 | daggerheart, pf2e, simple, tor2e | SIL OFL 1.1 | `*/fonts/source-sans-3-OFL.txt` |
-| TeX Gyre Bonum | 5e_2014 | GUST Font License | `5e_2014/fonts/tex-gyre-bonum-LICENSE.txt` — the whole font, recompressed into WOFF2 |
+| TeX Gyre Bonum | 5e_2014 | GUST Font License | `5e_2014/fonts/tex-gyre-bonum-LICENSE.txt` — subset, see above |
 | TeX Gyre Pagella | dcc | GUST Font License | `dcc/fonts/pagella-LICENSE.txt` |
 | Wellfleet | mini-d20 | SIL OFL 1.1 | `mini-d20/fonts/wellfleet-OFL.txt` |
 

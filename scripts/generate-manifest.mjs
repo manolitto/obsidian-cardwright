@@ -6,7 +6,9 @@
  * listing in `resources/systems.yaml`, walks the folder holding each listed
  * root document, and writes `src/generated/bundled-systems.ts`: one entry
  * per system naming its document, with a flat `path → file` map, text files
- * as strings and everything else as base64.
+ * gzip-compressed and everything else as is, both as base64. Text — the
+ * YAML, the stylesheets, the templates — shrinks to about a third that way;
+ * fonts and pictures are compressed already.
  *
  * The pictures a root document lists under `sample-pictures:` are the
  * exception: they are not embedded. *Insert sample card block* is the only
@@ -33,6 +35,7 @@ import { createHash } from "crypto";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
 import { basename, dirname, join, relative, resolve } from "path";
 import { fileURLToPath } from "url";
+import { gzipSync } from "zlib";
 import { parse } from "yaml";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -121,7 +124,7 @@ function readSystem(listedPath) {
     bytes += statSync(full).size;
     files[path] = pooled(
       isText(path)
-        ? { text: readFileSync(full, "utf-8") }
+        ? { gzip: gzipSync(readFileSync(full), { level: 9 }).toString("base64") }
         : { base64: readFileSync(full).toString("base64") }
     );
   }
@@ -146,7 +149,7 @@ const indexByContent = new Map();
 
 /** The index of this file's content in `distinct`, adding it when it is new. */
 function pooled(file) {
-  const key = "text" in file ? `text:${file.text}` : `base64:${file.base64}`;
+  const key = "gzip" in file ? `gzip:${file.gzip}` : `base64:${file.base64}`;
   let index = indexByContent.get(key);
   if (index === undefined) {
     index = distinct.length;

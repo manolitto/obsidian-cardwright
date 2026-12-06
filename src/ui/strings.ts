@@ -25,6 +25,11 @@ const en = {
   "command.create-sample": "Create sample card note",
   "sample.create": "Create a sample card",
   "sample.created": "Created {path}",
+  "menu.insert-sample": "Insert sample card block",
+  "menu.insert-deck": "Insert deck block",
+  "menu.new-sample": "New sample card note",
+  "menu.new-deck": "New deck for this folder",
+  "deck.note-name": "{folder} deck",
   "welcome.message":
     "Installed. See what it does with a sample card — every command is also in the command palette under Cardwright.",
 
@@ -243,6 +248,11 @@ const de: Strings = {
   "command.create-sample": "Beispielkartennotiz erstellen",
   "sample.create": "Beispielkarte erstellen",
   "sample.created": "{path} erstellt",
+  "menu.insert-sample": "Beispielkartenblock einfügen",
+  "menu.insert-deck": "Deck-Block einfügen",
+  "menu.new-sample": "Neue Beispielkartennotiz",
+  "menu.new-deck": "Neues Deck für diesen Ordner",
+  "deck.note-name": "{folder}-Deck",
   "welcome.message":
     "Installiert. Eine Beispielkarte zeigt, was es kann – alle Befehle stehen auch in der Befehlspalette unter Cardwright.",
 

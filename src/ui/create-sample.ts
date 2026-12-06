@@ -1,6 +1,10 @@
 import { MarkdownView, TFolder, type App, type TFile } from "obsidian";
+import type { DeckSource } from "../deck/source";
+import { IGNORE_DIAGNOSTICS } from "../definitions/diagnostics";
+import { noteCardTypeId, noteSystemId } from "../render/card";
 import type { SystemEntry } from "../settings/types";
 import { notice } from "./export-run";
+import { buildDeckBlock, deckCardTypes, soleSystem } from "./insert-deck";
 import {
   availableNotePath,
   buildCardBlock,
@@ -9,6 +13,7 @@ import {
   writeSamplePictures,
 } from "./insert-card";
 import {
+  pickSystem,
   pickSystemAndCardType,
   type PickedCardType,
   type PickerLibrary,
@@ -19,7 +24,8 @@ import { t, uiLanguage } from "./strings";
 /*
  * A sample card for someone who has none yet, reached without the command
  * palette: from the settings page, the notice after a fresh install, a
- * card block that names no system, and a deck that matches no note.
+ * card block that names no system, a deck that matches no note, and a
+ * folder's context menu — which also offers a deck note for the folder.
  *
  * Two shapes. A note of its own — created, filled with the sample block
  * and its pictures, and opened in a new tab, so the card shows at once and
@@ -72,11 +78,66 @@ async function createNote(
   );
   const file = await app.vault.create(path, block);
   await writePictures(context, picked, block, file.path);
+  await openCreated(app, file);
+  return file;
+}
 
+/**
+ * Create a deck note for `folder` (`""` is the vault's root) and open it.
+ * Its system is the one the folder's card notes agree on, else picked;
+ * its card types those of that system the notes use, else all of them.
+ * The block names no `folder:` — a deck reads its own folder by default.
+ */
+export function createDeckNote(
+  context: SampleContext,
+  source: DeckSource,
+  folder: string
+): Promise<TFile | undefined> {
+  return reported(async () => {
+    const { app } = context;
+    const notes = (await source.listNotes(folder, true, IGNORE_DIAGNOSTICS)).map(
+      ({ note }) => note
+    );
+    const ids = notes.map((note) => noteSystemId(note, IGNORE_DIAGNOSTICS));
+    const sole = soleSystem(ids);
+    const active = context.entries().some((entry) => entry.active && entry.id === sole);
+    const system = await pickSystem(
+      app,
+      context.systems,
+      context.entries(),
+      active ? sole : undefined
+    );
+    if (!system) return undefined;
+
+    const used = notes
+      .filter((_, i) => ids[i] === system.id)
+      .map((note) => noteCardTypeId(note, system));
+    const block = buildDeckBlock(
+      system.id,
+      deckCardTypes(Object.keys(system.cardTypes), used),
+      uiLanguage()
+    );
+    const name =
+      folder === "" ? app.vault.getName() : folder.slice(folder.lastIndexOf("/") + 1);
+    const path = availableNotePath(
+      folder,
+      sampleNoteName(t("deck.note-name", { folder: name })),
+      (candidate) => app.vault.getAbstractFileByPath(candidate) !== null
+    );
+    const file = await app.vault.create(path, block);
+    await openCreated(app, file);
+    return file;
+  });
+}
+
+/**
+ * Open a note just created in a new tab, so nothing the reader has open
+ * is replaced, with the cursor after its block — live preview then shows
+ * the card or the deck rather than the source the cursor would sit in.
+ */
+async function openCreated(app: App, file: TFile): Promise<void> {
   const leaf = app.workspace.getLeaf("tab");
   await leaf.openFile(file, { active: true });
-  // The cursor after the block, so live preview shows the card rather
-  // than the source the cursor would sit in.
   if (leaf.view instanceof MarkdownView) {
     const editor = leaf.view.editor;
     editor.setCursor({ line: editor.lastLine(), ch: 0 });
@@ -84,7 +145,6 @@ async function createNote(
   // Said as well, for where the note opens behind something — the
   // settings on a phone.
   notice(t("sample.created", { path: file.path }));
-  return file;
 }
 
 /**

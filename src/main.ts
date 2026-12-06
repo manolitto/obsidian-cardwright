@@ -5,6 +5,7 @@ import {
   Platform,
   Plugin,
   requestUrl,
+  TFolder,
   type Editor,
   type TFile,
   type TAbstractFile,
@@ -31,6 +32,7 @@ import {
   type InsertMode,
 } from "./ui/insert-card";
 import {
+  createDeckNote,
   createSampleNote,
   replaceWithSample,
   type SampleContext,
@@ -38,6 +40,10 @@ import {
 import { pickSystemAndCardType } from "./ui/pickers";
 import { PropertyReferenceModal } from "./ui/property-reference";
 import { resolveUiLanguage, setUiLanguage, t, uiLanguage } from "./ui/strings";
+
+/** The icons of the plugin's menu entries: a card, and the deck view's own. */
+const CARD_ICON = "file-plus";
+const DECK_ICON = "gallery-horizontal-end";
 
 export default class CardwrightPlugin extends Plugin {
   override settings: CardwrightSettings = { ...DEFAULT_SETTINGS };
@@ -161,6 +167,47 @@ export default class CardwrightPlugin extends Plugin {
       name: t("command.property-reference"),
       callback: () => void this.showReference(),
     });
+
+    // The same actions where someone new to Obsidian right-clicks: in a
+    // note, and on a folder. A section of their own keeps them together.
+    this.registerEvent(
+      this.app.workspace.on("editor-menu", (menu, editor, info) => {
+        menu.addItem((item) => {
+          item
+            .setSection("cardwright")
+            .setIcon(CARD_ICON)
+            .setTitle(t("menu.insert-sample"))
+            .onClick(() => void this.insertCard(editor, "sample", info.file?.path));
+        });
+        menu.addItem((item) => {
+          item
+            .setSection("cardwright")
+            .setIcon(DECK_ICON)
+            .setTitle(t("menu.insert-deck"))
+            .onClick(() => void this.insertDeck(editor));
+        });
+      })
+    );
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file) => {
+        if (!(file instanceof TFolder)) return;
+        const folder = file.isRoot() ? "" : file.path;
+        menu.addItem((item) => {
+          item
+            .setSection("cardwright")
+            .setIcon(CARD_ICON)
+            .setTitle(t("menu.new-sample"))
+            .onClick(() => void createSampleNote(this.sampleContext(), { folder }));
+        });
+        menu.addItem((item) => {
+          item
+            .setSection("cardwright")
+            .setIcon(DECK_ICON)
+            .setTitle(t("menu.new-deck"))
+            .onClick(() => void createDeckNote(this.sampleContext(), source, folder));
+        });
+      })
+    );
 
     this.addSettingTab(new CardwrightSettingTab(this.app, this));
 

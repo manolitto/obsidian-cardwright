@@ -43,6 +43,31 @@ export function buildDeckBlock(
   return lines.join("\n");
 }
 
+/**
+ * The one system a folder's card notes agree on — the ids their blocks
+ * name, a note naming none left out — or nothing when they name none or
+ * several.
+ */
+export function soleSystem(
+  systemIds: readonly (string | undefined)[]
+): string | undefined {
+  const named = new Set(systemIds.filter((id): id is string => id !== undefined));
+  return named.size === 1 ? [...named][0] : undefined;
+}
+
+/**
+ * The card types a deck for a folder collects: those of the system's
+ * `declared` card types its notes use, in the system's order; all of them
+ * when the notes use none.
+ */
+export function deckCardTypes(
+  declared: readonly string[],
+  used: readonly (string | undefined)[]
+): string[] {
+  const found = declared.filter((id) => used.includes(id));
+  return found.length > 0 ? found : [...declared];
+}
+
 /** A default on one line: a scalar as YAML writes it, a list or a map in flow style. */
 function flow(value: unknown): string {
   return writeYaml(value, { collectionStyle: "flow", lineWidth: 0 }).trimEnd();

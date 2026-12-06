@@ -254,3 +254,51 @@ export async function writeSamplePictures(
   }
   return { written, unavailable };
 }
+
+// ── A sample in a note of its own, or in place of a block ────────
+
+/**
+ * The name a sample note is created under: the system's name and the card
+ * type — the name alone for a system of one card type — without the
+ * characters a file name or a link cannot carry.
+ */
+export function sampleNoteName(systemName: string, cardTypeId?: string): string {
+  const name = (cardTypeId ? `${systemName} – ${cardTypeId}` : systemName)
+    .replace(/[\\/:*?"<>|#^[\]]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return name || (cardTypeId ?? "sample");
+}
+
+/**
+ * The first free note path for `name` in `folder` (`""` or `/` is the
+ * vault's root): `name.md`, else `name 1.md`, `name 2.md`, … — never an
+ * existing note's.
+ */
+export function availableNotePath(
+  folder: string,
+  name: string,
+  exists: (path: string) => boolean
+): string {
+  const stem = folder === "" || folder === "/" ? name : `${folder}/${name}`;
+  for (let n = 0; ; n++) {
+    const path = n === 0 ? `${stem}.md` : `${stem} ${n}.md`;
+    if (!exists(path)) return path;
+  }
+}
+
+/**
+ * `text` with its lines `start` to `end` (counted from 0, both included)
+ * replaced by `block`; the block's final line break is the replaced
+ * lines' own.
+ */
+export function replaceLines(
+  text: string,
+  start: number,
+  end: number,
+  block: string
+): string {
+  const lines = text.split("\n");
+  lines.splice(start, end - start + 1, block.replace(/\n$/, ""));
+  return lines.join("\n");
+}

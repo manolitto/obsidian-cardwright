@@ -18,6 +18,19 @@
   padding: var(--size-4-2) 0;
 }
 
+/* The way forward from a block that names no system, a deck with no notes, a fresh install. */
+.cs-card-sample {
+  margin-bottom: var(--size-4-2);
+}
+
+.cs-deck-sample {
+  margin-left: var(--size-4-2);
+}
+
+.cs-welcome-button {
+  margin-top: var(--size-4-2);
+}
+
 /* A re-render keeps the card it replaces, greyed, until the new one is mounted. */
 .cs-card-busy > .cs-preview {
   opacity: 0.6;

@@ -247,7 +247,7 @@
 }
 
 .cs-system-messages {
-  margin: 0 0 var(--size-4-2);
+  margin: var(--size-4-1) 0 0;
   padding-left: var(--size-4-4);
   font-size: var(--font-ui-small);
   color: var(--text-warning);

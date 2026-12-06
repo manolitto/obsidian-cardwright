@@ -37,7 +37,7 @@ system is also the thing to copy into the vault and make your own.
   ln -s "$(pwd)" /path/to/vault/.obsidian/plugins/cardwright
   ```
 
-Cardwright needs Obsidian 1.8.7 or newer. The PDF export needs the desktop
+Cardwright needs Obsidian 1.13 or newer. The PDF export needs the desktop
 app; everything else works on a phone too.
 
 ## Sixty seconds

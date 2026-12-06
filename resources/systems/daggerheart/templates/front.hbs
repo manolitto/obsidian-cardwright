@@ -28,7 +28,7 @@
   by the depth of its notch (see the stylesheet); the badge is placed on
   the root.
 --}}
-<div class="card-root card-front daggerheart {{card-type}}-card dh-domain-{{slot-class "front-banner-label"}}{{#if (slot "front-image")}} dh-has-image{{/if}}">
+<div class="card-root card-front daggerheart {{card-type}}-card dh-domain-{{slot-class "front-banner-label"}}{{#if (slot "front-image")}} dh-has-image{{/if}}{{#if (or (slot "front-banner") (slot "front-banner-label"))}} dh-has-banner{{/if}}">
 
   {{#if (slot "front-corner")}}
   <div class="dh-corner">

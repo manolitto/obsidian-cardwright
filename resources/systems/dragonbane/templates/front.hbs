@@ -59,7 +59,7 @@
 --}}
 <div class="card-root card-front dragonbane {{card-type}}-card">
   <div class="db-head">
-    <div class="db-title-plaque">
+    <div class="db-title-plaque{{#if (slot "front-header-subtitle")}}{{#unless (eq (slot "front-header-title" plain=true) (slot "front-header-subtitle" plain=true))}} db-has-category{{/unless}}{{/if}}">
       {{#if (slot "front-header-die")}}
       <span class="roll-table-badge"><span class="roll-table-badge-num roll-table-badge-num-{{slot-class "front-header-die"}}">{{slot "front-header-die" markdown=false}}</span></span>
       {{/if}}

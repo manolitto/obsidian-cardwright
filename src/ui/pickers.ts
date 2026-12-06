@@ -22,12 +22,25 @@ export interface PickerLibrary {
   load(id: string): Promise<LoadResult>;
 }
 
+/**
+ * What a caller may narrow the choice to: one system, and of its card
+ * types those listed. A list naming none the system has offers them all.
+ */
+export interface PickerScope {
+  systemId?: string;
+  cardTypeIds?: readonly string[];
+}
+
 export async function pickSystemAndCardType(
   app: App,
   library: PickerLibrary,
-  entries: readonly SystemEntry[]
+  entries: readonly SystemEntry[],
+  scope: PickerScope = {}
 ): Promise<PickedCardType | undefined> {
-  const active = entries.filter((entry) => entry.active);
+  const active = entries.filter(
+    (entry) =>
+      entry.active && (scope.systemId === undefined || entry.id === scope.systemId)
+  );
   const loaded = await Promise.all(
     active.map(async (entry) => ({ id: entry.id, ...(await library.load(entry.id)) }))
   );
@@ -52,7 +65,9 @@ export async function pickSystemAndCardType(
     return undefined;
   }
 
-  const cardTypes = Object.values(choice.system.cardTypes);
+  const all = Object.values(choice.system.cardTypes);
+  const listed = all.filter((c) => scope.cardTypeIds?.includes(c.declaration.id));
+  const cardTypes = listed.length > 0 ? listed : all;
   const cardType =
     cardTypes.length === 1
       ? cardTypes[0]

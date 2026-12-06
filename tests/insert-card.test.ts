@@ -11,7 +11,10 @@ import {
   blankLineBefore,
   buildCardBlock,
   insertAtCursor,
+  availableNotePath,
   linkedSamplePictures,
+  replaceLines,
+  sampleNoteName,
   writeSamplePictures,
   type InsertMode,
 } from "../src/ui/insert-card";
@@ -358,5 +361,60 @@ describe("the pictures a sample links", () => {
     warn.mockRestore();
     expect(result).toEqual({ written: [], unavailable: ["Nebelkraehe.jpg"] });
     expect(created).toEqual([]);
+  });
+});
+
+describe("a sample in a note of its own", () => {
+  it("names the note after the system and the card type", () => {
+    expect(sampleNoteName("Dragonbane", "gear")).toBe("Dragonbane – gear");
+  });
+
+  it("names it after the system alone when the system has one card type", () => {
+    expect(sampleNoteName("Simple")).toBe("Simple");
+  });
+
+  it("drops what a file name or a link cannot carry", () => {
+    expect(sampleNoteName("D&D: 5e [2024] / SRD", "npc")).toBe("D&D 5e 2024 SRD – npc");
+  });
+
+  it("takes the first free path, in the folder or at the root", () => {
+    const taken = new Set(["Cards/A.md", "Cards/A 1.md"]);
+    expect(availableNotePath("Cards", "A", (p) => taken.has(p))).toBe("Cards/A 2.md");
+    expect(availableNotePath("", "A", (p) => taken.has(p))).toBe("A.md");
+    expect(availableNotePath("/", "B", () => false)).toBe("B.md");
+  });
+});
+
+describe("a sample in place of a block", () => {
+  const note = ["# Title", "", "```cardwright", "card:", "```", "", "after"].join("\n");
+
+  it("replaces the block's lines, fences included, and keeps the rest", () => {
+    const block = "```cardwright\ncard:\n  system: simple\n```\n";
+    expect(replaceLines(note, 2, 4, block)).toBe(
+      [
+        "# Title",
+        "",
+        "```cardwright",
+        "card:",
+        "  system: simple",
+        "```",
+        "",
+        "after",
+      ].join("\n")
+    );
+  });
+
+  it("carries a sample text after the block along", () => {
+    const block = "```cardwright\n```\n\nSome text.\n";
+    expect(replaceLines(note, 2, 4, block).split("\n")).toEqual([
+      "# Title",
+      "",
+      "```cardwright",
+      "```",
+      "",
+      "Some text.",
+      "",
+      "after",
+    ]);
   });
 });

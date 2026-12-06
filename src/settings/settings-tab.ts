@@ -45,6 +45,35 @@ export class CardwrightSettingTab extends PluginSettingTab {
         desc: t("settings.version", { version: manifest.version }),
         searchable: false,
       },
+      // The way in for someone who has never seen a card: a sample note,
+      // created and opened, without the command palette.
+      {
+        type: "group",
+        heading: t("settings.start.heading"),
+        items: [
+          {
+            name: t("settings.start.name"),
+            desc: t("settings.start.desc"),
+            render: (row: Setting) => {
+              row.addButton((button) => {
+                button
+                  .setButtonText(t("sample.create"))
+                  .setCta()
+                  .onClick(() => {
+                    // Settings in a window of their own would stay in front
+                    // of the note opened behind them: once the note is
+                    // there, that window closes. Not before — the pickers
+                    // open in the window that was active.
+                    const win = this.containerEl.win;
+                    void this.plugin.createSample().then((file) => {
+                      if (file && win !== window) win.close();
+                    });
+                  });
+              });
+            },
+          },
+        ],
+      },
       {
         type: "group",
         heading: t("settings.systems.heading"),

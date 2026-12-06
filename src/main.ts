@@ -1,10 +1,12 @@
 import {
   getLanguage,
   MarkdownView,
+  Notice,
   Platform,
   Plugin,
   requestUrl,
   type Editor,
+  type TFile,
   type TAbstractFile,
 } from "obsidian";
 import { DeckExporter, type ExportFormat } from "./export/exporter";
@@ -28,6 +30,11 @@ import {
   writeSamplePictures,
   type InsertMode,
 } from "./ui/insert-card";
+import {
+  createSampleNote,
+  replaceWithSample,
+  type SampleContext,
+} from "./ui/create-sample";
 import { pickSystemAndCardType } from "./ui/pickers";
 import { PropertyReferenceModal } from "./ui/property-reference";
 import { resolveUiLanguage, setUiLanguage, t, uiLanguage } from "./ui/strings";
@@ -40,7 +47,7 @@ export default class CardwrightPlugin extends Plugin {
   exporter!: DeckExporter;
 
   override async onload(): Promise<void> {
-    await this.loadSettings();
+    const installed = await this.loadSettings();
 
     this.systems = new SystemLibrary(
       this.app.vault.adapter,
@@ -77,6 +84,8 @@ export default class CardwrightPlugin extends Plugin {
         renderer: this.renderer,
         previewHeight: () => this.settings.previewHeight,
         paperBackground: () => this.settings.paperBackground,
+        replaceWithSample: (file, start, end) =>
+          replaceWithSample(this.sampleContext(), file, start, end),
       })
     );
 
@@ -99,6 +108,8 @@ export default class CardwrightPlugin extends Plugin {
         exporter: this.exporter,
         openPreview: (file, built) =>
           openDeckView(this.app, file, this.settings.openIn, built),
+        createSample: (folder, scope) =>
+          createSampleNote(this.sampleContext(), { folder, scope }),
       })
     );
     this.registerView(DECK_VIEW_TYPE, (leaf) => new DeckView(leaf, this.exporter));
@@ -136,6 +147,11 @@ export default class CardwrightPlugin extends Plugin {
         void this.insertCard(editor, "sample", view.file?.path),
     });
     this.addCommand({
+      id: "create-sample-note",
+      name: t("command.create-sample"),
+      callback: () => void this.createSample(),
+    });
+    this.addCommand({
       id: "insert-deck-block",
       name: t("command.insert-deck"),
       editorCallback: (editor) => void this.insertDeck(editor),
@@ -147,6 +163,43 @@ export default class CardwrightPlugin extends Plugin {
     });
 
     this.addSettingTab(new CardwrightSettingTab(this.app, this));
+
+    if (!installed) this.app.workspace.onLayoutReady(() => void this.welcome());
+  }
+
+  /** Create a sample card note and open it — the command, the settings, the welcome. */
+  createSample(): Promise<TFile | undefined> {
+    return createSampleNote(this.sampleContext());
+  }
+
+  private sampleContext(): SampleContext {
+    return {
+      app: this.app,
+      systems: this.systems,
+      entries: () => this.settings.systems,
+    };
+  }
+
+  /**
+   * The one notice after a fresh install, offering a sample card — the
+   * commands are in the palette, where someone new to Obsidian does not
+   * look yet. Saving the settings at once writes the plugin's data file,
+   * so the notice never comes back.
+   */
+  private async welcome(): Promise<void> {
+    const message = createFragment((fragment) => {
+      fragment.createDiv({ text: `Cardwright: ${t("welcome.message")}` });
+      const button = fragment.createEl("button", {
+        cls: "mod-cta cs-welcome-button",
+        text: t("sample.create"),
+      });
+      button.addEventListener("click", () => {
+        shown.hide();
+        void this.createSample();
+      });
+    });
+    const shown = new Notice(message, 0);
+    await this.saveSettings();
   }
 
   private async insertCard(
@@ -226,15 +279,14 @@ export default class CardwrightPlugin extends Plugin {
     );
   }
 
-  async loadSettings(): Promise<void> {
-    const saved = Object.assign(
-      {},
-      DEFAULT_SETTINGS,
-      await this.loadData()
-    ) as CardwrightSettings;
+  /** Read the settings; true when the plugin had saved some before — false on a fresh install. */
+  async loadSettings(): Promise<boolean> {
+    const data: unknown = await this.loadData();
+    const saved = Object.assign({}, DEFAULT_SETTINGS, data) as CardwrightSettings;
     saved.systems = reconcileSystemEntries(saved.systems, BUNDLED_IDS);
     this.settings = saved;
     setUiLanguage(resolveUiLanguage(saved.language, getLanguage()));
+    return data !== null && data !== undefined;
   }
 
   async saveSettings(): Promise<void> {

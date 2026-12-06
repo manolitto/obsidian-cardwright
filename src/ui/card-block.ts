@@ -59,24 +59,36 @@ export interface CardBlockContext {
   previewHeight(): number;
   /** The reader's paper background; a note has no say in it. */
   paperBackground(): PaperBackground;
+  /** Pick a system and card type and put its sample in place of lines `start`–`end`. */
+  replaceWithSample(file: TFile, start: number, end: number): Promise<void>;
 }
 
 /** The processor `registerMarkdownCodeBlockProcessor("cardwright", …)` takes. */
 export function cardBlockProcessor(context: CardBlockContext) {
   return (source: string, el: HTMLElement, ctx: MarkdownPostProcessorContext): void => {
-    const block = { source, line: () => ctx.getSectionInfo(el)?.lineStart };
+    const section = () => ctx.getSectionInfo(el);
+    const block = {
+      source,
+      line: () => section()?.lineStart,
+      lines: () => {
+        const info = section();
+        return info ? { start: info.lineStart, end: info.lineEnd } : undefined;
+      },
+    };
     ctx.addChild(new CardPreview(el, ctx.sourcePath, block, context));
   };
 }
 
 /**
- * The block a processor was handed: its YAML, and the line of its opening
- * fence — asked for late, since the element is placed in the note only
- * after the processor returns, and not every view can say where it stands.
+ * The block a processor was handed: its YAML, the line of its opening
+ * fence, and the lines from there to its closing one — asked for late,
+ * since the element is placed in the note only after the processor
+ * returns, and not every view can say where it stands.
  */
 interface OwnBlock {
   source: string;
   line(): number | undefined;
+  lines(): { start: number; end: number } | undefined;
 }
 
 /**
@@ -132,6 +144,8 @@ class CardPreview extends MarkdownRenderChild {
     const diagnostics = collectDiagnostics();
     this.containerEl.addClass("cs-card-block");
     this.busy();
+    // A card note whose block names no system: offered a sample in its place.
+    let noSystem: TFile | undefined;
 
     try {
       const file = this.context.app.vault.getAbstractFileByPath(this.path);
@@ -149,6 +163,7 @@ class CardPreview extends MarkdownRenderChild {
       }
       const note = parseNote(text, this.path, diagnostics);
       const systemId = note && noteSystemId(note, diagnostics);
+      noSystem = note !== undefined && !systemId ? file : undefined;
       if (!note || !systemId) {
         this.cards = [];
       } else {
@@ -166,6 +181,7 @@ class CardPreview extends MarkdownRenderChild {
       this.containerEl.empty();
       this.containerEl.removeClass("cs-card-busy");
       this.containerEl.createDiv({ cls: "cs-card-empty", text: t("preview.no-card") });
+      if (noSystem) this.sampleButton(noSystem);
       this.showDiagnostics([]);
       return;
     }
@@ -242,6 +258,24 @@ class CardPreview extends MarkdownRenderChild {
     });
     button(t("preview.next"), "chevron-right", this.index + 1);
     button(t("preview.last"), "chevrons-right", last);
+  }
+
+  /**
+   * A block that names no system — typed from the documentation, or left
+   * empty — offers to become a sample card where it stands: the pickers,
+   * then the sample block in its place. Only where the view can say which
+   * lines the block takes.
+   */
+  private sampleButton(file: TFile): void {
+    const lines = this.block.lines();
+    if (!lines) return;
+    const button = this.containerEl.createEl("button", {
+      cls: "mod-cta cs-card-sample",
+      text: t("preview.insert-sample"),
+    });
+    button.addEventListener("click", () => {
+      void this.context.replaceWithSample(file, lines.start, lines.end);
+    });
   }
 
   /**

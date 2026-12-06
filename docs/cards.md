@@ -267,3 +267,12 @@ from its GitHub repository at that moment, and without a connection the
 block is inserted without its picture. *Show property
 reference* opens the same list as a table, with each property's aliases
 and description.
+
+A sample card also comes as a note of its own: *Create sample card note*
+in the command palette, or *Create a sample card* under *Getting started*
+in the plugin's settings, asks for a system and a card type, creates the
+note where Obsidian puts new notes, and opens it. A block that names no
+system offers the same choice in place of the card, and puts the sample
+where the block stands; a deck block that matches no note offers to
+create a sample card of its system in its first folder. On a fresh
+install, a notice offers the sample once.

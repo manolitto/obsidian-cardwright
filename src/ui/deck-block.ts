@@ -10,6 +10,7 @@ import type { PaperSize } from "../model/paper-size";
 import { noteCardTypeId } from "../render/card";
 import type { LoadedSystem } from "../systems/loader";
 import { notice, runExport } from "./export-run";
+import type { PickerScope } from "./pickers";
 import { settingText } from "./setting-text";
 import { t, type StringKey } from "./strings";
 
@@ -39,6 +40,8 @@ export interface DeckBlockContext {
   source: DeckSource;
   exporter: DeckExporter;
   openPreview(file: TFile, built: BuiltDeck): Promise<void>;
+  /** Create a sample card note in `folder`, picked within `scope`, and open it. */
+  createSample(folder: string, scope: PickerScope): Promise<unknown>;
 }
 
 export function deckBlockProcessor(context: DeckBlockContext) {
@@ -139,6 +142,21 @@ export function deckBlockProcessor(context: DeckBlockContext) {
         notes.setText(
           breakdown(kept.map(({ note }) => noteCardTypeId(note, system) ?? "?"))
         );
+        const folder = selection.folders[0];
+        if (kept.length === 0 && folder !== undefined) {
+          // A deck with nothing to print yet offers its first card: of its
+          // system and card types, in the first folder it reads.
+          const create = notes.createEl("button", {
+            cls: "cs-deck-sample",
+            text: t("deck.create-sample"),
+          });
+          create.addEventListener("click", () => {
+            void context.createSample(folder, {
+              systemId: selection.systemId,
+              cardTypeIds: selection.cardTypeIds,
+            });
+          });
+        }
       } else {
         notes.setText("—");
       }

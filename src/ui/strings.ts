@@ -22,10 +22,16 @@ const en = {
   "command.insert-sample": "Insert sample card block at cursor",
   "command.insert-deck": "Insert deck block at cursor",
   "command.property-reference": "Show property reference",
+  "command.create-sample": "Create sample card note",
+  "sample.create": "Create a sample card",
+  "sample.created": "Created {path}",
+  "welcome.message":
+    "Installed. See what it does with a sample card — every command is also in the command palette under Cardwright.",
 
   // ── The in-note preview ─────────────────────────────────────────
   "preview.laying-out": "Laying out…",
   "preview.no-card": "This note yields no card.",
+  "preview.insert-sample": "Choose a system and insert a sample card",
   "preview.second-block":
     "A note holds one cardwright block, and this is not the first. For several cards from one note, use a table; for several cards on one subject, write a note per card and gather them in a deck.",
   "preview.clipped":
@@ -98,6 +104,7 @@ const en = {
   "deck.notes": "Notes",
   "deck.notes.count": "{count} notes",
   "deck.notes.none": "no card note matches",
+  "deck.create-sample": "Create a sample card here",
   "deck.paper": "Paper",
   "deck.card-size": "Card size",
   "deck.sides": "Sides",
@@ -180,6 +187,10 @@ const en = {
 
   // ── Settings ────────────────────────────────────────────────────
   "settings.version": "Version {version}",
+  "settings.start.heading": "Getting started",
+  "settings.start.name": "Sample card",
+  "settings.start.desc":
+    "Creates a note with a sample card of the system and card type you choose, and opens it. Every action is also in the command palette under Cardwright.",
   "settings.systems.heading": "Systems",
   "settings.systems.desc":
     "The systems your cards can be rendered with. Bundled systems ship with the plugin; a vault system is a folder in your vault with a YAML document at its top naming the system. At most one system per id may be switched on. Obsidian's file explorer lists a system's files (.yaml, .hbs, .css) only with \"Detect all file extensions\" switched on under Files and links.",
@@ -229,10 +240,16 @@ const de: Strings = {
   "command.insert-sample": "Beispielkartenblock an der Cursorposition einfügen",
   "command.insert-deck": "Deck-Block an der Cursorposition einfügen",
   "command.property-reference": "Eigenschaften-Referenz anzeigen",
+  "command.create-sample": "Beispielkartennotiz erstellen",
+  "sample.create": "Beispielkarte erstellen",
+  "sample.created": "{path} erstellt",
+  "welcome.message":
+    "Installiert. Eine Beispielkarte zeigt, was es kann – alle Befehle stehen auch in der Befehlspalette unter Cardwright.",
 
   // ── The in-note preview ─────────────────────────────────────────
   "preview.laying-out": "Wird gesetzt…",
   "preview.no-card": "Diese Notiz ergibt keine Karte.",
+  "preview.insert-sample": "System wählen und Beispielkarte einfügen",
   "preview.second-block":
     "Eine Notiz enthält einen cardwright-Block, und dies ist nicht der erste. Für mehrere Karten aus einer Notiz eignet sich eine Tabelle; für mehrere Karten zu einem Thema eine Notiz pro Karte, gesammelt in einem Deck.",
   "preview.clipped":
@@ -306,6 +323,7 @@ const de: Strings = {
   "deck.notes": "Notizen",
   "deck.notes.count": "{count} Notizen",
   "deck.notes.none": "keine Kartennotiz passt",
+  "deck.create-sample": "Hier eine Beispielkarte erstellen",
   "deck.paper": "Papier",
   "deck.card-size": "Kartengröße",
   "deck.sides": "Seiten",
@@ -388,6 +406,10 @@ const de: Strings = {
 
   // ── Settings ────────────────────────────────────────────────────
   "settings.version": "Version {version}",
+  "settings.start.heading": "Erste Schritte",
+  "settings.start.name": "Beispielkarte",
+  "settings.start.desc":
+    "Legt eine Notiz mit einer Beispielkarte des gewählten Systems und Kartentyps an und öffnet sie. Alle Aktionen stehen auch in der Befehlspalette unter Cardwright.",
   "settings.systems.heading": "Systeme",
   "settings.systems.desc":
     "Die Systeme, mit denen deine Karten gerendert werden. Mitgelieferte Systeme kommen mit dem Plugin; ein Vault-System ist ein Ordner in deinem Vault mit einem YAML-Dokument darin, das das System benennt. Pro Id darf höchstens ein System eingeschaltet sein. Obsidians Dateiexplorer zeigt die Dateien eines Systems (.yaml, .hbs, .css) nur, wenn unter „Dateien und Links“ „Alle Dateierweiterungen erkennen“ eingeschaltet ist.",

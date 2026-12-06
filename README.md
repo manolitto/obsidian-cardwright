@@ -68,9 +68,11 @@ system knows — `content`, `game-name`, `reference` — written under
 sections, as [Dataview](https://blacksmithgu.github.io/obsidian-dataview/)-style
 inline fields, or in a
 [Fantasy Statblocks](https://plugins.javalent.com/statblocks) block a note
-already has. *Insert sample card block at cursor* in the command palette
-writes a block with every property filled in, and *Show property
-reference* lists them.
+already has. *Create a sample card* under *Getting started* in the
+plugin's settings — or *Create sample card note* in the command palette —
+creates a note with every property filled in and opens it; *Insert sample
+card block at cursor* writes the same block into the open note, and *Show
+property reference* lists them.
 
 To print a folder of such notes, add a deck note beside them:
 
@@ -117,7 +119,7 @@ system's templates, stylesheets, fonts and images ship inside the plugin.
 The one exception is a bundled system's **sample pictures**, the
 illustrations of the sample cards. They are downloaded from this
 repository on GitHub (`raw.githubusercontent.com`), from the release that
-matches the installed version, when *Insert sample card block* or *Copy
+matches the installed version, when a sample card or *Copy
 into vault* needs one the vault does not have yet. The request asks for
 that file and sends nothing else. There is no other network access, no
 telemetry and no account.

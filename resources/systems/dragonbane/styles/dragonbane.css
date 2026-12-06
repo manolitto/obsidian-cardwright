@@ -589,7 +589,7 @@
        roll-table category tag: it hangs a FIXED 0.45em up from the plaque's
        lower edge, and the 0.66em was tuned against a three-line title's
        descenders clearing exactly that (see roll-table.css). Hence
-       the `:has()` below — it keys on the tag actually being present, which is
+       the `.db-has-category` rule below — it keys on the tag actually being present, which is
        the real reason, rather than on `.roll-table-card`, which is merely
        where that happens to be true today.
      · The TITLE carries the rest: 0.70 x the cascade size (2.60mm at poker,
@@ -612,8 +612,9 @@
 }
 
 /* The one plaque whose lower edge carries something of a fixed size: keep the
-   full, tuned descender budget under a roll-table's category tag. */
-.card-root.dragonbane.cs-front-continued .db-title-plaque:has(.roll-table-category) {
+   full, tuned descender budget under a roll-table's category tag. The front
+   template marks a plaque that shows the tag with `.db-has-category`. */
+.card-root.dragonbane.cs-front-continued .db-title-plaque.db-has-category {
   padding-bottom: 0.66em;
 }
 

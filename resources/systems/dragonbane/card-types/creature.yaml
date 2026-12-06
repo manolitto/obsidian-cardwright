@@ -74,12 +74,8 @@ translations:
     front-detail-text-label: "GM Note"
 
 properties:
-  # A card type may set a system property's DEFAULT: that does not
-  # change what the property means, it answers what this card is when
-  # the note says nothing. `Kategorie: Monster` in the note overrides it.
-  category:
-    default: "Kreatur"
-
+  # No `category` default: a note without `Kategorie:` gets the card
+  # type's `back-label` on its back, in the card's language.
   subcategory:
     sample:
       de: "Tier"

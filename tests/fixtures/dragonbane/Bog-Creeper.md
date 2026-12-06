@@ -1,7 +1,8 @@
 # Bog Creeper
 
 The same creature in English: the captions from the `en` table, the
-attack table headed the way the Rules head it. The deck prints `de` and
+attack table headed the way the Rules head it, and no category, so
+the back is titled with the card type's English label. The deck prints `de` and
 leaves it out. Invented for this deck — not a creature of any published
 bestiary.
 
@@ -12,7 +13,6 @@ card:
   language: en
 data:
   name: Bog Creeper
-  category: Monster
   description: "A flat, mud-coloured body with too many eyes, noticed only once the water moves."
   artwork: "[[Moorschleicher.jpg]]"
   hit-points: 28

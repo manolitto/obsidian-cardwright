@@ -4,7 +4,6 @@ import { buildDeck, type DeckProgress } from "../../src/deck/pipeline";
 import type { DeckSource } from "../../src/deck/source";
 import { collectDiagnostics } from "../../src/definitions/diagnostics";
 import { composeDeck, compositionText } from "../../src/export/compose";
-import { parseNote } from "../../src/render/note";
 import { loadedSystem } from "../helpers/render";
 import { deckNote, fixtureDeckSource, fixtureRenderer } from "./helpers/fixtures";
 
@@ -275,14 +274,11 @@ describe("buildDeck over the fixture folders", () => {
   it("takes its notes from the source it is given", async () => {
     // Two notes of one size are a deck; the source decides what is under a folder.
     const memory: DeckSource = {
-      listNotes: (_folder, _recursive, diagnostics) =>
+      listNotes: () =>
         Promise.resolve(
           ["Zwerg", "Elf"].map((name) => ({
-            note: parseNote(
-              `\`\`\`cardwright\ncard:\n  system: simple\ndata:\n  name: ${name}\n\`\`\``,
-              `Volk/${name}.md`,
-              diagnostics
-            )!,
+            path: `Volk/${name}.md`,
+            text: `\`\`\`cardwright\ncard:\n  system: simple\ndata:\n  name: ${name}\n\`\`\``,
             tags: [],
           }))
         ),
@@ -299,6 +295,60 @@ describe("buildDeck over the fixture folders", () => {
     );
     expect(names(built.cards)).toEqual(["Elf", "Elf", "Zwerg", "Zwerg"]);
     expect(built.outputPath.pdf).toBe("Volk/Deck.pdf");
+  });
+});
+
+describe("a deck under fantasy-statblocks:", () => {
+  it("prints each statblock of a note without a card block as a card of its own, beside the card notes", async () => {
+    const { built, diagnostics } = await build("pf2e/statblocks/_deck");
+    expect(diagnostics.messages).toEqual([]);
+    expect(built.cards.map((c) => `${c.cardTypeId}/${c.name}/${c.group}`)).toEqual([
+      "creature/Bog Wisp/0",
+      "creature/Lantern Moth/1",
+      "creature/Mire Hound/2",
+    ]);
+    const wisp = built.cards[0]?.front ?? "";
+    // Only the block: not the frontmatter's hp, not the note's text or field.
+    expect(wisp).toContain("14");
+    expect(wisp).not.toContain("999");
+    expect(wisp).not.toContain("bog road");
+    expect(wisp).toContain('lang="en"');
+  });
+
+  it("prints none of them without the key", async () => {
+    const deck = await deckNote("pf2e/statblocks/_deck");
+    const { built } = await build(
+      "pf2e/statblocks/_deck",
+      deck.text.replace("fantasy-statblocks: creature\n", "")
+    );
+    expect(names(built.cards)).toEqual(["Lantern Moth"]);
+  });
+
+  it("names a note's statblock cards by the note, under card-copies and notes:", async () => {
+    const deck = await deckNote("pf2e/statblocks/_deck");
+    const { built } = await build(
+      "pf2e/statblocks/_deck",
+      deck.text.replace(
+        "language: en\n",
+        'language: en\nnotes: ["Mire Creatures"]\ncard-copies: [{ name: Mire Creatures, copies: 2 }]\n'
+      )
+    );
+    expect(built.cards.map((c) => `${c.name}/${c.group}`)).toEqual([
+      "Bog Wisp/0",
+      "Bog Wisp/1",
+      "Mire Hound/2",
+      "Mire Hound/3",
+    ]);
+  });
+
+  it("fails a card type the system does not have, naming those it has", async () => {
+    const deck = await deckNote("pf2e/statblocks/_deck");
+    await expect(
+      build(
+        "pf2e/statblocks/_deck",
+        deck.text.replace("fantasy-statblocks: creature", "fantasy-statblocks: monster")
+      )
+    ).rejects.toThrow("fantasy-statblocks: monster is not a card type of pf2e; it has ");
   });
 });
 
@@ -325,6 +375,7 @@ describe.each([
   "dftq",
   "daggerheart",
   "5e_2024/_deck-spells",
+  "pf2e/statblocks/_deck",
 ])("the %s deck composes", (deck) => {
   it("as its composition golden says", async () => {
     const { built } = await build(deck);

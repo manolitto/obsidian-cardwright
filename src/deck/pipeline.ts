@@ -5,7 +5,7 @@ import type { CardRenderer, RenderedCard } from "../render/renderer";
 import type { LoadedSystem } from "../systems/loader";
 import { parseDeckBlock, type DeckSelection } from "./block";
 import { applyCopies, type DeckCard, type PhysicalCard } from "./copies";
-import { selectNotes, sortCards } from "./select";
+import { selectNotes, sortCards, statblockCardTypeProblem } from "./select";
 import { listDeckNotes, type DeckSource } from "./source";
 
 /**
@@ -47,7 +47,8 @@ export type DeckProgress = (
  * Build the deck a note describes. The document is the one the layout
  * host mounts in — the plugin window's, or the test's. Throws, with the
  * message the user should see, when there is no deck to build: no block,
- * a system that does not load, or no card matching the block. Everything
+ * a system that does not load, a `fantasy-statblocks:` card type the
+ * system lacks, or no card matching the block. Everything
  * survivable goes to `diagnostics`.
  */
 export async function buildDeck(
@@ -65,6 +66,8 @@ export async function buildDeck(
   const { selection, settings, cardLayer } = block;
 
   const system = await systems.get(selection.systemId);
+  const problem = statblockCardTypeProblem(selection, system);
+  if (problem) throw new Error(`${path}: ${problem}`);
   const listed = await listDeckNotes(
     source,
     selection,

@@ -1,9 +1,8 @@
 /// <reference types="vite/client" />
-import type { DeckSource, TaggedNote } from "../../../src/deck/source";
-import type { Diagnostics } from "../../../src/definitions/diagnostics";
+import type { DeckSource, NoteFile } from "../../../src/deck/source";
 import type { ImageSource } from "../../../src/render/images";
-import { parseNote } from "../../../src/render/note";
 import { CardRenderer, type RenderedCard } from "../../../src/render/renderer";
+import { loadNoteYaml } from "../../../src/render/yaml";
 import { TemplateEngine } from "../../../src/templates/engine";
 import { renderNote } from "../../helpers/render";
 
@@ -11,10 +10,12 @@ import { renderNote } from "../../helpers/render";
  * The fixture notes under `tests/fixtures/`, as the browser sees them. There
  * is no file system on this side: vite hands every note over as text and
  * every picture beside one as a `data:` URI, both through `import.meta.glob`,
- * and the render itself is the same one the node harness runs.
+ * and the render itself is the same one the node harness runs. A note one
+ * folder further down (`pf2e/statblocks/`) is a deck's alone — no golden
+ * fixture of its own.
  */
 
-const notes = import.meta.glob("../../fixtures/*/*.md", {
+const notes = import.meta.glob(["../../fixtures/*/*.md", "../../fixtures/*/*/*.md"], {
   query: "?raw",
   import: "default",
 }) as Record<string, () => Promise<string>>;
@@ -35,6 +36,7 @@ export interface Fixture {
 /** Every fixture note, in path order. A `_` name is the harness's — the deck note — not a card. */
 export function listFixtures(): Fixture[] {
   return Object.keys(notes)
+    .filter((path) => path.split("/").length === 5)
     .sort()
     .map((path) => {
       const [system = "", file = ""] = path.split("/").slice(-2);
@@ -60,46 +62,50 @@ export async function deckNote(
 }
 
 /**
- * A deck source over the fixture folders: the card notes under a folder,
- * tagged from their frontmatter. What the vault does with its metadata
- * cache, done from the notes alone. A link resolves by path, with or
- * without `.md`, or by the note's name — the part of Obsidian's link
- * resolution the fixtures need.
+ * A deck source over the fixture folders: the notes under a folder, tagged
+ * from their frontmatter. What the vault does with its metadata cache,
+ * done from the notes alone. A link resolves by path, with or without
+ * `.md`, or by the note's name — the part of Obsidian's link resolution
+ * the fixtures need.
  */
 export const fixtureDeckSource: DeckSource = {
-  async listNotes(folder, recursive, diagnostics) {
-    const out: TaggedNote[] = [];
+  async listNotes(folder, recursive) {
+    const out: NoteFile[] = [];
     for (const path of Object.keys(notes).sort()) {
       if (!path.startsWith(`${folder}/`)) continue;
       const rest = path.slice(folder.length + 1);
       if (!recursive && rest.includes("/")) continue;
       // A `_` name is the harness's — the deck note, an insert golden — not a card.
-      if (rest.startsWith("_")) continue;
-      const tagged = await readFixtureNote(path, diagnostics);
-      if (tagged) out.push(tagged);
+      if (rest.slice(rest.lastIndexOf("/") + 1).startsWith("_")) continue;
+      const file = await readFixtureNote(path);
+      if (file) out.push(file);
     }
     return out;
   },
 
-  async resolveNote(target, _fromPath, diagnostics) {
+  async resolveNote(target) {
     const file = target.toLowerCase().endsWith(".md") ? target : `${target}.md`;
     const path = Object.keys(notes)
       .sort()
       .find((candidate) => candidate === file || candidate.endsWith(`/${file}`));
-    if (!path) return undefined;
-    const note = await readFixtureNote(path, diagnostics);
-    return note ? { path, note } : { path };
+    return path === undefined ? undefined : readFixtureNote(path);
   },
 };
 
-async function readFixtureNote(
-  path: string,
-  diagnostics: Diagnostics
-): Promise<TaggedNote | undefined> {
+async function readFixtureNote(path: string): Promise<NoteFile | undefined> {
   const load = notes[path];
   if (!load) return undefined;
-  const note = parseNote(await load(), path, diagnostics);
-  return note ? { note, tags: frontmatterTags(note.frontmatter["tags"]) } : undefined;
+  const text = await load();
+  return { path, text, tags: frontmatterTags(frontmatterOf(text)) };
+}
+
+/** The frontmatter's `tags:`, read through the note loader, or `undefined`. */
+function frontmatterOf(text: string): unknown {
+  const match = /^---\n([\s\S]*?)\n---/.exec(text.replace(/\r\n?/g, "\n"));
+  const doc: unknown = match ? loadNoteYaml(match[1] ?? "") : undefined;
+  return typeof doc === "object" && doc !== null
+    ? (doc as Record<string, unknown>)["tags"]
+    : undefined;
 }
 
 function frontmatterTags(raw: unknown): string[] {

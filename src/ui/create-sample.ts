@@ -2,6 +2,7 @@ import { MarkdownView, TFolder, type App, type TFile } from "obsidian";
 import type { DeckSource } from "../deck/source";
 import { IGNORE_DIAGNOSTICS } from "../definitions/diagnostics";
 import { noteCardTypeId, noteSystemId } from "../render/card";
+import { parseNote } from "../render/note";
 import type { SystemEntry } from "../settings/types";
 import { notice } from "./export-run";
 import { buildDeckBlock, deckCardTypes, soleSystem } from "./insert-deck";
@@ -181,8 +182,8 @@ export function createDeckNote(
 ): Promise<TFile | undefined> {
   return reported(async () => {
     const { app } = context;
-    const notes = (await source.listNotes(folder, true, IGNORE_DIAGNOSTICS)).map(
-      ({ note }) => note
+    const notes = (await source.listNotes(folder, true)).flatMap(
+      ({ path, text }) => parseNote(text, path, IGNORE_DIAGNOSTICS) ?? []
     );
     const ids = notes.map((note) => noteSystemId(note, IGNORE_DIAGNOSTICS));
     const sole = soleSystem(ids);

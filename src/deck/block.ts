@@ -36,6 +36,7 @@ import { linkTarget } from "../templates/inline-markdown";
  * card-type: [gear, creature]      # also the order the cards are grouped in
  * folder: [Karten/Waffen, Karten/Rüstung]   # one or a list; default: the deck note's own folder
  * notes: [Wolf, "[[Heiltrank]]"]   # named notes, beside or instead of the folders
+ * fantasy-statblocks: creature    # a note with statblocks and no card block: a card per statblock
  * include-tags-all: [#Waffe]
  * card-languages: de
  * output-path: Export/Waffen.pdf
@@ -78,6 +79,12 @@ export interface DeckSelection {
   excludeTagsAll: string[];
   /** Language codes, lowercased; a card prints in one of them or is dropped. */
   languages: string[];
+  /**
+   * `fantasy-statblocks:` — the card type, lowercased, of the cards a note
+   * without a `cardwright` block yields, one per `statblock` block. Absent,
+   * such a note is no part of the deck.
+   */
+  statblocks?: string;
 }
 
 const TAG_KEYS = [
@@ -93,6 +100,7 @@ export const SELECTION_KEYS: readonly string[] = [
   "notes",
   "system",
   "card-type",
+  "fantasy-statblocks",
   ...TAG_KEYS,
   "card-languages",
   "output-path",
@@ -176,6 +184,8 @@ export function parseDeckBlock(
       (code) => code.toLowerCase()
     ),
   };
+  const statblocks = cardTypeName(selectionRaw["fantasy-statblocks"], where);
+  if (statblocks) selection.statblocks = statblocks;
 
   const deckLayer = parseDeckSettings(deckRaw, where);
   return {
@@ -254,6 +264,23 @@ function outputPaths(
     stem = folder ? `${folder}/${name}` : name;
   }
   return { pdf: `${stem}.pdf`, html: `${stem}.html` };
+}
+
+/**
+ * `fantasy-statblocks:` — one card type id, lowercased. Anything else — a
+ * list, a mapping, `true` — is reported: the value is the card type of
+ * every statblock card, so it has to name one.
+ */
+function cardTypeName(raw: unknown, diagnostics: Diagnostics): string | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  const value = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (!value) {
+    diagnostics.warn(
+      `fantasy-statblocks: ${JSON.stringify(raw)} must name the card type of the statblock cards; ignoring it`
+    );
+    return undefined;
+  }
+  return value;
 }
 
 /** A scalar or a list of scalars as trimmed strings; anything else in it is reported. */

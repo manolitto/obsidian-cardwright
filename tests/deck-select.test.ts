@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { DeckSelection } from "../src/deck/block";
-import { selectNotes, sortCards } from "../src/deck/select";
-import { listDeckNotes, type DeckSource, type TaggedNote } from "../src/deck/source";
+import { selectNotes, sortCards, statblockCardTypeProblem } from "../src/deck/select";
+import {
+  listDeckNotes,
+  type DeckSource,
+  type NoteFile,
+  type TaggedNote,
+} from "../src/deck/source";
 import { collectDiagnostics } from "../src/definitions/diagnostics";
 import { parseNote } from "../src/render/note";
 
@@ -231,17 +236,31 @@ describe("sorting cards", () => {
 describe("listing the folders", () => {
   // A source over a fixed tree: a note is under a folder when its path
   // starts with it, and under the root always.
-  const tree = [
-    note("Waffen/Beil.md", "system: demo"),
-    note("Waffen/Bogen.md", "system: demo"),
-    note("Waffen/Alt/Keule.md", "system: demo"),
-    note("Rüstung/Helm.md", "system: demo"),
+  const block = (card: string): string => `\`\`\`cardwright\ncard:\n  ${card}\n\`\`\``;
+  const statblock = (body: string): string => `\`\`\`statblock\n${body}\n\`\`\``;
+  const tree: NoteFile[] = [
+    { path: "Waffen/Beil.md", text: block("system: demo"), tags: [] },
+    { path: "Waffen/Bogen.md", text: block("system: demo"), tags: [] },
+    { path: "Waffen/Alt/Keule.md", text: block("system: demo"), tags: [] },
+    { path: "Rüstung/Helm.md", text: block("system: demo"), tags: [] },
+    {
+      path: "Monster/Moor.md",
+      text: `---\nhp: 99\n---\n${statblock("name: Moorwicht\nhp: 7")}\n\nText.\n\n${statblock("name: Irrlicht")}`,
+      tags: ["moor"],
+    },
+    { path: "Monster/Wolf.md", text: statblock("hp: 11"), tags: [] },
+    {
+      path: "Monster/Troll.md",
+      text: `${block("system: demo")}\n${statblock("hp: 30")}\n${statblock("hp: 40")}`,
+      tags: [],
+    },
+    { path: "Monster/Notiz.md", text: "Nur Text.", tags: [] },
   ];
   const source: DeckSource = {
     listNotes: (folder, recursive) =>
       Promise.resolve(
-        tree.filter(({ note }) => {
-          const parent = note.path.slice(0, note.path.lastIndexOf("/"));
+        tree.filter(({ path }) => {
+          const parent = path.slice(0, path.lastIndexOf("/"));
           if (parent === folder) return true;
           return recursive && (folder === "" || parent.startsWith(`${folder}/`));
         })
@@ -250,20 +269,29 @@ describe("listing the folders", () => {
     resolveNote: (target) => {
       if (target === "Bild.png") return Promise.resolve({ path: "Bild.png" });
       const found = tree.find(
-        ({ note }) =>
-          note.path === target || note.path === `${target}.md` || note.name === target
+        ({ path }) =>
+          path === target ||
+          path === `${target}.md` ||
+          path.slice(path.lastIndexOf("/") + 1) === `${target}.md`
       );
-      return Promise.resolve(found && { path: found.note.path, note: found });
+      return Promise.resolve(found);
     },
   };
   const list = async (
     folders: string[],
     recursive = false,
     notes: string[] = [],
-    diagnostics = collectDiagnostics()
+    diagnostics = collectDiagnostics(),
+    statblocks?: string
   ): Promise<string[]> =>
     names(
-      await listDeckNotes(source, { folders, notes }, "Deck.md", recursive, diagnostics)
+      await listDeckNotes(
+        source,
+        { folders, notes, systemId: "demo", ...(statblocks ? { statblocks } : {}) },
+        "Deck.md",
+        recursive,
+        diagnostics
+      )
     );
 
   it("concatenates the folders in the order named", async () => {
@@ -277,7 +305,13 @@ describe("listing the folders", () => {
       "Beil",
       "Bogen",
     ]);
-    expect(await list(["", "Rüstung"], true)).toEqual(["Beil", "Bogen", "Keule", "Helm"]);
+    expect(await list(["", "Rüstung"], true)).toEqual([
+      "Beil",
+      "Bogen",
+      "Keule",
+      "Helm",
+      "Troll",
+    ]);
   });
 
   it("adds the notes named after the folders' own, each note once", async () => {
@@ -294,7 +328,11 @@ describe("listing the folders", () => {
   it("counts how often a note is named, by any spelling, also when a folder holds it", async () => {
     const listed = await listDeckNotes(
       source,
-      { folders: ["Waffen"], notes: ["Beil", "Helm", "Waffen/Beil.md", "Beil"] },
+      {
+        folders: ["Waffen"],
+        notes: ["Beil", "Helm", "Waffen/Beil.md", "Beil"],
+        systemId: "demo",
+      },
       "Deck.md",
       false,
       collectDiagnostics()
@@ -308,12 +346,130 @@ describe("listing the folders", () => {
 
   it("reports a name that reaches no note, and a file that is no card note", async () => {
     const diagnostics = collectDiagnostics();
-    expect(await list([], false, ["Nirgends", "Bild.png", "Helm"], diagnostics)).toEqual([
-      "Helm",
-    ]);
+    expect(
+      await list(
+        [],
+        false,
+        ["Nirgends", "Bild.png", "Notiz", "Wolf", "Helm"],
+        diagnostics
+      )
+    ).toEqual(["Helm"]);
     expect(diagnostics.messages).toEqual([
       'Deck.md: notes: "Nirgends" — no such note',
       'Deck.md: notes: "Bild.png" — Bild.png is not a card note',
+      'Deck.md: notes: "Notiz" — Monster/Notiz.md is not a card note',
+      'Deck.md: notes: "Wolf" — Monster/Wolf.md is not a card note; its statblock prints with fantasy-statblocks: <card type>',
     ]);
+  });
+
+  describe("under fantasy-statblocks:", () => {
+    it("lists no statblock-only note without the key", async () => {
+      expect(await list(["Monster"])).toEqual(["Troll"]);
+    });
+
+    it("reads every statblock of a note without a card block as a card of its own", async () => {
+      const listed = await listDeckNotes(
+        source,
+        { folders: ["Monster"], notes: [], systemId: "demo", statblocks: "creature" },
+        "Deck.md",
+        false,
+        collectDiagnostics()
+      );
+      expect(
+        listed.map(({ note, tags, statblock }) => [
+          note.path,
+          note.card,
+          note.statblock,
+          tags,
+          statblock ?? false,
+        ])
+      ).toEqual([
+        [
+          "Monster/Moor.md",
+          { system: "demo", "card-type": "creature" },
+          { name: "Moorwicht", hp: 7 },
+          ["moor"],
+          true,
+        ],
+        [
+          "Monster/Moor.md",
+          { system: "demo", "card-type": "creature" },
+          { name: "Irrlicht" },
+          ["moor"],
+          true,
+        ],
+        [
+          "Monster/Wolf.md",
+          { system: "demo", "card-type": "creature" },
+          { hp: 11 },
+          [],
+          true,
+        ],
+        ["Monster/Troll.md", { system: "demo" }, { hp: 30 }, [], false],
+      ]);
+    });
+
+    it("names a statblock card by its block, and mixes nothing else of the note in", async () => {
+      const [moor] = await listDeckNotes(
+        source,
+        { folders: [], notes: ["Moor"], systemId: "demo", statblocks: "creature" },
+        "Deck.md",
+        false,
+        collectDiagnostics()
+      );
+      expect(moor?.note).toMatchObject({
+        name: "Moorwicht",
+        frontmatter: {},
+        fields: {},
+        sections: {},
+        data: {},
+      });
+    });
+
+    it("counts a named note once more for each of its statblock cards", async () => {
+      const listed = await listDeckNotes(
+        source,
+        {
+          folders: ["Monster"],
+          notes: ["Moor", "Moor"],
+          systemId: "demo",
+          statblocks: "creature",
+        },
+        "Deck.md",
+        false,
+        collectDiagnostics()
+      );
+      expect(listed.map((entry) => [entry.note.path, entry.listed ?? 0])).toEqual([
+        ["Monster/Moor.md", 2],
+        ["Monster/Moor.md", 2],
+        ["Monster/Wolf.md", 0],
+        ["Monster/Troll.md", 0],
+      ]);
+    });
+  });
+});
+
+describe("the fantasy-statblocks: card type", () => {
+  it("must be one of the system's", () => {
+    expect(statblockCardTypeProblem({}, system)).toBeUndefined();
+    expect(statblockCardTypeProblem({ statblocks: "gear" }, system)).toBeUndefined();
+    expect(statblockCardTypeProblem({ statblocks: "dragon" }, system)).toBe(
+      `fantasy-statblocks: dragon is not a card type of demo; it has ${Object.keys(system.cardTypes).join(", ")}`
+    );
+  });
+
+  it("does not hold a statblock card to the deck's card-type: list", () => {
+    const creature = {
+      ...note("Moor.md", "system: demo\ncard-type: spell"),
+      statblock: true as const,
+    };
+    expect(
+      selectNotes(
+        [creature],
+        selection({ cardTypeIds: ["gear"] }),
+        system,
+        collectDiagnostics()
+      )
+    ).toEqual([creature]);
   });
 });

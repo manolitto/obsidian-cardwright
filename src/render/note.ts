@@ -273,7 +273,16 @@ function parseStatblock(
       `${path}: ${blocks.length} statblock blocks; reading the first and ignoring the rest`
     );
   }
-  const yaml = (first[1] ?? "")
+  return readStatblock(first[1] ?? "", path, diagnostics) ?? {};
+}
+
+/** One statblock's YAML as a mapping, `Key::` lines read as keys; `undefined`, reported, when it does not parse. */
+function readStatblock(
+  source: string,
+  path: string,
+  diagnostics: Diagnostics
+): Record<string, unknown> | undefined {
+  const yaml = source
     .split("\n")
     .map((line) => line.replace(STATBLOCK_FIELD, "$1$2:"))
     .join("\n");
@@ -284,9 +293,64 @@ function parseStatblock(
     diagnostics.warn(
       `${path}: the statblock block is not valid YAML: ${describe(error)}; ignoring it`
     );
-    return {};
+    return undefined;
   }
   return mappingOrEmpty(doc, `${path}: the statblock block`, diagnostics);
+}
+
+/**
+ * The cards a note without a `cardwright` block yields when a deck reads
+ * statblocks: one per `statblock` block, each a card note of its own whose
+ * only values are that block's — a statblock is taken as self-contained,
+ * so nothing else of the note (frontmatter, inline fields, sections) is
+ * mixed in. The system and card type are the deck's to give. Its name is
+ * the block's `name:`, else the note's — the name the deck sorts and
+ * reports the card by. A block that does not parse is
+ * reported and yields no card. `[]` for a note with a `cardwright` block:
+ * that note is a card note, read by `parseNote`.
+ */
+export function statblockNotes(
+  text: string,
+  path: string,
+  card: { system: string; cardType: string },
+  diagnostics: Diagnostics
+): CardNote[] {
+  const source = text.replace(/\r\n?/g, "\n");
+  if (cardBlocks(source).length > 0) return [];
+  const { rest } = splitFrontmatter(source);
+  const out: CardNote[] = [];
+  for (const match of rest.matchAll(STATBLOCK_BLOCK)) {
+    const statblock = readStatblock(match[1] ?? "", path, diagnostics);
+    if (!statblock) continue;
+    out.push({
+      path,
+      name: statblockName(statblock) ?? basename(path),
+      card: { system: card.system, "card-type": card.cardType },
+      data: {},
+      frontmatter: {},
+      statblock,
+      fields: {},
+      sections: {},
+      text: "",
+    });
+  }
+  return out;
+}
+
+/** The block's own `name:` — under any spelling of the key — when it is text. */
+function statblockName(statblock: Record<string, unknown>): string | undefined {
+  for (const [key, value] of Object.entries(statblock)) {
+    if (propertyKey(key) !== "name") continue;
+    if (typeof value !== "string" && typeof value !== "number") return undefined;
+    const name = String(value).trim();
+    return name || undefined;
+  }
+  return undefined;
+}
+
+/** How many `statblock` blocks a note holds — what a deck could read of a note that is no card note. */
+export function countStatblocks(text: string): number {
+  return [...text.replace(/\r\n?/g, "\n").matchAll(STATBLOCK_BLOCK)].length;
 }
 
 // ── Inline fields ──────────────────────────────────────────────────

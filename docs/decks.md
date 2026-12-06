@@ -37,6 +37,7 @@ card of every card type and a deck note beside them, and opens the deck.
 | `folder-recursive` | `true` includes the subfolders of every folder named. |
 | `include-tags-all`, `include-tags-any`, `exclude-tags-any`, `exclude-tags-all` | Tag filters on the notes' tags, written as Obsidian shows them (`#Waffe` or `Waffe`, either). |
 | `card-languages` | Only the cards that print in one of these languages. |
+| `fantasy-statblocks` | A card type: a note without a `cardwright` block prints one card of it per `statblock` block — see *Notes kept for Fantasy Statblocks*. Default: such notes are not in the deck. |
 
 A note is in the deck when its block's `system` is the deck's, its card
 type is listed (or none is), the tag filters agree and its language is
@@ -73,6 +74,47 @@ Obsidian does not read links inside a code block, so a note named here
 does not show the deck as a backlink, and renaming the note does not
 update the entry: the deck reports it as not found until the entry is
 changed.
+
+### Notes kept for Fantasy Statblocks
+
+Creatures kept for the Fantasy Statblocks plugin need no `cardwright`
+block to print. `fantasy-statblocks:` names the card type their cards
+take:
+
+````yaml from=tests/fixtures/pf2e/statblocks/_deck.md
+```cardwright-deck
+system: pf2e
+fantasy-statblocks: creature
+language: en
+card-size: poker
+paper-size: A4 portrait
+```
+````
+
+Every note of the deck that has no `cardwright` block then prints one
+card per `statblock` block, so a note with two statblocks prints two
+cards. Each block is read on its own: its keys are the card's values,
+`Key:: value` lines included, and nothing else of the note reaches the
+card — not its frontmatter, its text or its inline fields. The card's
+name is the block's `name:`, else the note's. Its system is the deck's,
+and its card settings come from the system, the card type and the deck,
+since the note has no block to set them in. Pictures resolve from the
+note, as any link in it would.
+
+The note is selected as any other: `folder`, `notes` and the tag filters
+apply to it, and `card-languages` to the language its cards print in.
+`card-type:` does not: it speaks for the deck's card notes, and the
+statblock cards take the card type the key names. A note that has a
+`cardwright` block stays a card note — its first statblock is one source
+of its values, below everything else it writes. A name under
+`card-copies` that is the note's name counts every card of its
+statblocks.
+
+Whether a card comes out full depends on whether the statblock's keys
+match the card type's properties or their aliases — the *Show property
+reference* command lists them. The statblocks print only in a deck: the
+note itself has no card preview, as Fantasy Statblocks draws the blocks
+there.
 
 ## Order, and copies
 

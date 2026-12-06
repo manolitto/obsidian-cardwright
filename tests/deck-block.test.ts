@@ -153,6 +153,20 @@ describe("the cardwright-deck block", () => {
     ).toEqual(["gear"]);
     expect(diagnostics.matching("card-type: ")).toHaveLength(1);
   });
+
+  it("reads fantasy-statblocks: as the statblock cards' card type, absent by default", () => {
+    expect(parse("system: s")?.selection.statblocks).toBeUndefined();
+    expect(parse("system: s\nfantasy-statblocks: Creature")?.selection.statblocks).toBe(
+      "creature"
+    );
+    for (const value of ["true", "[creature, npc]", "''"]) {
+      const diagnostics = collectDiagnostics();
+      expect(
+        parse(`system: s\nfantasy-statblocks: ${value}`, diagnostics)?.selection
+      ).not.toHaveProperty("statblocks");
+      expect(diagnostics.matching("must name the card type")).toHaveLength(1);
+    }
+  });
 });
 
 describe("the folders", () => {

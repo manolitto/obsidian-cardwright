@@ -49,7 +49,9 @@ A property is looked up in six places, each winning over the one before:
 2. **A `statblock` block** — the block the
    [Fantasy Statblocks](https://plugins.javalent.com/statblocks) plugin
    renders — key by key. A note that already has one needs nothing copied;
-   `Key:: value` lines inside it read as keys too.
+   `Key:: value` lines inside it read as keys too. A note with statblocks
+   and no `cardwright` block prints in a deck that names
+   `fantasy-statblocks:` — one card per statblock ([Decks](decks.md)).
 3. **Inline fields** — `Key:: value` on a line of its own, as
    [Dataview](https://blacksmithgu.github.io/obsidian-dataview/) and
    [Datacore](https://blacksmithgu.github.io/datacore/) read them. The

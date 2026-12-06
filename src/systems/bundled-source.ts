@@ -4,8 +4,8 @@ import { MissingFileError, RemoteFileError, type SystemSource } from "./source";
 // The manifest's shape. `scripts/generate-manifest.mjs` writes the data,
 // `src/generated/bundled-systems.ts`, against these types.
 
-/** One file of a bundled system: text as written, or bytes as base64. */
-export type BundledFile = { text: string } | { base64: string };
+/** One file of a bundled system as base64: a text file gzip-compressed, any other as is. */
+export type BundledFile = { gzip: string } | { base64: string };
 
 /** A file of a bundled system that is downloaded when needed, not embedded. */
 export interface RemoteFile {
@@ -89,23 +89,19 @@ export class BundledSystemSource implements SystemSource {
   async readText(path: SystemPath): Promise<string> {
     const remote = this.system.remote[path];
     if (remote) return new TextDecoder().decode(await this.fetchRemote(path, remote));
-    const file = this.file(path);
-    return "text" in file ? file.text : decodeText(file.base64);
+    return new TextDecoder().decode(await this.bytes(path));
   }
 
   async readBinary(path: SystemPath): Promise<Uint8Array> {
     const remote = this.system.remote[path];
     if (remote) return (await this.fetchRemote(path, remote)).slice();
-    const file = this.file(path);
-    return "text" in file
-      ? new TextEncoder().encode(file.text)
-      : decodeBytes(file.base64);
+    return this.bytes(path);
   }
 
-  private file(path: SystemPath): BundledFile {
+  private async bytes(path: SystemPath): Promise<Uint8Array> {
     const file = this.system.files[path];
     if (!file) throw new MissingFileError(this.root, path);
-    return file;
+    return "gzip" in file ? gunzip(decodeBytes(file.gzip)) : decodeBytes(file.base64);
   }
 
   /** One download per path and session; a failed one is tried again next time. */
@@ -159,6 +155,9 @@ function decodeBytes(base64: string): Uint8Array {
   return out;
 }
 
-function decodeText(base64: string): string {
-  return new TextDecoder().decode(decodeBytes(base64));
+async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([bytes.slice().buffer])
+    .stream()
+    .pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
 }

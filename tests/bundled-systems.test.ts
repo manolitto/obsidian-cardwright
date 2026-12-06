@@ -105,7 +105,7 @@ it("holds a file two systems share once", () => {
   const byContent = new Map<string, BundledFile>();
   for (const system of BUNDLED_SYSTEMS) {
     for (const file of Object.values(system.files)) {
-      const key = "text" in file ? `text:${file.text}` : `base64:${file.base64}`;
+      const key = "gzip" in file ? `gzip:${file.gzip}` : `base64:${file.base64}`;
       const seen = byContent.get(key);
       if (seen) expect(file).toBe(seen);
       else byContent.set(key, file);

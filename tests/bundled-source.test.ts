@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { gzipSync } from "zlib";
 import { describe, expect, it } from "vitest";
 import type { SystemPath } from "../src/definitions/game-system";
 import type { BundledSystem } from "../src/generated/bundled-systems";
@@ -17,7 +18,7 @@ const SYSTEM: BundledSystem = {
   name: "Demo",
   folder: "demo-folder",
   document: "demo.yaml",
-  files: { "demo.yaml": { text: "id: demo\n" } },
+  files: { "demo.yaml": { gzip: gzipSync("id: demo\n").toString("base64") } },
   remote: {
     [PATH]: {
       size: PICTURE.length,
@@ -41,6 +42,16 @@ function fakeDownload(answers: Record<string, Uint8Array | Error>): {
   };
   return { download, asked };
 }
+
+describe("a bundled system's embedded text file", () => {
+  it("reads back as the text it was, and as its bytes", async () => {
+    const source = new BundledSystemSource(SYSTEM, fakeDownload({}).download);
+    expect(await source.readText("demo.yaml" as SystemPath)).toBe("id: demo\n");
+    expect(
+      new TextDecoder().decode(await source.readBinary("demo.yaml" as SystemPath))
+    ).toBe("id: demo\n");
+  });
+});
 
 describe("a bundled system's remote file", () => {
   it("is listed like any other file", async () => {

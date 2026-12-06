@@ -146,7 +146,8 @@ vite.config.ts.timestamp-*
 /main.js
 /main.js.map
 /styles.css.map
-/src/generated/
+/src/generated/*
+!/src/generated/bundled-systems.d.ts
 /dist/
 /data.json
 

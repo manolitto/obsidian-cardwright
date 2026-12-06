@@ -1,14 +1,21 @@
-import { App, Notice, normalizePath, PluginSettingTab, Setting } from "obsidian";
-import type { PaperBackground } from "../definitions/deck-settings";
+import {
+  App,
+  Notice,
+  normalizePath,
+  PluginSettingTab,
+  type Setting,
+  type SettingDefinitionItem,
+} from "obsidian";
 import type CardwrightPlugin from "../main";
 import { copySystemIntoVault } from "../ui/copy-system";
 import { SystemFileSuggest } from "../ui/system-file-suggest";
 import { t } from "../ui/strings";
 import { entriesAfterAdd, entriesAfterToggle } from "./system-registry";
-import type { OpenTarget, SystemEntry, UiLanguage } from "./types";
+import type { CardwrightSettings, SystemEntry } from "./types";
 
 /*
- * The settings page: the system registry, then four preferences.
+ * The settings page: the system registry, then four preferences, as
+ * definitions Obsidian renders and indexes for its settings search.
  *
  * Every registered system is one row — its name as its document says it
  * now, whatever its switch says, where it comes from, its switch, and
@@ -17,7 +24,8 @@ import type { OpenTarget, SystemEntry, UiLanguage } from "./types";
  * vault system says what is wrong with it. A bundled row offers *Copy into
  * vault*; a vault row *Remove*. A vault system is added by its root
  * document, read and checked on the spot, and either registered or refused
- * with the messages under the field.
+ * with the messages under the field. The registry rows are drawn by hand;
+ * the preferences are plain controls on `plugin.settings`.
  */
 export class CardwrightSettingTab extends PluginSettingTab {
   constructor(
@@ -27,30 +35,110 @@ export class CardwrightSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  override display(): void {
-    const { containerEl } = this;
-    containerEl.empty();
-
-    // The plugin's name and installed version, from the manifest, so a
-    // beta build identifies itself where the user looks for it.
-    new Setting(containerEl)
-      .setName(this.plugin.manifest.name)
-      .setDesc(t("settings.version", { version: this.plugin.manifest.version }))
-      .setHeading();
-
-    new Setting(containerEl)
-      .setName(t("settings.systems.heading"))
-      .setDesc(t("settings.systems.desc"))
-      .setHeading();
-    for (const entry of this.plugin.settings.systems) this.systemRow(containerEl, entry);
-    this.addField(containerEl);
-
-    new Setting(containerEl).setName(t("settings.preferences.heading")).setHeading();
-    this.preferences(containerEl);
+  override getSettingDefinitions(): SettingDefinitionItem[] {
+    const { manifest, settings } = this.plugin;
+    return [
+      // The plugin's name and installed version, from the manifest, so a
+      // beta build identifies itself where the user looks for it.
+      {
+        name: manifest.name,
+        desc: t("settings.version", { version: manifest.version }),
+        searchable: false,
+      },
+      {
+        type: "group",
+        heading: t("settings.systems.heading"),
+        items: [
+          // A row of description only. Obsidian skips a nameless row with
+          // nothing to render, so it draws its text itself.
+          {
+            name: "",
+            searchable: false,
+            render: (row: Setting) => {
+              row.setDesc(t("settings.systems.desc"));
+            },
+          },
+          ...settings.systems.map((entry) => ({
+            name: entry.id,
+            render: (row: Setting) => this.systemRow(row, entry),
+          })),
+          {
+            name: t("settings.add.name"),
+            desc: t("settings.add.desc"),
+            render: (row: Setting) => this.addField(row),
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: t("settings.preferences.heading"),
+        items: [
+          {
+            name: t("settings.preview-height.name"),
+            desc: t("settings.preview-height.desc"),
+            control: {
+              type: "number",
+              key: "previewHeight",
+              min: 1,
+            },
+          },
+          {
+            name: t("settings.paper-background.name"),
+            desc: t("settings.paper-background.desc"),
+            control: {
+              type: "dropdown",
+              key: "paperBackground",
+              options: {
+                textured: t("settings.paper-background.textured"),
+                plain: t("settings.paper-background.plain"),
+              },
+            },
+          },
+          {
+            name: t("settings.open-in.name"),
+            desc: t("settings.open-in.desc"),
+            control: {
+              type: "dropdown",
+              key: "openIn",
+              options: {
+                tab: t("settings.open-in.tab"),
+                "split-right": t("settings.open-in.split-right"),
+                "split-down": t("settings.open-in.split-down"),
+                window: t("settings.open-in.window"),
+              },
+            },
+          },
+          {
+            name: t("settings.language.name"),
+            desc: t("settings.language.desc"),
+            control: {
+              type: "dropdown",
+              key: "language",
+              options: {
+                auto: t("settings.language.auto"),
+                en: t("settings.language.en"),
+                de: t("settings.language.de"),
+              },
+            },
+          },
+        ],
+      },
+    ];
   }
 
-  private systemRow(parent: HTMLElement, entry: SystemEntry): void {
-    const row = new Setting(parent).setClass("cs-system-row");
+  /**
+   * A preference changed. Saved through the plugin, which also hands the
+   * library its entries and settles the interface language.
+   */
+  override async setControlValue(key: string, value: unknown): Promise<void> {
+    Object.assign(this.plugin.settings, { [key]: value } as Partial<CardwrightSettings>);
+    await this.plugin.saveSettings();
+    // The page is in the language it was drawn in; draw it again.
+    if (key === "language") this.update();
+  }
+
+  private systemRow(row: Setting, entry: SystemEntry): void {
+    row.setClass("cs-system-row");
     // The name, and beside it the id a note writes in `system:`. Set as one,
     // since `setName` replaces the element's content.
     const name = (text: string): void => {
@@ -79,7 +167,7 @@ export class CardwrightSettingTab extends PluginSettingTab {
           value
         );
         await this.plugin.saveSettings();
-        this.display();
+        this.update();
       })
     );
     if (entry.type === "bundled") {
@@ -92,17 +180,19 @@ export class CardwrightSettingTab extends PluginSettingTab {
       row.addButton((button) =>
         button
           .setButtonText(t("settings.system.remove"))
-          .setWarning()
+          .setDestructive()
           .onClick(async () => {
             this.plugin.settings.systems = this.plugin.settings.systems.filter(
               (candidate) => candidate !== entry
             );
             await this.plugin.saveSettings();
-            this.display();
+            this.update();
           })
       );
     }
-    const messages = parent.createEl("ul", { cls: "cs-system-messages" });
+    // Under the description, which `setDesc` replaces whenever Obsidian
+    // draws the page again; anything else added to the row would pile up.
+    const messages = row.descEl.createEl("ul", { cls: "cs-system-messages" });
     if (!entry.active) return;
     void this.plugin.systems.load(entry.id).then((result) => {
       for (const message of result.messages) messages.createEl("li", { text: message });
@@ -120,7 +210,7 @@ export class CardwrightSettingTab extends PluginSettingTab {
         save: async (entries) => {
           this.plugin.settings.systems = entries;
           await this.plugin.saveSettings();
-          this.display();
+          this.update();
         },
         inspect: (path) => this.plugin.systems.inspectVaultDocument(path),
       },
@@ -128,13 +218,13 @@ export class CardwrightSettingTab extends PluginSettingTab {
     );
   }
 
-  private addField(parent: HTMLElement): void {
+  private addField(setting: Setting): void {
     let typed = "";
-    const setting = new Setting(parent)
+    setting
       .setClass("cs-system-row")
       .setName(t("settings.add.name"))
       .setDesc(t("settings.add.desc"));
-    const messages = parent.createEl("ul", { cls: "cs-system-messages" });
+    const messages = setting.descEl.createEl("ul", { cls: "cs-system-messages" });
     setting.addText((text) => {
       text
         .setPlaceholder(t("settings.add.placeholder"))
@@ -179,77 +269,8 @@ export class CardwrightSettingTab extends PluginSettingTab {
               t("settings.add.replaced", { id: verdict.id, count: switchedOff.length })
             );
           }
-          this.display();
+          this.update();
         })
     );
-  }
-
-  private preferences(containerEl: HTMLElement): void {
-    new Setting(containerEl)
-      .setName(t("settings.preview-height.name"))
-      .setDesc(t("settings.preview-height.desc"))
-      .addText((text) =>
-        text
-          .setValue(String(this.plugin.settings.previewHeight))
-          .onChange(async (value) => {
-            const height = Number(value);
-            if (!Number.isFinite(height) || height <= 0) return;
-            this.plugin.settings.previewHeight = height;
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.paper-background.name"))
-      .setDesc(t("settings.paper-background.desc"))
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOptions({
-            textured: t("settings.paper-background.textured"),
-            plain: t("settings.paper-background.plain"),
-          })
-          .setValue(this.plugin.settings.paperBackground)
-          .onChange(async (value) => {
-            this.plugin.settings.paperBackground = value as PaperBackground;
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.open-in.name"))
-      .setDesc(t("settings.open-in.desc"))
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOptions({
-            tab: t("settings.open-in.tab"),
-            "split-right": t("settings.open-in.split-right"),
-            "split-down": t("settings.open-in.split-down"),
-            window: t("settings.open-in.window"),
-          })
-          .setValue(this.plugin.settings.openIn)
-          .onChange(async (value) => {
-            this.plugin.settings.openIn = value as OpenTarget;
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.language.name"))
-      .setDesc(t("settings.language.desc"))
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOptions({
-            auto: t("settings.language.auto"),
-            en: t("settings.language.en"),
-            de: t("settings.language.de"),
-          })
-          .setValue(this.plugin.settings.language)
-          .onChange(async (value) => {
-            this.plugin.settings.language = value as UiLanguage;
-            await this.plugin.saveSettings();
-            // The page is in the language it was drawn in; redraw it.
-            this.display();
-          })
-      );
   }
 }

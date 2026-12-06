@@ -68,7 +68,8 @@ system knows — `content`, `game-name`, `reference` — written under
 sections, as [Dataview](https://blacksmithgu.github.io/obsidian-dataview/)-style
 inline fields, or in a
 [Fantasy Statblocks](https://plugins.javalent.com/statblocks) block a note
-already has. *Create a sample card* under *Getting started* in the
+already has — a deck can even print notes that hold nothing but such
+blocks, one card per block. *Create a sample card* under *Getting started* in the
 plugin's settings — or *Create sample card note* in the command palette —
 creates a note with every property filled in and opens it; *Insert sample
 card block at cursor* writes the same block into the open note, and *Show
@@ -109,7 +110,7 @@ deck leaves the paper's edge clear on its own; see
 | | |
 |---|---|
 | [Cards](docs/cards.md) | The `cardwright` block: card settings, where a card's properties come from, tables that make one card per row, pictures, the preview |
-| [Decks](docs/decks.md) | The `cardwright-deck` block: selecting notes, sort order, copies, card and paper sizes, cut marks, duplex, folded cards, the two exports, the preview pane and how to print |
+| [Decks](docs/decks.md) | The `cardwright-deck` block: selecting notes, notes kept for Fantasy Statblocks, sort order, copies, card and paper sizes, cut marks, duplex, folded cards, the two exports, the preview pane and how to print |
 | [Settings](docs/settings.md) | The systems list, adding your own, copying a bundled one into the vault, the three preferences |
 | [Bundled systems](docs/systems.md) | The fourteen card designs that ship with the plugin, their card types, sizes and languages |
 | [Writing a system](docs/authoring/system.md) | A folder with a YAML root document, templates, stylesheets and fonts — starting from a copy of `simple` |

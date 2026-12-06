@@ -8,6 +8,9 @@ card-type: simple
 # Einzeln genannte Kartennotizen — ein Name, ein Pfad oder ein [[Link]] — neben dem Ordner oder statt seiner. Zweimal genannt, zweimal gedruckt. Fällt eine genannte Notiz durch einen Filter, wird das gemeldet.
 # notes:
 
+# Eine Notiz ohne cardwright-Block druckt je statblock-Block eine Karte dieses Kartentyps, gelesen allein aus diesem Block. Standard: solche Notizen gehören nicht zum Deck.
+# fantasy-statblocks:
+
 # Eine Notiz muss jedes dieser Tags tragen.
 # include-tags-all:
 

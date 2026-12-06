@@ -26,6 +26,10 @@ export interface SelectionSystem {
  * held to the same filters, but one they drop is reported with the reason:
  * someone asked for it by name. So is a card note that names no system at
  * all: it can be in no deck, and someone should hear it.
+ *
+ * A card read from a statblock passes the card-type filter: its card type
+ * is the one `fantasy-statblocks:` gave it, and `card-type:` speaks for
+ * the deck's card notes.
  */
 export function selectNotes<T extends DeckCandidate>(
   notes: readonly T[],
@@ -36,7 +40,7 @@ export function selectNotes<T extends DeckCandidate>(
   const cardTypeIds = new Set(selection.cardTypeIds);
   const languages = new Set(selection.languages);
 
-  return notes.filter(({ note, tags, listed }) => {
+  return notes.filter(({ note, tags, listed, statblock }) => {
     const drop = (reason: string): false => {
       if (listed) {
         diagnostics.warn(
@@ -61,6 +65,7 @@ export function selectNotes<T extends DeckCandidate>(
 
     const cardTypeId = noteCardTypeId(note, system);
     if (
+      !statblock &&
       cardTypeIds.size > 0 &&
       (cardTypeId === undefined || !cardTypeIds.has(cardTypeId))
     ) {
@@ -84,6 +89,20 @@ export function selectNotes<T extends DeckCandidate>(
     }
     return true;
   });
+}
+
+/**
+ * What is wrong with the deck's `fantasy-statblocks:` card type, as the
+ * message to show — or `undefined` when it is unset or one of the
+ * system's card types.
+ */
+export function statblockCardTypeProblem(
+  selection: Pick<DeckSelection, "statblocks">,
+  system: SelectionSystem
+): string | undefined {
+  const id = selection.statblocks;
+  if (id === undefined || id in system.cardTypes) return undefined;
+  return `fantasy-statblocks: ${id} is not a card type of ${system.id}; it has ${Object.keys(system.cardTypes).join(", ")}`;
 }
 
 function matchesTags(noteTags: readonly string[], selection: DeckSelection): boolean {

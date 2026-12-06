@@ -118,6 +118,8 @@ const en = {
   "deck.notes": "Notes",
   "deck.notes.count": "{count} notes",
   "deck.notes.none": "no card note matches",
+  "deck.statblocks": "Fantasy Statblocks",
+  "deck.statblocks.count": "{count} statblocks",
   "deck.create-sample": "Create a sample card here",
   "deck.paper": "Paper",
   "deck.card-size": "Card size",
@@ -152,6 +154,8 @@ const en = {
     'The vault folder whose card notes are the deck — one, or a list of several. Default: the deck note\'s own folder, unless `notes` names the notes; "" is the vault root.',
   "deck-key.notes":
     "Card notes named one by one — a name, a path or a [[link]] — beside or instead of the folder. Named twice, printed twice. A named note the filters drop is reported.",
+  "deck-key.fantasy-statblocks":
+    "A note without a cardwright block prints one card of this card type per statblock block, read from that block alone. Default: such notes are not in the deck.",
   "deck-key.include-tags-all": "A note must carry every one of these tags.",
   "deck-key.include-tags-any": "A note must carry at least one of these tags.",
   "deck-key.exclude-tags-any": "A note carrying any one of these tags is left out.",
@@ -351,6 +355,8 @@ const de: Strings = {
   "deck.notes": "Notizen",
   "deck.notes.count": "{count} Notizen",
   "deck.notes.none": "keine Kartennotiz passt",
+  "deck.statblocks": "Fantasy Statblocks",
+  "deck.statblocks.count": "{count} Statblocks",
   "deck.create-sample": "Hier eine Beispielkarte erstellen",
   "deck.paper": "Papier",
   "deck.card-size": "Kartengröße",
@@ -385,6 +391,8 @@ const de: Strings = {
     'Der Vault-Ordner, dessen Kartennotizen das Deck sind — einer oder eine Liste mehrerer. Standard: der Ordner der Deck-Notiz, außer `notes` nennt die Notizen; "" ist die Vault-Wurzel.',
   "deck-key.notes":
     "Einzeln genannte Kartennotizen — ein Name, ein Pfad oder ein [[Link]] — neben dem Ordner oder statt seiner. Zweimal genannt, zweimal gedruckt. Fällt eine genannte Notiz durch einen Filter, wird das gemeldet.",
+  "deck-key.fantasy-statblocks":
+    "Eine Notiz ohne cardwright-Block druckt je statblock-Block eine Karte dieses Kartentyps, gelesen allein aus diesem Block. Standard: solche Notizen gehören nicht zum Deck.",
   "deck-key.include-tags-all": "Eine Notiz muss jedes dieser Tags tragen.",
   "deck-key.include-tags-any": "Eine Notiz muss mindestens eines dieser Tags tragen.",
   "deck-key.exclude-tags-any": "Eine Notiz mit einem dieser Tags bleibt draußen.",

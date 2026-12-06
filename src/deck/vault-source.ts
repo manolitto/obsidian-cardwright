@@ -1,54 +1,41 @@
 import { getAllTags, type App, type TFile } from "obsidian";
-import type { Diagnostics } from "../definitions/diagnostics";
-import { parseNote } from "../render/note";
-import type { DeckSource, TaggedNote } from "./source";
+import type { DeckSource, NoteFile } from "./source";
 
 /**
  * The vault as a deck source: the markdown files under a folder, or the
- * one a link reaches, each read and parsed as a card note, tagged from the
- * metadata cache — frontmatter and inline tags alike, as Obsidian itself
- * knows them.
+ * one a link reaches, each read, tagged from the metadata cache —
+ * frontmatter and inline tags alike, as Obsidian itself knows them.
  */
 export class VaultDeckSource implements DeckSource {
   constructor(private readonly app: App) {}
 
-  async listNotes(
-    folder: string,
-    recursive: boolean,
-    diagnostics: Diagnostics
-  ): Promise<TaggedNote[]> {
-    const out: TaggedNote[] = [];
+  async listNotes(folder: string, recursive: boolean): Promise<NoteFile[]> {
     const files = this.app.vault
       .getMarkdownFiles()
       .filter((file) => isUnder(file, folder, recursive))
       .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-    for (const file of files) {
-      const tagged = await this.read(file, diagnostics);
-      if (tagged) out.push(tagged);
-    }
+    const out: NoteFile[] = [];
+    for (const file of files) out.push(await this.read(file));
     return out;
   }
 
   async resolveNote(
     target: string,
-    fromPath: string,
-    diagnostics: Diagnostics
-  ): Promise<{ path: string; note?: TaggedNote } | undefined> {
+    fromPath: string
+  ): Promise<NoteFile | { path: string } | undefined> {
     const file = this.app.metadataCache.getFirstLinkpathDest(target, fromPath);
     if (!file) return undefined;
-    const note = file.extension === "md" ? await this.read(file, diagnostics) : undefined;
-    return note ? { path: file.path, note } : { path: file.path };
+    return file.extension === "md" ? this.read(file) : { path: file.path };
   }
 
-  private async read(
-    file: TFile,
-    diagnostics: Diagnostics
-  ): Promise<TaggedNote | undefined> {
-    const note = parseNote(await this.app.vault.cachedRead(file), file.path, diagnostics);
-    if (!note) return undefined;
+  private async read(file: TFile): Promise<NoteFile> {
     const cache = this.app.metadataCache.getFileCache(file);
     const tags = (cache ? getAllTags(cache) : null) ?? [];
-    return { note, tags: tags.map((tag) => tag.replace(/^#/, "")) };
+    return {
+      path: file.path,
+      text: await this.app.vault.cachedRead(file),
+      tags: tags.map((tag) => tag.replace(/^#/, "")),
+    };
   }
 }
 

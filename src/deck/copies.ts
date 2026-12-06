@@ -48,8 +48,8 @@ export interface DeckCard {
  * resolved through system, card type, deck and note — else once; times
  * how often the deck holds the note, so a note named twice under `notes:`
  * with `copies: 3` is six. An entry
- * names a card by vault path, path without `.md`, or note name; one that
- * names no card in the deck is reported, since it is most likely a typo.
+ * names a card by vault path, path without `.md`, note name or card name; one
+ * that names no card in the deck is reported, since it is most likely a typo.
  */
 export function applyCopies(
   cards: readonly DeckCard[],
@@ -91,6 +91,17 @@ export function applyCopies(
   return out;
 }
 
+/**
+ * Whether a `card-copies` entry names the card: by its note's path, with
+ * or without `.md`, the note's name, or the card's own name — so a note
+ * whose statblocks print as several cards is named whole by its name.
+ */
 function names(key: string, path: string, name: string): boolean {
-  return key === path || key === path.replace(/\.md$/i, "") || key === name;
+  const stem = path.replace(/\.md$/i, "");
+  return (
+    key === path ||
+    key === stem ||
+    key === stem.slice(stem.lastIndexOf("/") + 1) ||
+    key === name
+  );
 }

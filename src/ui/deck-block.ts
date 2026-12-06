@@ -1,6 +1,6 @@
 import { Platform, TFile, type App, type MarkdownPostProcessorContext } from "obsidian";
 import { parseDeckBlock } from "../deck/block";
-import { selectNotes } from "../deck/select";
+import { selectNotes, statblockCardTypeProblem } from "../deck/select";
 import { listDeckNotes, type DeckSource } from "../deck/source";
 import { cardSettingEntries } from "../definitions/card-settings";
 import { deckSettingEntries } from "../definitions/deck-settings";
@@ -92,6 +92,7 @@ export function deckBlockProcessor(context: DeckBlockContext) {
         );
       }
       if (selection.notes.length > 0) row("deck.named-notes", selection.notes.join(", "));
+      if (selection.statblocks) row("deck.statblocks", selection.statblocks);
       const tagRows = [
         ["deck.include-tags-all", selection.includeTagsAll],
         ["deck.include-tags-any", selection.includeTagsAny],
@@ -130,7 +131,11 @@ export function deckBlockProcessor(context: DeckBlockContext) {
       const stem = block.outputPath.html.replace(/\.html$/, "");
       row("deck.output", Platform.isDesktop ? `${stem} (.pdf, .html)` : `${stem}.html`);
 
-      if (system) {
+      const problem = system && statblockCardTypeProblem(selection, system);
+      if (problem) {
+        diagnostics.warn(problem);
+        notes.setText("—");
+      } else if (system) {
         const listed = await listDeckNotes(
           context.source,
           selection,
@@ -140,7 +145,12 @@ export function deckBlockProcessor(context: DeckBlockContext) {
         );
         const kept = selectNotes(listed, selection, system, diagnostics);
         notes.setText(
-          breakdown(kept.map(({ note }) => noteCardTypeId(note, system) ?? "?"))
+          breakdown(
+            kept
+              .filter(({ statblock }) => !statblock)
+              .map(({ note }) => noteCardTypeId(note, system) ?? "?"),
+            kept.filter(({ statblock }) => statblock).length
+          )
         );
         const folder = selection.folders[0];
         if (kept.length === 0 && folder !== undefined) {
@@ -204,13 +214,19 @@ const SHOWN_ABOVE = new Set([
   "hinge",
 ]);
 
-/** "24 notes — 20 gear, 4 npc", or that none matches. */
-function breakdown(cardTypes: readonly string[]): string {
-  if (cardTypes.length === 0) return t("deck.notes.none");
-  const counts = new Map<string, number>();
-  for (const id of cardTypes) counts.set(id, (counts.get(id) ?? 0) + 1);
-  const parts = [...counts].map(([id, count]) => `${count} ${id}`);
-  return `${t("deck.notes.count", { count: cardTypes.length })} — ${parts.join(", ")}`;
+/** "24 notes — 20 gear, 4 npc", "+ 6 statblocks" for the cards read from statblocks, or that none matches. */
+function breakdown(cardTypes: readonly string[], statblocks: number): string {
+  const parts: string[] = [];
+  if (cardTypes.length > 0) {
+    const counts = new Map<string, number>();
+    for (const id of cardTypes) counts.set(id, (counts.get(id) ?? 0) + 1);
+    const byType = [...counts].map(([id, count]) => `${count} ${id}`);
+    parts.push(
+      `${t("deck.notes.count", { count: cardTypes.length })} — ${byType.join(", ")}`
+    );
+  }
+  if (statblocks > 0) parts.push(t("deck.statblocks.count", { count: statblocks }));
+  return parts.length > 0 ? parts.join(" + ") : t("deck.notes.none");
 }
 
 /** "210 × 297 mm, portrait" — as the deck chain resolved it. */

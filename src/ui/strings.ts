@@ -33,8 +33,10 @@ const en = {
   "settings.start.deck-desc":
     "Creates a folder with a sample card of every card type of the system you choose and a deck note beside them, and opens the deck — export it as PDF from there.",
   "menu.insert-sample": "Insert sample card block",
+  "menu.insert-empty": "Insert empty card block",
   "menu.insert-deck": "Insert deck block",
   "menu.new-sample": "New sample card note",
+  "menu.new-empty": "New empty card note",
   "menu.new-deck": "New deck for this folder",
   "deck.note-name": "{folder} deck",
   "welcome.message":
@@ -263,8 +265,10 @@ const de: Strings = {
   "settings.start.deck-desc":
     "Legt einen Ordner mit einer Beispielkarte für jeden Kartentyp des gewählten Systems und einer Deck-Notiz daneben an und öffnet das Deck – von dort lässt es sich als PDF exportieren.",
   "menu.insert-sample": "Beispielkartenblock einfügen",
+  "menu.insert-empty": "Leeren Kartenblock einfügen",
   "menu.insert-deck": "Deck-Block einfügen",
   "menu.new-sample": "Neue Beispielkartennotiz",
+  "menu.new-empty": "Neue leere Kartennotiz",
   "menu.new-deck": "Neues Deck für diesen Ordner",
   "deck.note-name": "{folder}-Deck",
   "welcome.message":

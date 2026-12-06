@@ -1,10 +1,34 @@
 import type { SystemPath } from "../definitions/game-system";
-import type {
-  BundledFile,
-  BundledSystem,
-  RemoteFile,
-} from "../generated/bundled-systems";
 import { MissingFileError, RemoteFileError, type SystemSource } from "./source";
+
+// The manifest's shape. `scripts/generate-manifest.mjs` writes the data,
+// `src/generated/bundled-systems.ts`, against these types.
+
+/** One file of a bundled system: text as written, or bytes as base64. */
+export type BundledFile = { text: string } | { base64: string };
+
+/** A file of a bundled system that is downloaded when needed, not embedded. */
+export interface RemoteFile {
+  size: number;
+  /** Lower-case hex. */
+  sha256: string;
+}
+
+/** One bundled system, as the build writes it into the manifest. */
+export interface BundledSystem {
+  /** From the system's own root document. */
+  id: string;
+  /** Likewise — what the settings show without loading the system. */
+  name: string;
+  /** The system's folder under `resources/systems/` — where a remote file lies in the repository. */
+  folder: string;
+  /** The root document's name, at the top of the folder — as the listing names it. */
+  document: string;
+  /** Every file in the system's folder, keyed by "/"-separated relative path. */
+  files: Record<string, BundledFile>;
+  /** The files left out of the plugin — the `sample-pictures:` — keyed like `files`. */
+  remote: Record<string, RemoteFile>;
+}
 
 /**
  * Fetches a file of a bundled system that the plugin does not carry, by its

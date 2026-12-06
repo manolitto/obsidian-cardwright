@@ -438,11 +438,7 @@ function parseSampleTable(
     asMapping(raw["columns"], `${context}.columns`, diagnostics)
   )) {
     if (typeof header === "string" && header.trim()) columns[property] = header.trim();
-    else if (
-      Array.isArray(header) &&
-      header.every((h) => typeof h === "string" && h.trim())
-    )
-      columns[property] = header.map((h) => h.trim());
+    else if (isHeaderList(header)) columns[property] = header.map((h) => h.trim());
     else
       diagnostics.warn(
         `${context}.columns.${property} must be a header or a list of headers; ignoring it`
@@ -475,6 +471,13 @@ function parseSampleTable(
     return undefined;
   }
   return { columns, rows };
+}
+
+/** A list naming a header in every place. */
+function isHeaderList(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((h) => typeof h === "string" && h.trim() !== "")
+  );
 }
 
 /** Everything that is not structure. */

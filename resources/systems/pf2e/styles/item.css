@@ -18,11 +18,17 @@
 .pf2e-item-trait-note {
   margin: 0.18em 0;
   line-height: 1.28;
-  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
-  text-indent: -1em;
   padding-left: 1em;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+.pf2e-item-trait-note::before {
+  /* The hanging indent: the first line starts 1em left of the rest. */
+  content: "";
+  margin-left: -1em;
+}
+.pf2e-item-trait-note.cs-split-continuation::before {
+  content: none;
 }
 
 .pf2e-item-trait-note-name {
@@ -43,11 +49,17 @@
 .pf2e-item-activation {
   margin: 0.18em 0;
   line-height: 1.28;
-  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
-  text-indent: -1em;
   padding-left: 1em;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+.pf2e-item-activation::before {
+  /* The hanging indent: the first line starts 1em left of the rest. */
+  content: "";
+  margin-left: -1em;
+}
+.pf2e-item-activation.cs-split-continuation::before {
+  content: none;
 }
 
 .pf2e-item-activation-name {

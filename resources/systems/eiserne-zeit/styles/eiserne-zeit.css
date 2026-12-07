@@ -682,7 +682,7 @@
   text-transform: uppercase;
   text-align: center;
   /* Horizontally: the letter spacing hangs a space on the right — the
-     text-indent below balances it and keeps the text optically centred.
+     label's span, below, balances it and keeps the text optically centred.
 
      Vertically: the head band's case, mirrored. The torn edge above is
      solid black at the BOTTOM (it is flipped) and frays upwards, so it
@@ -696,8 +696,13 @@
      a purely optical correction must not change it. */
   padding: calc(0.46em - var(--ez-torn-ink) / 2) var(--ez-margin-x)
            calc(0.46em + var(--ez-torn-ink) / 2);
-  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
-  text-indent: 0.16em;
+}
+/* The balance: the span starts its text 0.16em in and stands 0.16em right
+   of centre. The padding counts in the width the title scaler fits; the
+   margin does not. */
+.card-root.eiserne-zeit .ez-foot-label .text-scalable {
+  padding-left: 0.16em;
+  margin-left: 0.16em;
 }
 
 /* ── The logo ─────────────────────────────────────────────────────────

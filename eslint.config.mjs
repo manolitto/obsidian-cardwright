@@ -19,18 +19,6 @@ const browserGlobals = {
   DOMParser: "readonly",
 };
 
-/**
- * The community directory scans the source with Obsidian's own lint rules.
- * A rule of theirs that the code turns off where it cannot follow it has to
- * be known here for the disable comment to be valid; locally it checks
- * nothing.
- */
-const obsidianmd = {
-  rules: {
-    "prefer-create-el": { create: () => ({}) },
-  },
-};
-
 /** Node surface used by scripts/ and tests/. */
 const nodeGlobals = {
   process: "readonly",
@@ -57,7 +45,6 @@ export default tseslint.config(
       sourceType: "module",
       globals: { ...browserGlobals, ...nodeGlobals },
     },
-    plugins: { obsidianmd },
     rules: {
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -67,11 +54,5 @@ export default tseslint.config(
       // strings and comments would be noise.
       "no-irregular-whitespace": ["error", { skipStrings: true, skipComments: true }],
     },
-  },
-  {
-    // The one place that turns an Obsidian rule off; the stub above never
-    // reports, so the directive would otherwise read as unused.
-    files: ["src/util/html.ts"],
-    linterOptions: { reportUnusedDisableDirectives: "off" },
   }
 );

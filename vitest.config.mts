@@ -58,6 +58,7 @@ export default defineConfig({
         test: {
           name: "browser",
           include: ["tests/browser/**/*.test.ts"],
+          setupFiles: ["tests/helpers/obsidian-dom.ts"],
           browser: {
             enabled: true,
             headless: true,

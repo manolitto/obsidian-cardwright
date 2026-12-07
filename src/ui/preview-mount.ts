@@ -3,7 +3,7 @@ import type { PaperBackground } from "../definitions/deck-settings";
 import { foldSides, type FoldSides } from "../export/compose";
 import type { LaidOutCard } from "../layout/engine";
 import { hoistFontFaces } from "../layout/host";
-import { newElement, parseHtml, styleElement } from "../util/html";
+import { parseHtml } from "../util/html";
 import { CARD_PRESETS, DEFAULT_CARD_PRESET, type CardSize } from "../model/card-size";
 
 /*
@@ -89,9 +89,7 @@ export function mountPreview(
   const scale = displayHeight / (cardSize.height * PX_PER_MM);
   const width = cardSize.width * PX_PER_MM * scale;
 
-  const mount = newElement(doc, "div");
-  mount.className = "cs-preview";
-  host.appendChild(mount);
+  const mount = host.createDiv({ cls: "cs-preview" });
 
   const root = mount.attachShadow({ mode: "open" });
   const facesClass =
@@ -134,8 +132,8 @@ export function mountPreview(
       `</div>`
     );
   };
+  root.createEl("style", { text: `${css}\n${MOUNT_CSS}` });
   root.append(
-    styleElement(doc, `${css}\n${MOUNT_CSS}`),
     parseHtml(doc, `<div class="${facesClass}">` + faces.map(item).join("") + `</div>`)
   );
 

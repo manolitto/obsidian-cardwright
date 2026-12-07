@@ -361,9 +361,15 @@
 /* A bold caption leading a line — a note on a piece of equipment. */
 .mini-d20-trait {
   margin: 0.15em 0;
-  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
-  text-indent: -0.6em;
   padding-left: 0.6em;
+}
+.mini-d20-trait::before {
+  /* The hanging indent: the first line starts 0.6em left of the rest. */
+  content: "";
+  margin-left: -0.6em;
+}
+.mini-d20-trait.cs-split-continuation::before {
+  content: none;
 }
 .mini-d20-trait-name {
   font-weight: 800;

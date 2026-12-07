@@ -329,25 +329,23 @@
  * The engine's own geometry. `.cs-body-scaled` is on a body the engine has
  * scaled: its box is stretched by the inverse of the scale and shrunk back
  * by `transform`, from its top left corner; `.cs-scaled-slot` is on the
- * slot holding it, which lets the stretched box run on rather than clip it. `!important` because the
- * body was measured in exactly this geometry and nothing may move it.
+ * slot holding it, which lets the stretched box run on rather than clip it.
+ * The body was measured in exactly this geometry and nothing may move it, so
+ * these rules outweigh any a stylesheet writes with classes: `:not(#cs)`
+ * matches every element and adds an id's weight.
  * `.cs-hyphens-off` is on the engine's hyphenation probe, never on a face.
  */
-.card-body-scalable.cs-body-scaled {
-  /* stylelint-disable-next-line -- measured in this geometry; nothing may move it. */
-  transform-origin: top left !important;
+.card-body-scalable.cs-body-scaled:not(#cs) {
+  transform-origin: top left;
 }
 
-.cs-scaled-slot {
-  /* stylelint-disable-next-line -- measured in this geometry; nothing may move it. */
-  overflow: visible !important;
+.cs-scaled-slot:not(#cs) {
+  overflow: visible;
 }
 
-.cs-hyphens-off {
-  /* stylelint-disable-next-line -- the probe never hyphenates. */
-  -webkit-hyphens: none !important;
-  /* stylelint-disable-next-line -- the probe never hyphenates. */
-  hyphens: none !important;
+.cs-hyphens-off:not(#cs) {
+  -webkit-hyphens: none;
+  hyphens: none;
 }
 
 /*
@@ -393,27 +391,23 @@
  * On a block: when the cut falls inside a paragraph, list item or table, the
  * head left behind is `.cs-split-head` and the cloned tail that opens the
  * next face is `.cs-split-continuation`. The tail is not the start of a
- * block, so what marks a start is reset on it — a first-line or hanging
- * indent, a top margin, a drop cap, a list marker — and the head loses the
- * bottom margin that would sit against the card edge. The rules are scoped
- * under `.card-body-scalable` so they outweigh a one-class element rule
- * without `!important`. A bullet drawn as `li::before` rather than a marker
- * is out of this file's reach; the system that draws it suppresses it on
- * `li.cs-split-continuation::before` beside the rule that draws it.
+ * block, so what marks a start is reset on it — a top margin, a floated
+ * first letter, a list marker — and the head loses the bottom margin that
+ * would sit against the card edge. The rules are scoped under
+ * `.card-body-scalable` so they outweigh a one-class element rule. What a
+ * system draws at a block's start itself — a first-line or hanging indent,
+ * a drop cap, a bullet drawn as `li::before` — it resets on
+ * `.cs-split-continuation` beside the rule that draws it.
  */
 .card-body-scalable.cs-body-continued {
   justify-content: flex-start;
 }
 
 .card-body-scalable .cs-split-continuation {
-  /* stylelint-disable-next-line -- a reset to a length; only each-line and hanging are partial. */
-  text-indent: 0;
   margin-top: 0;
 }
 
 .card-body-scalable .cs-split-continuation::first-letter {
-  /* stylelint-disable-next-line -- a reset of a drop cap, nothing more. */
-  initial-letter: normal;
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;

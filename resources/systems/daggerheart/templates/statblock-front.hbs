@@ -12,6 +12,11 @@
     front-experience    a captioned line
     front-extra         a captioned line (potential adversaries)
     front-body          the features, under a ruled caption
+    front-features      the features as a list of { name, desc }, each a
+                        paragraph led by its name in bold; set, it takes
+                        the place of front-body, and front-body becomes
+                        the one-line description where front-subtitle is
+                        empty
   Every caption is the card type's `<place>-label`.
 
   From the second face of a long block on (`cs-front-continued`, stamped
@@ -29,7 +34,7 @@
   </div>
 
   <div class="dh-sb-lead">
-    {{#if (slot "front-subtitle")}}<div class="dh-sb-blurb">{{slot "front-subtitle"}}</div>{{/if}}
+    {{#if (slot "front-subtitle")}}<div class="dh-sb-blurb">{{slot "front-subtitle"}}</div>{{else if (slot "front-features" list=true)}}{{#if (slot "front-body")}}<div class="dh-sb-blurb">{{slot "front-body"}}</div>{{/if}}{{/if}}
     {{#if (slot "front-motives")}}<div class="dh-sb-line"><span class="dh-sb-caption">{{slot-label "front-motives"}}</span> {{slot "front-motives"}}</div>{{/if}}
 
     {{#if (or (slot "front-difficulty") (slot "front-thresholds") (slot "front-hp") (slot "front-stress"))}}
@@ -58,7 +63,7 @@
 
   <div class="card-content-container dh-content dh-sb-content">
     <div class="card-body-scalable">
-      <div class="dh-body">{{slot "front-body" markdown="block"}}</div>
+      <div class="dh-body">{{#if (slot "front-features" list=true)}}{{#each (slot "front-features" list=true)}}<p>{{#if name}}<strong>{{name}}:</strong> {{/if}}{{desc}}</p>{{/each}}{{else}}{{slot "front-body" markdown="block"}}{{/if}}</div>
     </div>
   </div>
 

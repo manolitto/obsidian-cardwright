@@ -44,22 +44,24 @@
    front #20 at 73.5, 16.5 item/gambeson-armor
    front #21 at 136.5, 16.5 item/langbogen
    front #22 at 10.5, 104.5 adversary/acid-burrower
-   front #23 at 73.5, 104.5 adversary/dire-wolf
-   front #24 at 136.5, 104.5 adversary/jagged-knife-lackey
-   front #25 at 10.5, 192.5 adversary/schreckenswolf
-   front #26 at 73.5, 192.5 environment/abandoned-grove
-   front #27 at 136.5, 192.5 environment/ambushed
+   front #23 at 73.5, 104.5 adversary/bog-hag
+   front #24 at 136.5, 104.5 adversary/dire-wolf
+   front #25 at 10.5, 192.5 adversary/jagged-knife-lackey
+   front #26 at 73.5, 192.5 adversary/schreckenswolf
+   front #27 at 136.5, 192.5 environment/abandoned-grove
 6. back · 64 marks
    back #19 at 136.5, 16.5 item/consumables
    back #20 at 73.5, 16.5 item/gambeson-armor
    back #21 at 10.5, 16.5 item/langbogen
    back #22 at 136.5, 104.5 adversary/acid-burrower
-   back #23 at 73.5, 104.5 adversary/dire-wolf
-   back #24 at 10.5, 104.5 adversary/jagged-knife-lackey
-   back #25 at 136.5, 192.5 adversary/schreckenswolf
-   back #26 at 73.5, 192.5 environment/abandoned-grove
-   back #27 at 10.5, 192.5 environment/ambushed
-7. front · 14 marks
-   front #28 at 10.5, 16.5 environment/hinterhalt
-8. back · 14 marks
-   back #28 at 136.5, 16.5 environment/hinterhalt
+   back #23 at 73.5, 104.5 adversary/bog-hag
+   back #24 at 10.5, 104.5 adversary/dire-wolf
+   back #25 at 136.5, 192.5 adversary/jagged-knife-lackey
+   back #26 at 73.5, 192.5 adversary/schreckenswolf
+   back #27 at 10.5, 192.5 environment/abandoned-grove
+7. front · 22 marks
+   front #28 at 10.5, 16.5 environment/ambushed
+   front #29 at 73.5, 16.5 environment/hinterhalt
+8. back · 22 marks
+   back #28 at 136.5, 16.5 environment/ambushed
+   back #29 at 73.5, 16.5 environment/hinterhalt

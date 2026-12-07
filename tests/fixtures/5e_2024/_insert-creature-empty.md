@@ -22,6 +22,9 @@ data:
   # The creature type, with its tags in parentheses — `Humanoid (Goblinoid)`, `Beast`, `Undead`. Also the label on the back, unless the note sets `back-label`.
   type:
 
+  # The creature's tags, in parentheses after the type — `goblinoid`, `shapechanger`. A note may as well write them into `type`.
+  subtype:
+
   # The alignment — `Neutral Evil`, `Unaligned` — after the type, comma-separated.
   alignment:
 
@@ -33,6 +36,9 @@ data:
 
   # Hit Points, the average with the dice in parentheses — `22 (4d8 + 4)`.
   hp:
+
+  # The hit-die formula, in parentheses after the Hit Points — `4d8 + 4`. A note may as well write it into `hp`.
+  hit-dice:
 
   # The speeds, comma-separated — `10 ft., Swim 40 ft.`.
   speed:
@@ -115,6 +121,9 @@ data:
   # The traits — a list of `name` and `desc`; the description takes markdown and wikilinks.
   traits:
 
+  # Spellcasting, a trait led by its name — a list of lines: the first how the creature casts, each further one a spell level and its spells.
+  spells:
+
   # The actions — a list of `name` and `desc`; `*Melee Attack Roll:*` and the like as markdown.
   actions:
 
@@ -123,6 +132,9 @@ data:
 
   # The reactions — the same shape as `actions`; each states its trigger.
   reactions:
+
+  # The preamble of the legendary actions, a paragraph above them. A first entry of `legendary-actions` with only a `desc` does the same.
+  legendary-description:
 
   # The legendary actions — the same shape as `actions`; the preamble (`Legendary Action Uses: 3`) is a first entry with only a `desc`.
   legendary-actions:

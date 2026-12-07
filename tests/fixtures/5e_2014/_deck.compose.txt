@@ -9,7 +9,9 @@
    back #2 at 16.1, 21.5 creature/Cinder-Hound
    back #3 at 105, 148.5 creature/Glutwolf
    back #4 at 16.1, 148.5 creature/Marsh-Guide
-3. front · 14 marks
-   front #5 at 16.1, 21.5 creature/Toll-Warden
-4. back · 14 marks
-   back #5 at 105, 21.5 creature/Toll-Warden
+3. front · 24 marks
+   front #5 at 16.1, 21.5 creature/Mire-Drake
+   front #6 at 105, 21.5 creature/Toll-Warden
+4. back · 24 marks
+   back #5 at 105, 21.5 creature/Mire-Drake
+   back #6 at 16.1, 21.5 creature/Toll-Warden

@@ -22,7 +22,16 @@
     front-proficiency-bonus, front-cr-pb      the bonus the note's or
                                               the rating's
     front-habitat, front-treasure             lines under the block
-    front-traits … front-regional-effects     sections under their heads
+    front-subtype, front-hit-dice             in parentheses after the type
+                                              and the hit points
+    front-skills                              a line, or a list of
+                                              { skill: bonus }, signed
+    front-traits … front-regional-effects     sections under their heads;
+                                              the legendary preamble may
+                                              come from
+                                              front-legendary-description
+    front-spells                              lines in one entry after the
+                                              traits, led by the caption
 --}}
 <div class="card-root card-front ff creature-card">
   <div class="ff-band"></div>
@@ -32,14 +41,14 @@
   <div class="card-content-container">
     <div class="card-body-scalable">
     {{#if (or (slot "front-size") (slot "front-type") (slot "front-alignment"))}}
-    <p class="ff-subtitle">{{#if (slot "front-size")}}{{slot "front-size" plain=true}}{{/if}}{{#if (slot "front-type")}}{{#if (slot "front-size")}} {{/if}}{{slot "front-type" plain=true}}{{/if}}{{#if (slot "front-alignment")}}, {{slot "front-alignment" plain=true}}{{/if}}</p>
+    <p class="ff-subtitle">{{#if (slot "front-size")}}{{slot "front-size" plain=true}}{{/if}}{{#if (slot "front-type")}}{{#if (slot "front-size")}} {{/if}}{{slot "front-type" plain=true}}{{/if}}{{#if (slot "front-subtype")}} ({{slot "front-subtype" plain=true}}){{/if}}{{#if (slot "front-alignment")}}, {{slot "front-alignment" plain=true}}{{/if}}</p>
     {{/if}}
 
     <div class="ff-block">
     {{#if (or (slot "front-ac") (slot "front-initiative-mod") (slot "front-dex-initiative"))}}
     <p class="ff-line">{{#if (slot "front-ac")}}<span class="ff-label">{{slot-label "front-ac"}}</span> {{slot "front-ac"}}{{/if}}{{#if (or (slot "front-initiative-mod") (slot "front-dex-initiative"))}}<span class="ff-gap"></span><span class="ff-label">{{slot-label "front-initiative-mod"}}</span> {{#if (slot "front-initiative-mod")}}{{#if (slot-class "front-initiative-mod")}}{{slot-class "front-initiative-mod"}} ({{slot-class "front-initiative-passive"}}){{else}}{{slot "front-initiative-mod" plain=true signed=true}}{{/if}}{{else}}{{slot-class "front-dex-initiative"}}{{/if}}{{/if}}</p>
     {{/if}}
-    {{> line for="front-hp"}}
+    {{#if (slot "front-hp")}}<p class="ff-line"><span class="ff-label">{{slot-label "front-hp"}}</span> {{slot "front-hp"}}{{#if (slot "front-hit-dice")}} ({{slot "front-hit-dice" plain=true}}){{/if}}</p>{{/if}}
     {{> line for="front-speed"}}
 
     <div class="ff-abilities cs-keep-together">
@@ -57,7 +66,7 @@
   </table>
     </div>
 
-    {{> line for="front-skills"}}
+    {{#if (slot "front-skills")}}{{> line for="front-skills"}}{{else if (slot "front-skills" list=true)}}<p class="ff-line"><span class="ff-label">{{slot-label "front-skills"}}</span> {{#each (slot "front-skills" list=true signed=true)}}{{#each this}}<span class="ff-skill"><span class="ff-skill-name">{{@key}}</span> {{this}}</span>{{/each}}{{/each}}</p>{{/if}}
     {{> line for="front-vulnerabilities"}}
     {{> line for="front-resistances"}}
     {{#if (or (slot "front-immunities") (slot "front-condition-immunities"))}}<p class="ff-line"><span class="ff-label">{{slot-label "front-immunities"}}</span> {{#if (slot "front-immunities")}}{{slot "front-immunities"}}{{#if (slot "front-condition-immunities")}}; {{/if}}{{/if}}{{slot "front-condition-immunities"}}</p>{{/if}}
@@ -68,10 +77,13 @@
     </div>
 
     {{> entries for="front-traits"}}
+    {{#if (slot "front-spells" list=true)}}
+    <p class="ff-entry"><span class="ff-entry-name">{{slot-label "front-spells"}}</span>{{#each (slot "front-spells" list=true)}}{{#unless @first}}<br>{{/unless}}{{this}}{{/each}}</p>
+    {{/if}}
     {{> entries for="front-actions"}}
     {{> entries for="front-bonus-actions"}}
     {{> entries for="front-reactions"}}
-    {{> entries for="front-legendary-actions"}}
+    {{> entries for="front-legendary-actions" intro="front-legendary-description"}}
     {{> entries for="front-lair-actions"}}
     {{> entries for="front-regional-effects"}}
 

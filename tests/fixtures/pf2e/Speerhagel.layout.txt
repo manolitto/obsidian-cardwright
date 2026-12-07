@@ -9,7 +9,7 @@ Speerhagel · 1 card · 2 faces · clipped: no
    div.pf2e-stat-line "RK 16; ZÄH +9, REF +5"
    div.pf2e-stat-line "TP 30 (BW 15); Härte 8; …"
    hr.pf2e-divider
-   div.pf2e-entry-list
+   div.pf2e-entry-list.pf2e-front-entries
      div.pf2e-entry "Speerhagel ⬲ Auslöser Eine Kreatur betritt …"
      div.pf2e-entry "Fernkampfangriff Speer +11 , Schaden 1W8+4 …"
    div.pf2e-stat-line.pf2e-trap-reset "Rücksetzer Die Speere werden von Hand …"

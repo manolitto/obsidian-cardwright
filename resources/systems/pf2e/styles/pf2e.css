@@ -260,9 +260,13 @@
   margin-right: 0;
 }
 
-/* The bold key of a labelled pair — ZÄH, ST, Athletik. */
+/* The bold key of a labelled pair — ZÄH, ST, Athletik; a key written in
+   lower case (`fort`, `str`) starts with a capital. A box of its own, so
+   a key right after a line's caption still starts a word. */
 .pf2e-pair-key {
+  display: inline-block;
   font-weight: 700;
+  text-transform: capitalize;
 }
 
 /* The hairline between the blocks of a stat block. */

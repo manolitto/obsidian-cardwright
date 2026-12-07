@@ -1,0 +1,23 @@
+Fen-Witch · 1 card · 2 faces · clipped: no
+1. front [cs-layout-image-none cs-front-first] scale 1.00
+   div.pf2e-trait-row "Rare CE Medium Fey Water"
+   div.pf2e-stat-line "Perception +11; low-light vision"
+   div.pf2e-stat-line "Languages Aklo, Common"
+   div.pf2e-stat-line.pf2e-creature-skills "Skills nature +12, stealth +10"
+   div.pf2e-creature-attributes "str +1, dex +3, con +2, …"
+   div.pf2e-entry-list.pf2e-front-abilities-top
+     div.pf2e-entry "Marsh Stride Difficult terrain from bogs …"
+   hr.pf2e-divider
+   div.pf2e-stat-line "AC 20; fort +9, ref +12, …"
+   div.pf2e-stat-line "HP 60; Weaknesses cold iron 5"
+   div.pf2e-entry-list.pf2e-front-abilities-mid
+     div.pf2e-entry "Sink Away ⬲ Trigger The fen …"
+   hr.pf2e-divider
+   div.pf2e-stat-line "Speed 25 feet, swim 25 feet"
+   div.pf2e-entry-list.pf2e-front-entries
+     div.pf2e-entry "Melee ⬻ claw +12 , Damage …"
+   div.pf2e-entry-list.pf2e-front-spellcasting
+     div.pf2e-entry "Primal Innate Spells DC 21 +13 …"
+   div.pf2e-entry-list.pf2e-front-abilities-bot
+     div.pf2e-entry "Drowning Song ⬺ Each creature within …"
+2. back [cs-layout-image-none] scale —

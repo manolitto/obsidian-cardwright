@@ -23,7 +23,7 @@ import { fileURLToPath } from "url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The ratchet, in KiB. */
-const BUDGET_KIB = 4089;
+const BUDGET_KIB = 4094;
 
 /** The line no budget may cross, in bytes: Obsidian Sync's 5 MB file limit, less a margin. */
 const SYNC_CEILING_BYTES = 4_500_000;

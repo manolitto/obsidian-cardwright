@@ -22,6 +22,9 @@ data:
   # The creature type, with its tags in parentheses — `Humanoid (Goblinoid)`, `Beast`, `Undead`. Also the label on the back, unless the note sets `back-label`.
   type: Monstrosity
 
+  # The creature's tags, in parentheses after the type — `goblinoid`, `shapechanger`. A note may as well write them into `type`.
+  subtype: # no sample
+
   # The alignment — `Neutral Evil`, `Unaligned` — after the type, comma-separated.
   alignment: Unaligned
 
@@ -33,6 +36,9 @@ data:
 
   # Hit Points, the average with the dice in parentheses — `22 (4d8 + 4)`.
   hp: 22 (4d8 + 4)
+
+  # The hit-die formula, in parentheses after the Hit Points — `4d8 + 4`. A note may as well write it into `hp`.
+  hit-dice: # no sample
 
   # The speeds, comma-separated — `10 ft., Swim 40 ft.`.
   speed: 40 ft.
@@ -117,6 +123,9 @@ data:
     - name: Keen Smell
       desc: The hound has Advantage on Wisdom (Perception) checks that rely on smell.
 
+  # Spellcasting, a trait led by its name — a list of lines: the first how the creature casts, each further one a spell level and its spells.
+  spells: # no sample
+
   # The actions — a list of `name` and `desc`; `*Melee Attack Roll:*` and the like as markdown.
   actions:
     - name: Bite
@@ -127,6 +136,9 @@ data:
 
   # The reactions — the same shape as `actions`; each states its trigger.
   reactions: # no sample
+
+  # The preamble of the legendary actions, a paragraph above them. A first entry of `legendary-actions` with only a `desc` does the same.
+  legendary-description: # no sample
 
   # The legendary actions — the same shape as `actions`; the preamble (`Legendary Action Uses: 3`) is a first entry with only a `desc`.
   legendary-actions: # no sample

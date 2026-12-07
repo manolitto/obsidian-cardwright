@@ -112,7 +112,12 @@ statblocks.
 
 Whether a card comes out full depends on whether the statblock's keys
 match the card type's properties or their aliases — the *Show property
-reference* command lists them. The statblocks print only in a deck: the
+reference* command lists them. The bundled systems read the official
+layouts' keys: `5e_2014` and `5e_2024` the Basic 5e layout's creature
+(`stats`, `saves`, `skillsaves`, `spells`, …), `pf2e` the Pathfinder 2e
+Creature Layout's (`abilities_top`, `spellcasting`, …), `daggerheart` the
+Daggerheart Adversary and Environment layouts' (`feats`,
+`motives_and_tactics`, …). The statblocks print only in a deck: the
 note itself has no card preview, as Fantasy Statblocks draws the blocks
 there.
 

@@ -7,10 +7,12 @@
   paragraphs, each led by its name in bold italics — a full stop after
   it in English, a colon in German, from the stylesheet. An entry
   without a name is a plain paragraph — a preamble. Nothing prints when
-  the place is empty.
+  the place is empty. `intro=` names a place whose value is a preamble
+  of its own, printed before the entries.
 --}}
 {{#if (slot for list=true)}}
 {{> head for=for}}
+{{#if intro}}{{#if (slot intro)}}<p class="ff-entry">{{slot intro}}</p>{{/if}}{{/if}}
 {{#each (slot for list=true)}}
 <p class="ff-entry">{{#if name}}<span class="ff-entry-name">{{name}}</span>{{/if}}{{desc}}</p>
 {{/each}}

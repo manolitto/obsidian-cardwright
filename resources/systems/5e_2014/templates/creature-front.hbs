@@ -5,7 +5,9 @@
     front-legendary-actions, front-lair-actions,
     front-regional-effects                       sections under their
                                                  heads, each opened by
-                                                 its preamble
+                                                 its preamble; the legendary
+                                                 one may come from
+                                                 front-legendary-description
 
     front-tracker   the boxes to tick, under a rule, last
 --}}
@@ -17,7 +19,7 @@
   <div class="card-content-container">
     <div class="card-body-scalable">
     {{> statblock}}
-    {{> entries for="front-legendary-actions" head=true}}
+    {{> entries for="front-legendary-actions" head=true intro="front-legendary-description"}}
     {{> entries for="front-lair-actions" head=true}}
     {{> entries for="front-regional-effects" head=true}}
     {{> tracker}}

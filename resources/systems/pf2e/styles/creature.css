@@ -48,3 +48,12 @@
   height: 100%;
   object-fit: contain;
 }
+
+/* An ability or a spellcasting entry is led by its name in bold, as the
+   Bestiary prints it; an attack carries its own emphasis in the name. */
+.pf2e-front-abilities-top .pf2e-entry-name,
+.pf2e-front-abilities-mid .pf2e-entry-name,
+.pf2e-front-abilities-bot .pf2e-entry-name,
+.pf2e-front-spellcasting .pf2e-entry-name {
+  font-weight: 700;
+}

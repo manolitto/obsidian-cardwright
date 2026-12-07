@@ -1,6 +1,7 @@
 import { ItemView, TFile, type App, type WorkspaceLeaf } from "obsidian";
 import type { BuiltDeck, DeckExporter } from "../export/exporter";
 import type { OpenTarget } from "../settings/types";
+import { styleElement } from "../util/html";
 import { newLeaf } from "../util/open-leaf";
 import { reportWarnings } from "./export-run";
 import { t } from "./strings";
@@ -148,11 +149,13 @@ export class DeckView extends ItemView {
       if (!doc) return;
       // The view's own look for the sheets, inside the frame: a gap and a
       // shadow between pages. The export document itself carries neither.
-      const style = doc.createElement("style");
-      style.textContent =
-        "html, body { background: transparent !important; } " +
-        ".cs-page { margin: 0 auto 16px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }";
-      doc.head.appendChild(style);
+      doc.head.appendChild(
+        styleElement(
+          doc,
+          "html, body { background: transparent !important; } " +
+            ".cs-page { margin: 0 auto 16px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }"
+        )
+      );
       frame.style.height = `${doc.documentElement.scrollHeight}px`;
       this.fit();
     });

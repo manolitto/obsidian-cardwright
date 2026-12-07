@@ -334,15 +334,19 @@
  * `.cs-hyphens-off` is on the engine's hyphenation probe, never on a face.
  */
 .card-body-scalable.cs-body-scaled {
+  /* stylelint-disable-next-line -- measured in this geometry; nothing may move it. */
   transform-origin: top left !important;
 }
 
 .cs-scaled-slot {
+  /* stylelint-disable-next-line -- measured in this geometry; nothing may move it. */
   overflow: visible !important;
 }
 
 .cs-hyphens-off {
+  /* stylelint-disable-next-line -- the probe never hyphenates. */
   -webkit-hyphens: none !important;
+  /* stylelint-disable-next-line -- the probe never hyphenates. */
   hyphens: none !important;
 }
 
@@ -402,11 +406,13 @@
 }
 
 .card-body-scalable .cs-split-continuation {
+  /* stylelint-disable-next-line -- a reset to a length; only each-line and hanging are partial. */
   text-indent: 0;
   margin-top: 0;
 }
 
 .card-body-scalable .cs-split-continuation::first-letter {
+  /* stylelint-disable-next-line -- a reset of a drop cap, nothing more. */
   initial-letter: normal;
   font-size: inherit;
   font-weight: inherit;

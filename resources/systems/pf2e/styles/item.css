@@ -18,6 +18,7 @@
 .pf2e-item-trait-note {
   margin: 0.18em 0;
   line-height: 1.28;
+  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
   text-indent: -1em;
   padding-left: 1em;
   overflow-wrap: break-word;
@@ -42,6 +43,7 @@
 .pf2e-item-activation {
   margin: 0.18em 0;
   line-height: 1.28;
+  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
   text-indent: -1em;
   padding-left: 1em;
   overflow-wrap: break-word;

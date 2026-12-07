@@ -245,6 +245,7 @@
 .pf2e-stat-line {
   margin: 0.1em 0;
   line-height: 1.28;
+  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
   text-indent: -1em;
   padding-left: 1em;
   overflow-wrap: break-word;
@@ -282,6 +283,7 @@
 .pf2e-entry {
   margin: 0.18em 0;
   line-height: 1.28;
+  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
   text-indent: -1em;
   padding-left: 1em;
   overflow-wrap: break-word;

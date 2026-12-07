@@ -696,6 +696,7 @@
      a purely optical correction must not change it. */
   padding: calc(0.46em - var(--ez-torn-ink) / 2) var(--ez-margin-x)
            calc(0.46em + var(--ez-torn-ink) / 2);
+  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
   text-indent: 0.16em;
 }
 

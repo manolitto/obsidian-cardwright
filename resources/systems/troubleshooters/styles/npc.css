@@ -6,7 +6,7 @@
 .ts-numbers {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.6em;
+  gap: 0 0.6em;
 }
 
 .ts-description {

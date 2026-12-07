@@ -16,8 +16,7 @@
 .mini-d20-archetype-skills {
   display: grid;
   grid-template-columns: max-content 1fr max-content 1fr;
-  column-gap: 0.35em;
-  row-gap: 0.08em;
+  gap: 0.08em 0.35em;
   align-items: baseline;
   margin: 0.1em 0 0.3em;
   font-size: 0.9em;

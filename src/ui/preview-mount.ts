@@ -3,7 +3,7 @@ import type { PaperBackground } from "../definitions/deck-settings";
 import { foldSides, type FoldSides } from "../export/compose";
 import type { LaidOutCard } from "../layout/engine";
 import { hoistFontFaces } from "../layout/host";
-import { parseHtml, styleElement } from "../util/html";
+import { newElement, parseHtml, styleElement } from "../util/html";
 import { CARD_PRESETS, DEFAULT_CARD_PRESET, type CardSize } from "../model/card-size";
 
 /*
@@ -89,7 +89,7 @@ export function mountPreview(
   const scale = displayHeight / (cardSize.height * PX_PER_MM);
   const width = cardSize.width * PX_PER_MM * scale;
 
-  const mount = doc.createElement("div");
+  const mount = newElement(doc, "div");
   mount.className = "cs-preview";
   host.appendChild(mount);
 

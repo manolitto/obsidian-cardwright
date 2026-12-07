@@ -226,6 +226,7 @@
    line and after hang under the first. */
 .sw-entry {
   margin: 0.18em 0;
+  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
   text-indent: -0.6em;
   padding-left: 0.6em;
 }

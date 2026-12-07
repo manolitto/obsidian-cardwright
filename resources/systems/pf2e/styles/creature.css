@@ -6,6 +6,7 @@
 .pf2e-creature-attributes {
   margin: 0.18em 0 0.25em;
   line-height: 1.25;
+  /* stylelint-disable-next-line -- a length; only each-line and hanging are partial. */
   text-indent: -1em;
   padding-left: 1em;
 }

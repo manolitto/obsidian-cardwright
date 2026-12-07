@@ -1,4 +1,4 @@
-import { parseHtml, styleElement } from "../util/html";
+import { newElement, parseHtml, styleElement } from "../util/html";
 import { FACE_CLASS } from "./overflow-splitter";
 
 /** The host off the page: laid out, so it can be measured, but never seen. */
@@ -66,14 +66,14 @@ export function mountLayoutHost(
 ): LayoutHost {
   const css = hoistFontFaces(doc, systemId, stylesheet);
 
-  const host = doc.createElement("div");
+  const host = newElement(doc, "div");
   host.setAttribute("aria-hidden", "true");
   doc.body.appendChild(host);
 
   const root = host.attachShadow({ mode: "open" });
-  const container = doc.createElement("div");
+  const container = newElement(doc, "div");
   for (const face of faces) {
-    const wrapper = doc.createElement("div");
+    const wrapper = newElement(doc, "div");
     wrapper.className = FACE_CLASS;
     wrapper.append(parseHtml(doc, face));
     container.append(wrapper);
@@ -185,7 +185,7 @@ export function hoistFontFaces(doc: Document, systemId: string, css: string): st
     `style[${FONTS_ATTR}="${systemId}"]`
   );
   if (!style) {
-    style = doc.createElement("style");
+    style = newElement(doc, "style");
     style.setAttribute(FONTS_ATTR, systemId);
     doc.head.appendChild(style);
   }

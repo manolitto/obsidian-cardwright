@@ -388,3 +388,12 @@
 .card-root.ff .cs-tracker-label {
   font-weight: 700;
 }
+
+/* Skills written as a list of { skill: bonus }: the skill capitalised, the commas between. */
+.ff-skill-name {
+  text-transform: capitalize;
+}
+
+.ff-skill + .ff-skill::before {
+  content: ", ";
+}

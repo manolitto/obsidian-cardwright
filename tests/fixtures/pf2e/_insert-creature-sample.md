@@ -46,6 +46,9 @@ data:
   # Creature size (`winzig`, `klein`, `mittelgroß`, `groß`, `riesig`, `gigantisch`). The second pill of the trait row, in green.
   size: medium
 
+  # The rarity — `uncommon`, `rare`, `unique` —, the first trait pill, in the rarity colour. A note may as well list it under `traits`.
+  rarity: # no sample
+
   # List of traits — creature type, themes, rarity. Each entry becomes a pill; the rarities `ungewöhnlich`, `selten` and `einzigartig` take the rarity colour.
   traits:
     - Beast
@@ -70,6 +73,21 @@ data:
     - Int: -3
     - Wis: 2
     - Cha: 1
+
+  # The languages the creature knows, a line under its Perception — `Common, Draconic; telepathy 100 feet`.
+  languages: # no sample
+
+  # Abilities above the defences — the same shape as `attacks`.
+  abilities-top: # no sample
+
+  # Abilities under the Hit Points, mostly reactions and defences — the same shape as `attacks`.
+  abilities-mid: # no sample
+
+  # Abilities after the attacks and spells — the same shape as `attacks`.
+  abilities-bot: # no sample
+
+  # The spells after the attacks — a list of `name` (`Divine Innate Spells`), `dc`, `bonus` and `desc` with the spells by rank.
+  spellcasting: # no sample
 
   # Carried equipment as free text, comma-separated. Beasts and mindless creatures usually have none — omit the field then.
   items: # no sample

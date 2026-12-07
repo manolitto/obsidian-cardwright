@@ -14,18 +14,24 @@
     front-cr, front-xp,                       one line: the rating, the
     front-proficiency-bonus                   XP in parentheses, the
                                               bonus where set
+    front-subtype, front-hit-dice             in parentheses after the type
+                                              and the hit points
+    front-skills                              a line, or a list of
+                                              { skill: bonus }, signed
     front-traits                              paragraphs under a rule
+    front-spells                              lines in one entry, led by
+                                              the caption
     front-actions, front-bonus-actions,
     front-reactions                           sections under their heads
 --}}
 {{#if (or (slot "front-size") (slot "front-type") (slot "front-alignment"))}}
-<p class="dd-subtitle">{{#if (slot "front-size")}}{{slot "front-size" plain=true}}{{/if}}{{#if (slot "front-type")}}{{#if (slot "front-size")}} {{/if}}{{slot "front-type" plain=true}}{{/if}}{{#if (slot "front-alignment")}}, {{slot "front-alignment" plain=true}}{{/if}}</p>
+<p class="dd-subtitle">{{#if (slot "front-size")}}{{slot "front-size" plain=true}}{{/if}}{{#if (slot "front-type")}}{{#if (slot "front-size")}} {{/if}}{{slot "front-type" plain=true}}{{/if}}{{#if (slot "front-subtype")}} ({{slot "front-subtype" plain=true}}){{/if}}{{#if (slot "front-alignment")}}, {{slot "front-alignment" plain=true}}{{/if}}</p>
 {{/if}}
 
 {{> rule}}
 
 {{#if (slot "front-ac")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-ac"}}</span> {{slot "front-ac"}}</p>{{/if}}
-{{#if (slot "front-hp")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-hp"}}</span> {{slot "front-hp"}}</p>{{/if}}
+{{#if (slot "front-hp")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-hp"}}</span> {{slot "front-hp"}}{{#if (slot "front-hit-dice")}} ({{slot "front-hit-dice" plain=true}}){{/if}}</p>{{/if}}
 {{#if (slot "front-speed")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-speed"}}</span> {{slot "front-speed"}}</p>{{/if}}
 
 {{> rule}}
@@ -42,7 +48,7 @@
 {{> rule}}
 
 {{#if (or (slot "front-str-save") (slot "front-dex-save") (slot "front-con-save") (slot "front-int-save") (slot "front-wis-save") (slot "front-cha-save"))}}<p class="dd-line"><span class="dd-line-label">{{t "front-saves-label"}}</span> {{#if (slot "front-str-save")}}<span class="dd-save">{{slot-label "front-str-save"}} {{slot "front-str-save" plain=true signed=true}}</span>{{/if}}{{#if (slot "front-dex-save")}}<span class="dd-save">{{slot-label "front-dex-save"}} {{slot "front-dex-save" plain=true signed=true}}</span>{{/if}}{{#if (slot "front-con-save")}}<span class="dd-save">{{slot-label "front-con-save"}} {{slot "front-con-save" plain=true signed=true}}</span>{{/if}}{{#if (slot "front-int-save")}}<span class="dd-save">{{slot-label "front-int-save"}} {{slot "front-int-save" plain=true signed=true}}</span>{{/if}}{{#if (slot "front-wis-save")}}<span class="dd-save">{{slot-label "front-wis-save"}} {{slot "front-wis-save" plain=true signed=true}}</span>{{/if}}{{#if (slot "front-cha-save")}}<span class="dd-save">{{slot-label "front-cha-save"}} {{slot "front-cha-save" plain=true signed=true}}</span>{{/if}}</p>{{/if}}
-{{#if (slot "front-skills")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-skills"}}</span> {{slot "front-skills"}}</p>{{/if}}
+{{#if (slot "front-skills")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-skills"}}</span> {{slot "front-skills"}}</p>{{else if (slot "front-skills" list=true)}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-skills"}}</span> {{#each (slot "front-skills" list=true signed=true)}}{{#each this}}<span class="dd-skill"><span class="dd-skill-name">{{@key}}</span> {{this}}</span>{{/each}}{{/each}}</p>{{/if}}
 {{#if (slot "front-vulnerabilities")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-vulnerabilities"}}</span> {{slot "front-vulnerabilities"}}</p>{{/if}}
 {{#if (slot "front-resistances")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-resistances"}}</span> {{slot "front-resistances"}}</p>{{/if}}
 {{#if (slot "front-immunities")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-immunities"}}</span> {{slot "front-immunities"}}</p>{{/if}}
@@ -52,6 +58,9 @@
 {{#if (slot "front-cr")}}<p class="dd-line"><span class="dd-line-label">{{slot-label "front-cr"}}</span> {{slot "front-cr" plain=true}}{{#if (slot "front-xp")}} ({{slot "front-xp" plain=true}} {{slot-label "front-xp"}}){{/if}}{{#if (slot "front-proficiency-bonus")}} &nbsp; <span class="dd-line-label">{{slot-label "front-proficiency-bonus"}}</span> {{slot "front-proficiency-bonus" plain=true}}{{/if}}</p>{{/if}}
 
 {{> entries for="front-traits" head=false}}
+{{#if (slot "front-spells" list=true)}}
+<p class="dd-entry"><span class="dd-entry-name">{{slot-label "front-spells"}}</span>{{#each (slot "front-spells" list=true)}}{{#unless @first}}<br>{{/unless}}{{this}}{{/each}}</p>
+{{/if}}
 {{> entries for="front-actions" head=true}}
 {{> entries for="front-bonus-actions" head=true}}
 {{> entries for="front-reactions" head=true}}

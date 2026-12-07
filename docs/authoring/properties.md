@@ -33,6 +33,25 @@ helper, or a constant another property's default refers to; a property
 with a `default:` and a slot is how a design puts a fixed line on every
 card (a wordmark, a logo path) that a note may still override.
 
+### An alias into a list
+
+An alias may also reach into a value the note writes as a list or a
+mapping, so a note kept in another shape still fills the card's places.
+`stats[0]` is the first item of a list `stats:`; `saves.strength` is the
+`strength` field of `saves:` — a mapping, or a list of mappings such as
+`- strength: 5`, whichever item has it, the field name matched as keys
+are. The six ability scores of a fifth-edition creature:
+
+```yaml from=resources/systems/5e_2014/card-types/creature.yaml
+  str:
+    slot: front-str
+    aliases: [strength, stärke, staerke, "stats[0]"]
+```
+
+A path alias is quoted, since YAML reads `[` inside a flow list as the
+start of another. It is tried as any alias is, after the names written
+before it; a note that writes `strength:` itself is read first.
+
 ## Layers
 
 Properties fold **baseline → system → card type**. The baseline gives every

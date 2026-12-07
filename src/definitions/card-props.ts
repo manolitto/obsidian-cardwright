@@ -86,8 +86,7 @@ function applyDefaults(
 }
 
 function hasUsableValue(props: Record<string, unknown>, key: string): boolean {
-  if (!Object.prototype.hasOwnProperty.call(props, key)) return false;
-  const value = props[key];
+  const value = ownValue(props, key);
   return value !== undefined && value !== null && value !== "";
 }
 
@@ -155,7 +154,8 @@ function resolveByAlias(
     // between two names the note could plausibly have written. Only when all of
     // them miss does the walk go a level deeper.
     for (const name of names) {
-      if (Object.prototype.hasOwnProperty.call(target, name)) return target[name];
+      const value = ownValue(target, name);
+      if (value !== undefined) return value;
     }
     for (const name of names) {
       const value = resolveByAlias(target, name, aliases, reverse, seen);
@@ -166,10 +166,47 @@ function resolveByAlias(
 
   const canonical = reverse.get(key);
   if (canonical === undefined) return undefined;
-  if (Object.prototype.hasOwnProperty.call(target, canonical)) return target[canonical];
+  const own = ownValue(target, canonical);
+  if (own !== undefined) return own;
   for (const sibling of aliases[canonical] ?? []) {
     if (sibling === key) continue;
-    if (Object.prototype.hasOwnProperty.call(target, sibling)) return target[sibling];
+    const value = ownValue(target, sibling);
+    if (value !== undefined) return value;
   }
   return undefined;
 }
+
+/**
+ * What the note itself wrote under `name`, or `undefined`. A name the note
+ * has as a key is that key — an explicit `null` or `""` included, so a
+ * direct hit still wins. Otherwise a name may be a path one level into a
+ * list the note wrote, which is how a property reaches values another
+ * plugin stores packed:
+ *
+ * - `stats[0]` — the first item of `stats` (`stats: [10, 12, …]`);
+ * - `saves.dexterity` — the `dexterity` of `saves`, a mapping or a list of
+ *   mappings (`saves: [{ dexterity: 5 }, { wisdom: 3 }]`), the key matched
+ *   in its one spelling (`propertyKey`).
+ */
+function ownValue(target: Record<string, unknown>, name: string): unknown {
+  if (Object.prototype.hasOwnProperty.call(target, name)) return target[name];
+  const path = PATH.exec(name);
+  if (!path) return undefined;
+  const [, base = "", index, key] = path;
+  if (!Object.prototype.hasOwnProperty.call(target, base)) return undefined;
+  const container = target[base];
+  if (index !== undefined) {
+    return Array.isArray(container) ? (container[Number(index)] as unknown) : undefined;
+  }
+  const items = Array.isArray(container) ? (container as unknown[]) : [container];
+  for (const item of items) {
+    if (typeof item !== "object" || item === null || Array.isArray(item)) continue;
+    for (const [itemKey, value] of Object.entries(item as Record<string, unknown>)) {
+      if (propertyKey(itemKey) === key) return value;
+    }
+  }
+  return undefined;
+}
+
+/** `base[index]` or `base.key` — one level, as `ownValue` reads it. */
+const PATH = /^([^.[\]]+)(?:\[(\d+)\]|\.([^.[\]]+))$/;

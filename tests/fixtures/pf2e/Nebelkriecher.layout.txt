@@ -9,7 +9,7 @@ Nebelkriecher · 1 card · 2 faces · clipped: no
    div.pf2e-stat-line "TP 30; Immunitäten Gift, Krankheit; Schwächen …"
    hr.pf2e-divider
    div.pf2e-stat-line "Laufen ⬻ 6 m, Fliegen 6 …"
-   div.pf2e-entry-list
+   div.pf2e-entry-list.pf2e-front-entries
      div.pf2e-entry "Nahkampfangriff ⬻ Klaue +9 , Schaden …"
      div.pf2e-entry "Nebelleib Der Nebelkriecher kann durch jede …"
    div.pf2e-flavor.pf2e-creature-flavor

@@ -7,7 +7,8 @@
   paragraphs, each led by its name in bold italics with a full stop. An
   entry without a name is a plain paragraph — a preamble. The traits
   pass `head=false`: they stand under a rule, not a head. Nothing prints
-  when the place is empty.
+  when the place is empty. `intro=` names a place whose value is a
+  preamble of its own, printed before the entries.
 --}}
 {{#if (slot for list=true)}}
 {{#if head}}
@@ -15,6 +16,7 @@
 {{else}}
 {{> rule}}
 {{/if}}
+{{#if intro}}{{#if (slot intro)}}<p class="dd-entry">{{slot intro}}</p>{{/if}}{{/if}}
 {{#each (slot for list=true)}}
 <p class="dd-entry">{{#if name}}<span class="dd-entry-name">{{name}}</span>{{/if}}{{desc}}</p>
 {{/each}}

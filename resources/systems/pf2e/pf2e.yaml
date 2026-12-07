@@ -130,12 +130,14 @@ translations:
     front-footer-left-label: "engl."
     # Inline labels inside an attack or effect entry.
     entry-damage-label: "Schaden"
+    entry-dc-label: "SG"
     entry-effect-label: "Effekt"
   en:
     back-label: "Pathfinder 2e"
     # The footer's English original is hidden on an English card.
     front-footer-left-label: ""
     entry-damage-label: "Damage"
+    entry-dc-label: "DC"
     entry-effect-label: "Effect"
 
 # The trait pills. Every trait prints in the dark maroon of the printed

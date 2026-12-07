@@ -165,6 +165,12 @@ properties:
       en: "Keen Senses +3"
       de: "Scharfe Sinne +3"
 
+  feats:
+    slot: front-features
+    description:
+      en: "The features as a list of `name` and `desc` — `Pack Tactics – Passive` and its text —, each a paragraph led by its name in bold. Set, it takes the place of the text, and the text becomes the one-line description when `blurb` is not set."
+      de: "Die Merkmale als Liste aus `name` und `desc` — `Rudeltaktik – Passiv` und ihr Text —, jedes ein Absatz mit seinem Namen fett vorn. Gesetzt, steht sie anstelle des Textes, und der Text wird zur Beschreibungszeile, wenn `blurb` nicht gesetzt ist."
+
   description:
     aliases: [features, merkmale]
     sample:

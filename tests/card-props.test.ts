@@ -130,3 +130,52 @@ describe("a value's shape", () => {
     expect(diagnostics.matching("type")).toHaveLength(1);
   });
 });
+
+describe("an alias that is a path into a list", () => {
+  const ALIASES: AliasMap = {
+    str: ["strength", "stats[0]"],
+    dex: ["stats[1]"],
+    "dex-save": ["saves.dexterity"],
+    "wis-save": ["saves.wisdom"],
+  };
+  const statblock = {
+    stats: [18, 14, 12, 8, 10, 6],
+    saves: [{ Dexterity: 5 }, { wisdom: 3 }],
+  };
+
+  it("reads an item of a list by its position", () => {
+    const resolved = card(statblock, ALIASES);
+    expect(resolved["str"]).toBe(18);
+    expect(resolved["dex"]).toBe(14);
+  });
+
+  it("reads a key of a list of mappings, or of a mapping, in its one spelling", () => {
+    expect(card(statblock, ALIASES)["dex-save"]).toBe(5);
+    expect(card(statblock, ALIASES)["wis-save"]).toBe(3);
+    expect(card({ saves: { dexterity: 2 } }, ALIASES)["dex-save"]).toBe(2);
+  });
+
+  it("comes after the names the note wrote, as any alias does", () => {
+    expect(card({ ...statblock, strength: 20 }, ALIASES)["str"]).toBe(20);
+    expect(card({ ...statblock, str: 21 }, ALIASES)["str"]).toBe(21);
+  });
+
+  it("yields nothing where the list does not reach, or is no list", () => {
+    expect(card({ stats: [18] }, ALIASES)["dex"]).toBeUndefined();
+    expect(card({ stats: "18 14" }, ALIASES)["str"]).toBeUndefined();
+    expect(card({ saves: [{ wisdom: 3 }, "dexterity 5"] }, ALIASES)["dex-save"]).toBe(
+      undefined
+    );
+  });
+
+  it("answers a default, so the default stays out", () => {
+    const diagnostics = collectDiagnostics();
+    const defs = props(["str: { default: 10, aliases: ['stats[0]'] }"], diagnostics);
+    const resolved = prepareCardProps(statblock, {
+      aliases: { str: ["stats[0]"] },
+      defs,
+    });
+    expect(resolved["str"]).toBe(18);
+    expect(diagnostics.messages).toEqual([]);
+  });
+});

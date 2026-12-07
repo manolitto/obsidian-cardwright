@@ -1,0 +1,44 @@
+Mire-Drake · 1 card · 2 faces · clipped: no
+1. front [cs-layout-default cs-front-first] scale 0.98
+   p.dd-subtitle "Large dragon (swampborn), neutral evil"
+   svg.dd-rule
+   p.dd-line "Armor Class 16"
+   p.dd-line "Hit Points 95 (10d10 + 40)"
+   p.dd-line "Speed 30 ft., swim 40 ft."
+   svg.dd-rule
+   div.dd-abilities.cs-keep-together
+     div
+       div.dd-ability-label "STR"
+       div.dd-ability-value "19"
+     div
+       div.dd-ability-label "DEX"
+       div.dd-ability-value "12"
+     div
+       div.dd-ability-label "CON"
+       div.dd-ability-value "18"
+     div
+       div.dd-ability-label "INT"
+       div.dd-ability-value "10"
+     div
+       div.dd-ability-label "WIS"
+       div.dd-ability-value "13"
+     div
+       div.dd-ability-label "CHA"
+       div.dd-ability-value "9"
+   svg.dd-rule
+   p.dd-line "Saving Throws Dex +4 Con +7"
+   p.dd-line "Skills perception +4 stealth +4"
+   p.dd-line "Damage Immunities poison"
+   p.dd-line "Condition Immunities poisoned"
+   p.dd-line "Senses darkvision 60 ft., passive Perception …"
+   p.dd-line "Languages Draconic"
+   p.dd-line "Challenge 6"
+   svg.dd-rule
+   p.dd-entry "Amphibious The drake can breathe air …"
+   p.dd-entry "Spellcasting The drake's innate spellcasting ability …"
+   h3.dd-section-head.cs-keep-with-next "Actions"
+   p.dd-entry "Bite Melee Weapon Attack: +7 to …"
+   h3.dd-section-head.cs-keep-with-next "Legendary Actions"
+   p.dd-entry "The drake can take 2 legendary …"
+   p.dd-entry "Tail Slap The drake makes one …"
+2. back [cs-layout-default] scale —

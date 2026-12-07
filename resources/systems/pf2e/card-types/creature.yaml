@@ -22,6 +22,7 @@ translations:
   de:
     back-label: "Kreatur"
     front-perception-label: "Wahrnehmung"
+    front-languages-label: "Sprachen"
     front-skills-label: "Fertigkeiten"
     front-items-label: "Gegenstände"
     front-armor-class-label: "RK"
@@ -36,6 +37,7 @@ translations:
   en:
     back-label: "Creature"
     front-perception-label: "Perception"
+    front-languages-label: "Languages"
     front-skills-label: "Skills"
     front-items-label: "Items"
     front-armor-class-label: "AC"
@@ -96,6 +98,13 @@ properties:
     sample:
       de: "mittelgroß"
       en: "medium"
+
+  rarity:
+    slot: front-rarity
+    aliases: [seltenheit]
+    description:
+      de: "Die Seltenheit — `ungewöhnlich`, `selten`, `einzigartig` —, die erste Merkmalspille, in der Farbe der Seltenheit. Eine Notiz kann sie ebenso unter `traits` aufführen."
+      en: "The rarity — `uncommon`, `rare`, `unique` —, the first trait pill, in the rarity colour. A note may as well list it under `traits`."
 
   traits:
     slot: front-traits
@@ -160,6 +169,38 @@ properties:
         - { Int: -3 }
         - { Wis: 2 }
         - { Cha: 1 }
+
+  languages:
+    slot: front-languages
+    aliases: [sprachen]
+    description:
+      de: "Die Sprachen, die die Kreatur spricht, eine Zeile unter der Wahrnehmung — `Gemeinsprache, Drakonisch; Telepathie 30 m`."
+      en: "The languages the creature knows, a line under its Perception — `Common, Draconic; telepathy 100 feet`."
+
+  abilities-top:
+    slot: front-abilities-top
+    description:
+      de: "Fähigkeiten über den Verteidigungswerten — so aufgebaut wie `attacks`."
+      en: "Abilities above the defences — the same shape as `attacks`."
+
+  abilities-mid:
+    slot: front-abilities-mid
+    description:
+      de: "Fähigkeiten unter den Trefferpunkten, meist Reaktionen und Verteidigungen — so aufgebaut wie `attacks`."
+      en: "Abilities under the Hit Points, mostly reactions and defences — the same shape as `attacks`."
+
+  abilities-bot:
+    slot: front-abilities-bot
+    description:
+      de: "Fähigkeiten nach den Angriffen und Zaubern — so aufgebaut wie `attacks`."
+      en: "Abilities after the attacks and spells — the same shape as `attacks`."
+
+  spellcasting:
+    slot: front-spellcasting
+    aliases: [zauber]
+    description:
+      de: "Die Zauber nach den Angriffen — eine Liste aus `name` (`Angeborene göttliche Zauber`), `dc`, `bonus` und `desc` mit den Zaubern je Grad."
+      en: "The spells after the attacks — a list of `name` (`Divine Innate Spells`), `dc`, `bonus` and `desc` with the spells by rank."
 
   items:
     slot: front-items

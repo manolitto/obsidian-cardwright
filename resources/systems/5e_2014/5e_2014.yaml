@@ -94,6 +94,7 @@ translations:
     front-bonus-actions-label: "Bonus Actions"
     front-reactions-label: "Reactions"
     front-legendary-actions-label: "Legendary Actions"
+    front-spells-label: "Spellcasting"
     front-lair-actions-label: "Lair Actions"
     front-regional-effects-label: "Regional Effects"
   de:
@@ -127,6 +128,7 @@ translations:
     front-bonus-actions-label: "Bonusaktionen"
     front-reactions-label: "Reaktionen"
     front-legendary-actions-label: "Legendäre Aktionen"
+    front-spells-label: "Zauberwirken"
     front-lair-actions-label: "Hortaktionen"
     front-regional-effects-label: "Regionale Effekte"
 

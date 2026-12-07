@@ -44,6 +44,7 @@ translations:
     front-bonus-actions-label: "Bonus Actions"
     front-reactions-label: "Reactions"
     front-legendary-actions-label: "Legendary Actions"
+    front-spells-label: "Spellcasting"
     front-lair-actions-label: "Lair Actions"
     front-regional-effects-label: "Regional Effects"
   de:
@@ -77,6 +78,7 @@ translations:
     front-bonus-actions-label: "Bonusaktionen"
     front-reactions-label: "Reaktionen"
     front-legendary-actions-label: "Legendäre Aktionen"
+    front-spells-label: "Zauberwirken"
     front-lair-actions-label: "Hortaktionen"
     front-regional-effects-label: "Regionale Effekte"
 
@@ -105,6 +107,12 @@ properties:
     sample:
       en: "Monstrosity"
       de: "Monstrosität"
+
+  subtype:
+    slot: front-subtype
+    description:
+      en: "The creature's tags, in parentheses after the type — `goblinoid`, `shapechanger`. A note may as well write them into `type`."
+      de: "Die Kennzeichnungen der Kreatur, in Klammern nach dem Typ — `Goblinoider`, `Gestaltwandler`. Eine Notiz kann sie ebenso in `type` schreiben."
 
   alignment:
     slot: front-alignment
@@ -141,6 +149,12 @@ properties:
       en: "22 (4d8 + 4)"
       de: "22 (4W8+4)"
 
+  hit-dice:
+    slot: front-hit-dice
+    description:
+      en: "The hit-die formula, in parentheses after the Hit Points — `4d8 + 4`. A note may as well write it into `hp`."
+      de: "Die Trefferwürfelformel, in Klammern nach den Trefferpunkten — `4W8 + 4`. Eine Notiz kann sie ebenso in `hp` schreiben."
+
   speed:
     slot: front-speed
     aliases: [bewegungsrate, bewegung]
@@ -156,7 +170,7 @@ properties:
   # modifier it derives, and the saving throw.
   str:
     slot: [front-str-score, front-str-mod]
-    aliases: [strength, stärke, staerke]
+    aliases: [strength, stärke, staerke, "stats[0]"]
     description:
       en: "Strength — the score, `15`; `15 (+2)` reads the same."
       de: "Stärke — der Wert, `15`; `15 (+2)` gilt genauso."
@@ -164,7 +178,7 @@ properties:
 
   dex:
     slot: [front-dex-score, front-dex-mod, front-dex-initiative]
-    aliases: [dexterity, geschicklichkeit, ges]
+    aliases: [dexterity, geschicklichkeit, ges, "stats[1]"]
     description:
       en: "Dexterity — the score. Its modifier is the initiative where `initiative` is not set."
       de: "Geschicklichkeit — der Wert. Sein Modifikator ist die Initiative, wo `initiative` fehlt."
@@ -172,7 +186,7 @@ properties:
 
   con:
     slot: [front-con-score, front-con-mod]
-    aliases: [constitution, konstitution, kon]
+    aliases: [constitution, konstitution, kon, "stats[2]"]
     description:
       en: "Constitution — the score."
       de: "Konstitution — der Wert."
@@ -180,7 +194,7 @@ properties:
 
   int:
     slot: [front-int-score, front-int-mod]
-    aliases: [intelligence, intelligenz]
+    aliases: [intelligence, intelligenz, "stats[3]"]
     description:
       en: "Intelligence — the score."
       de: "Intelligenz — der Wert."
@@ -188,7 +202,7 @@ properties:
 
   wis:
     slot: [front-wis-score, front-wis-mod]
-    aliases: [wisdom, weisheit, wei]
+    aliases: [wisdom, weisheit, wei, "stats[4]"]
     description:
       en: "Wisdom — the score."
       de: "Weisheit — der Wert."
@@ -196,7 +210,7 @@ properties:
 
   cha:
     slot: [front-cha-score, front-cha-mod]
-    aliases: [charisma]
+    aliases: [charisma, "stats[5]"]
     description:
       en: "Charisma — the score."
       de: "Charisma — der Wert."
@@ -206,49 +220,49 @@ properties:
   # ability's modifier.
   str-save:
     slot: front-str-save
-    aliases: [strength-save, stärke-rettungswurf, staerke-rettungswurf]
+    aliases: [strength-save, stärke-rettungswurf, staerke-rettungswurf, "saves.strength"]
     description:
       en: "The Strength saving throw — `+5`. Without it, the modifier."
       de: "Der Stärkerettungswurf — `+5`. Ohne Angabe der Modifikator."
 
   dex-save:
     slot: front-dex-save
-    aliases: [dexterity-save, geschicklichkeit-rettungswurf, ges-rettungswurf]
+    aliases: [dexterity-save, geschicklichkeit-rettungswurf, ges-rettungswurf, "saves.dexterity"]
     description:
       en: "The Dexterity saving throw — `+5`. Without it, the modifier."
       de: "Der Geschicklichkeitsrettungswurf — `+5`. Ohne Angabe der Modifikator."
 
   con-save:
     slot: front-con-save
-    aliases: [constitution-save, konstitution-rettungswurf, kon-rettungswurf]
+    aliases: [constitution-save, konstitution-rettungswurf, kon-rettungswurf, "saves.constitution"]
     description:
       en: "The Constitution saving throw — `+5`. Without it, the modifier."
       de: "Der Konstitutionsrettungswurf — `+5`. Ohne Angabe der Modifikator."
 
   int-save:
     slot: front-int-save
-    aliases: [intelligence-save, intelligenz-rettungswurf]
+    aliases: [intelligence-save, intelligenz-rettungswurf, "saves.intelligence"]
     description:
       en: "The Intelligence saving throw — `+5`. Without it, the modifier."
       de: "Der Intelligenzrettungswurf — `+5`. Ohne Angabe der Modifikator."
 
   wis-save:
     slot: front-wis-save
-    aliases: [wisdom-save, weisheit-rettungswurf, wei-rettungswurf]
+    aliases: [wisdom-save, weisheit-rettungswurf, wei-rettungswurf, "saves.wisdom"]
     description:
       en: "The Wisdom saving throw — `+5`. Without it, the modifier."
       de: "Der Weisheitsrettungswurf — `+5`. Ohne Angabe der Modifikator."
 
   cha-save:
     slot: front-cha-save
-    aliases: [charisma-save, charisma-rettungswurf]
+    aliases: [charisma-save, charisma-rettungswurf, "saves.charisma"]
     description:
       en: "The Charisma saving throw — `+5`. Without it, the modifier."
       de: "Der Charismarettungswurf — `+5`. Ohne Angabe der Modifikator."
 
   skills:
     slot: front-skills
-    aliases: [fertigkeiten]
+    aliases: [fertigkeiten, skillsaves]
     description:
       en: "Skill bonuses, comma-separated — `Perception +3, Stealth +4`."
       de: "Fertigkeitsboni, durch Komma getrennt — `Wahrnehmung +3, Heimlichkeit +4`."
@@ -368,6 +382,12 @@ properties:
         - name: "Scharfer Geruchssinn"
           desc: "Der Wolf ist bei Weisheitswürfen (Wahrnehmung), die auf dem Geruchssinn beruhen, im Vorteil."
 
+  spells:
+    slot: front-spells
+    description:
+      en: "Spellcasting, a trait led by its name — a list of lines: the first how the creature casts, each further one a spell level and its spells."
+      de: "Zauberwirken, ein Merkmal mit seinem Namen vorn — eine Liste von Zeilen: die erste, wie die Kreatur zaubert, jede weitere ein Grad und seine Zauber."
+
   actions:
     slot: front-actions
     aliases: [aktionen]
@@ -395,6 +415,12 @@ properties:
     description:
       en: "The reactions — the same shape as `actions`; each states its trigger."
       de: "Die Reaktionen — so aufgebaut wie `actions`; jede nennt ihren Auslöser."
+
+  legendary-description:
+    slot: front-legendary-description
+    description:
+      en: "The preamble of the legendary actions, a paragraph above them. A first entry of `legendary-actions` with only a `desc` does the same."
+      de: "Die Einleitung der legendären Aktionen, ein Absatz über ihnen. Ein erster Eintrag in `legendary-actions` nur mit `desc` leistet dasselbe."
 
   legendary-actions:
     slot: front-legendary-actions

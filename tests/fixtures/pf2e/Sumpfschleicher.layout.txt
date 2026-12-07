@@ -9,7 +9,7 @@ Sumpfschleicher · 1 card · 2 faces · clipped: no
    div.pf2e-stat-line "TP 48; Immunitäten Gift; Resistenzen Wucht …"
    hr.pf2e-divider
    div.pf2e-stat-line "Laufen ⬻ 6 m, Schwimmen 9 …"
-   div.pf2e-entry-list
+   div.pf2e-entry-list.pf2e-front-entries
      div.pf2e-entry "Nahkampfangriff ⬻ Biss +12 , Schaden …"
      div.pf2e-entry "Nahkampfangriff ⬻ Schwanz +10 , Schaden …"
      div.pf2e-entry "Sumpftarnung Im Schilf oder unter Wasser …"

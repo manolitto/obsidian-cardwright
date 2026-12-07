@@ -435,3 +435,12 @@
   width: 100%;
   height: 100%;
 }
+
+/* Skills written as a list of { skill: bonus }: the skill capitalised, the commas between. */
+.dd-skill-name {
+  text-transform: capitalize;
+}
+
+.dd-skill + .dd-skill::before {
+  content: ", ";
+}

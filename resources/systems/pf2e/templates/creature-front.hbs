@@ -3,18 +3,24 @@
 
   The stat block in the Monsterhandbuch's order, each line a place:
 
+    front-rarity                        the first pill of the trait row
     front-perception + front-senses     "Wahrnehmung +11; Dunkelsicht"
+    front-languages                     a line of its own
     front-skills                        the skills as labelled pairs
     front-attributes                    the six attribute modifiers
     front-items                         carried gear
+    front-abilities-top                 entries above the defences
     ─ rule ─
     front-armor-class + front-saves     "RK 22; ZÄH +14, REF +8, WIL +11"
     front-hit-points + front-immunities
       + front-resistances + front-weaknesses
+    front-abilities-mid                 entries under the hit points
     ─ rule ─
     front-stride | front-speed          one movement line: the simple one
                                         with the ⬻ glyph, else the full one
     front-entries                       attacks and abilities
+    front-spellcasting                  spells, each entry with its DC
+    front-abilities-bot                 entries after them
     front-text                          the description, in italics
     front-image                         the portrait, when the `image-bottom`
                                         candidate finds it 10 mm of room
@@ -35,6 +41,8 @@
     <div class="pf2e-stat-line"><span class="pf2e-stat-label">{{slot-label "front-perception"}}</span>{{slot "front-perception" signed=true markdown=false}}{{#if (slot "front-senses")}}; {{slot "front-senses"}}{{/if}}</div>
     {{/if}}
 
+    {{> stat-line for="front-languages"}}
+
     {{#if (slot "front-skills" list=true)}}
     <div class="pf2e-stat-line pf2e-creature-skills"><span class="pf2e-stat-label">{{slot-label "front-skills"}}</span>{{> pairs for="front-skills"}}</div>
     {{/if}}
@@ -44,6 +52,8 @@
     {{/if}}
 
     {{> stat-line for="front-items"}}
+
+    {{> entry-list for="front-abilities-top"}}
 
     <hr class="pf2e-divider" />
 
@@ -55,7 +65,9 @@
     <div class="pf2e-stat-line"><span class="pf2e-stat-label">{{slot-label "front-hit-points"}}</span>{{slot "front-hit-points" markdown=false}}{{#if (slot "front-immunities")}}; <span class="pf2e-stat-label">{{slot-label "front-immunities"}}</span>{{slot "front-immunities"}}{{/if}}{{#if (slot "front-resistances")}}; <span class="pf2e-stat-label">{{slot-label "front-resistances"}}</span>{{slot "front-resistances"}}{{/if}}{{#if (slot "front-weaknesses")}}; <span class="pf2e-stat-label">{{slot-label "front-weaknesses"}}</span>{{slot "front-weaknesses"}}{{/if}}</div>
     {{/if}}
 
-    {{#if (or (slot "front-stride") (slot "front-speed") (slot "front-entries" list=true))}}
+    {{> entry-list for="front-abilities-mid"}}
+
+    {{#if (or (slot "front-stride") (slot "front-speed") (slot "front-entries" list=true) (slot "front-spellcasting" list=true) (slot "front-abilities-bot" list=true))}}
     <hr class="pf2e-divider" />
     {{/if}}
 
@@ -65,7 +77,9 @@
     {{> stat-line for="front-speed"}}
     {{/if}}
 
-    {{> entry-list}}
+    {{> entry-list for="front-entries"}}
+    {{> entry-list for="front-spellcasting"}}
+    {{> entry-list for="front-abilities-bot"}}
 
     {{#if (slot "front-text")}}
     <div class="pf2e-flavor pf2e-creature-flavor">{{slot "front-text" markdown="block"}}</div>

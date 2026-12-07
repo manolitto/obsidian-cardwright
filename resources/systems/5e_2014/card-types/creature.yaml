@@ -44,6 +44,12 @@ properties:
       en: "beast"
       de: "Tier"
 
+  subtype:
+    slot: front-subtype
+    description:
+      en: "The creature's tags, in parentheses after the type — `goblinoid`, `shapechanger`. A note may as well write them into `type`."
+      de: "Die Kennzeichnungen der Kreatur, in Klammern nach dem Typ — `Goblinoider`, `Gestaltwandler`. Eine Notiz kann sie ebenso in `type` schreiben."
+
   alignment:
     slot: front-alignment
     aliases: [gesinnung]
@@ -80,6 +86,12 @@ properties:
       en: "22 (4d8 + 4)"
       de: "22 (4W8 + 4)"
 
+  hit-dice:
+    slot: front-hit-dice
+    description:
+      en: "The hit-die formula, in parentheses after the Hit Points — `4d8 + 4`. A note may as well write it into `hp`."
+      de: "Die Trefferwürfelformel, in Klammern nach den Trefferpunkten — `4W8 + 4`. Eine Notiz kann sie ebenso in `hp` schreiben."
+
   speed:
     slot: front-speed
     aliases: [bewegungsrate, bewegung]
@@ -94,7 +106,7 @@ properties:
   # modifier in parentheses. A plain number prints as it is.
   str:
     slot: front-str
-    aliases: [strength, stärke, staerke]
+    aliases: [strength, stärke, staerke, "stats[0]"]
     description:
       en: "Strength — `score (modifier)`, e.g. `8 (-1)`."
       de: "Stärke — `Wert (Modifikator)`, z. B. `8 (-1)`."
@@ -102,7 +114,7 @@ properties:
 
   dex:
     slot: front-dex
-    aliases: [dexterity, geschicklichkeit, ges]
+    aliases: [dexterity, geschicklichkeit, ges, "stats[1]"]
     description:
       en: "Dexterity — `score (modifier)`."
       de: "Geschicklichkeit — `Wert (Modifikator)`."
@@ -110,7 +122,7 @@ properties:
 
   con:
     slot: front-con
-    aliases: [constitution, konstitution, kon]
+    aliases: [constitution, konstitution, kon, "stats[2]"]
     description:
       en: "Constitution — `score (modifier)`."
       de: "Konstitution — `Wert (Modifikator)`."
@@ -118,7 +130,7 @@ properties:
 
   int:
     slot: front-int
-    aliases: [intelligence, intelligenz]
+    aliases: [intelligence, intelligenz, "stats[3]"]
     description:
       en: "Intelligence — `score (modifier)`."
       de: "Intelligenz — `Wert (Modifikator)`."
@@ -126,7 +138,7 @@ properties:
 
   wis:
     slot: front-wis
-    aliases: [wisdom, weisheit, wei]
+    aliases: [wisdom, weisheit, wei, "stats[4]"]
     description:
       en: "Wisdom — `score (modifier)`."
       de: "Weisheit — `Wert (Modifikator)`."
@@ -134,7 +146,7 @@ properties:
 
   cha:
     slot: front-cha
-    aliases: [charisma]
+    aliases: [charisma, "stats[5]"]
     description:
       en: "Charisma — `score (modifier)`."
       de: "Charisma — `Wert (Modifikator)`."
@@ -144,49 +156,49 @@ properties:
   # proficient: the line after the scores names the ones that are set.
   str-save:
     slot: front-str-save
-    aliases: [strength-save, stärke-rettungswurf, staerke-rettungswurf]
+    aliases: [strength-save, stärke-rettungswurf, staerke-rettungswurf, "saves.strength"]
     description:
       en: "The Strength saving throw bonus — `+5`. Set it where the creature is proficient; the Saving Throws line names the ones set."
       de: "Der Bonus auf Stärkerettungswürfe — `+5`. Nur setzen, wo die Kreatur geübt ist; die Zeile Rettungswürfe nennt die gesetzten."
 
   dex-save:
     slot: front-dex-save
-    aliases: [dexterity-save, geschicklichkeit-rettungswurf, ges-rettungswurf]
+    aliases: [dexterity-save, geschicklichkeit-rettungswurf, ges-rettungswurf, "saves.dexterity"]
     description:
       en: "The Dexterity saving throw bonus — `+5`."
       de: "Der Bonus auf Geschicklichkeitsrettungswürfe — `+5`."
 
   con-save:
     slot: front-con-save
-    aliases: [constitution-save, konstitution-rettungswurf, kon-rettungswurf]
+    aliases: [constitution-save, konstitution-rettungswurf, kon-rettungswurf, "saves.constitution"]
     description:
       en: "The Constitution saving throw bonus — `+5`."
       de: "Der Bonus auf Konstitutionsrettungswürfe — `+5`."
 
   int-save:
     slot: front-int-save
-    aliases: [intelligence-save, intelligenz-rettungswurf]
+    aliases: [intelligence-save, intelligenz-rettungswurf, "saves.intelligence"]
     description:
       en: "The Intelligence saving throw bonus — `+5`."
       de: "Der Bonus auf Intelligenzrettungswürfe — `+5`."
 
   wis-save:
     slot: front-wis-save
-    aliases: [wisdom-save, weisheit-rettungswurf, wei-rettungswurf]
+    aliases: [wisdom-save, weisheit-rettungswurf, wei-rettungswurf, "saves.wisdom"]
     description:
       en: "The Wisdom saving throw bonus — `+5`."
       de: "Der Bonus auf Weisheitsrettungswürfe — `+5`."
 
   cha-save:
     slot: front-cha-save
-    aliases: [charisma-save, charisma-rettungswurf]
+    aliases: [charisma-save, charisma-rettungswurf, "saves.charisma"]
     description:
       en: "The Charisma saving throw bonus — `+5`."
       de: "Der Bonus auf Charismarettungswürfe — `+5`."
 
   skills:
     slot: front-skills
-    aliases: [fertigkeiten]
+    aliases: [fertigkeiten, skillsaves]
     description:
       en: "Skill bonuses, comma-separated — `Perception +3, Stealth +4`. The line prints when it is set."
       de: "Fertigkeitsboni, durch Komma getrennt — `Heimlichkeit +4, Wahrnehmung +3`. Die Zeile steht, wenn sie gesetzt ist."
@@ -301,6 +313,12 @@ properties:
         - name: "Scharfer Geruchssinn"
           desc: "Der Wolf ist bei Weisheitswürfen (Wahrnehmung), die auf dem Geruchssinn basieren, im Vorteil."
 
+  spells:
+    slot: front-spells
+    description:
+      en: "Spellcasting, a trait led by its name — a list of lines: the first how the creature casts, each further one a spell level and its spells."
+      de: "Zauberwirken, ein Merkmal mit seinem Namen vorn — eine Liste von Zeilen: die erste, wie die Kreatur zaubert, jede weitere ein Grad und seine Zauber."
+
   actions:
     slot: front-actions
     aliases: [aktionen]
@@ -328,6 +346,12 @@ properties:
     description:
       en: "The reactions, under their own head — the same shape as `actions`; each states its trigger in the description."
       de: "Die Reaktionen, unter eigener Überschrift — so aufgebaut wie `actions`; jede nennt ihren Auslöser in der Beschreibung."
+
+  legendary-description:
+    slot: front-legendary-description
+    description:
+      en: "The preamble of the legendary actions, a paragraph above them. A first entry of `legendary-actions` with only a `desc` does the same."
+      de: "Die Einleitung der legendären Aktionen, ein Absatz über ihnen. Ein erster Eintrag in `legendary-actions` nur mit `desc` leistet dasselbe."
 
   legendary-actions:
     slot: front-legendary-actions

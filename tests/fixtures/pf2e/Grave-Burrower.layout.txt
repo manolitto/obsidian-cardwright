@@ -10,7 +10,7 @@ Grave-Burrower · 1 card · 2 faces · clipped: no
    div.pf2e-stat-line "HP 70; Immunities death effects, frightened, …"
    hr.pf2e-divider
    div.pf2e-stat-line "Speed 20 feet, burrow 30 feet"
-   div.pf2e-entry-list
+   div.pf2e-entry-list.pf2e-front-entries
      div.pf2e-entry "Melee ⬻ claw +15 , Damage …"
      div.pf2e-entry "Melee ⬻ jaws +13 , Damage …"
      div.pf2e-entry "Grave Grip A creature hit by …"

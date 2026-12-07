@@ -43,7 +43,7 @@
     {{#if (slot "front-entries" list=true)}}
     <hr class="pf2e-divider" />
     {{/if}}
-    {{> entry-list}}
+    {{> entry-list for="front-entries"}}
 
     {{#if (slot "front-reset")}}
     <div class="pf2e-stat-line pf2e-trap-reset"><span class="pf2e-stat-label">{{slot-label "front-reset"}}</span>{{slot "front-reset"}}</div>

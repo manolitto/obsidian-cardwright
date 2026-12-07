@@ -1,0 +1,24 @@
+Mire-Drake · 1 card · 2 faces · clipped: no
+1. front [cs-layout-default cs-front-first] scale 1.00
+   p.ff-subtitle "Large dragon (swampborn), neutral evil"
+   div.ff-block
+     p.ff-line "AC 16 Initiative +1 (11)"
+     p.ff-line "HP 95 (10d10 + 40)"
+     p.ff-line "Speed 30 ft., swim 40 ft."
+     div.ff-abilities.cs-keep-together
+       table.ff-abilities-physical (4 rows) "MOD SAVE Str 19 +4 +4 …"
+       table.ff-abilities-mental (4 rows) "MOD SAVE Int 10 +0 +0 …"
+     p.ff-line "Skills perception +4 stealth +4"
+     p.ff-line "Immunities poison; poisoned"
+     p.ff-line "Senses darkvision 60 ft., passive Perception …"
+     p.ff-line "Languages Draconic"
+     p.ff-line "CR 6 (PB +3)"
+   h3.ff-head.cs-keep-with-next "Traits"
+   p.ff-entry "Amphibious The drake can breathe air …"
+   p.ff-entry "Spellcasting The drake's innate spellcasting ability …"
+   h3.ff-head.cs-keep-with-next "Actions"
+   p.ff-entry "Bite Melee Weapon Attack: +7 to …"
+   h3.ff-head.cs-keep-with-next "Legendary Actions"
+   p.ff-entry "The drake can take 2 legendary …"
+   p.ff-entry "Tail Slap The drake makes one …"
+2. back [cs-layout-default] scale —

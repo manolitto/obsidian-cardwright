@@ -1,9 +1,11 @@
 2 pages · 210 × 297 mm · 2 × 2 of 88.9 × 127 mm at 16.1, 21.5
-1. front · 30 marks
+1. front · 36 marks
    front #1 at 16.1, 21.5 creature/Ashen-Wyrm
    front #2 at 105, 21.5 creature/Cinder-Hound
    front #3 at 16.1, 148.5 creature/Glutwolf
-2. back · 30 marks
+   front #4 at 105, 148.5 creature/Mire-Drake
+2. back · 36 marks
    back #1 at 105, 21.5 creature/Ashen-Wyrm
    back #2 at 16.1, 21.5 creature/Cinder-Hound
    back #3 at 105, 148.5 creature/Glutwolf
+   back #4 at 16.1, 148.5 creature/Mire-Drake

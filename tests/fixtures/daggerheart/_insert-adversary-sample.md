@@ -54,4 +54,7 @@ data:
 
   # The experience — "Keen Senses +3"; several separated by commas.
   experience: Keen Senses +3
+
+  # The features as a list of `name` and `desc` — `Pack Tactics – Passive` and its text —, each a paragraph led by its name in bold. Set, it takes the place of the text, and the text becomes the one-line description when `blurb` is not set.
+  feats: # no sample
 ```

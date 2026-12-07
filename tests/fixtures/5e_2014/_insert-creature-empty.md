@@ -22,6 +22,9 @@ data:
   # The creature type, with its tags in parentheses — `humanoid (goblinoid)`, `beast`, `undead`. Also the label on the back, unless the note sets `back-label`.
   type:
 
+  # The creature's tags, in parentheses after the type — `goblinoid`, `shapechanger`. A note may as well write them into `type`.
+  subtype:
+
   # The alignment — `neutral evil`, `chaotic good`, `unaligned` — after the type, comma-separated.
   alignment:
 
@@ -30,6 +33,9 @@ data:
 
   # Hit Points, usually the average with the hit-die formula in parentheses — `7 (2d6)`.
   hp:
+
+  # The hit-die formula, in parentheses after the Hit Points — `4d8 + 4`. A note may as well write it into `hp`.
+  hit-dice:
 
   # The speeds, comma-separated where there are several — `40 ft., climb 40 ft., fly 80 ft.`.
   speed:
@@ -103,6 +109,9 @@ data:
   # The traits above the actions — a list of `name` and `desc`; the description takes markdown and wikilinks.
   traits:
 
+  # Spellcasting, a trait led by its name — a list of lines: the first how the creature casts, each further one a spell level and its spells.
+  spells:
+
   # The actions, under their head — a list of `name` and `desc`; `*Melee Weapon Attack:*` and the like as markdown.
   actions:
 
@@ -111,6 +120,9 @@ data:
 
   # The reactions, under their own head — the same shape as `actions`; each states its trigger in the description.
   reactions:
+
+  # The preamble of the legendary actions, a paragraph above them. A first entry of `legendary-actions` with only a `desc` does the same.
+  legendary-description:
 
   # The legendary actions — the same shape as `actions`; the preamble is a first entry with only a `desc`, a cost belongs in the name — `Wing Attack (Costs 2 Actions)`.
   legendary-actions:

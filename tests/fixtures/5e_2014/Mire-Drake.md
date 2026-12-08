@@ -25,8 +25,6 @@ saves:
 skillsaves:
   - perception: 4
   - stealth: 4
-damage_immunities: poison
-condition_immunities: poisoned
 senses: darkvision 60 ft., passive Perception 14
 languages: Draconic
 cr: 6

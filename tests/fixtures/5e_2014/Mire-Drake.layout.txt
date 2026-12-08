@@ -1,5 +1,5 @@
 Mire-Drake · 1 card · 2 faces · clipped: no
-1. front [cs-layout-default cs-front-first] scale 0.98
+1. front [cs-layout-default cs-front-first] scale 1.00
    p.dd-subtitle "Large dragon (swampborn), neutral evil"
    svg.dd-rule
    p.dd-line "Armor Class 16"
@@ -28,8 +28,6 @@ Mire-Drake · 1 card · 2 faces · clipped: no
    svg.dd-rule
    p.dd-line "Saving Throws Dex +4 Con +7"
    p.dd-line "Skills perception +4 stealth +4"
-   p.dd-line "Damage Immunities poison"
-   p.dd-line "Condition Immunities poisoned"
    p.dd-line "Senses darkvision 60 ft., passive Perception …"
    p.dd-line "Languages Draconic"
    p.dd-line "Challenge 6"

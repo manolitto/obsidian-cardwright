@@ -2,6 +2,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { collectDiagnostics } from "../../src/definitions/diagnostics";
 import { layoutCard, type LayoutSystem } from "../../src/layout/engine";
 import { readScaleFromTransform } from "../../src/layout/font-scaler";
+import { hoistedFonts } from "../../src/layout/host";
 import type { RenderedCard } from "../../src/render/renderer";
 import { BASELINE } from "../../src/systems/baseline";
 import { loadedSystem } from "../helpers/render";
@@ -184,9 +185,7 @@ describe("layoutCard over the fixtures", () => {
             if (rendered.faces.back) expect(pair.back).toContain('class="card-root');
           }
         }
-        expect(
-          document.head.querySelector(`style[data-cs-fonts="${fixture.system}"]`)
-        ).not.toBeNull();
+        expect(hoistedFonts(document, fixture.system)).toBeDefined();
       });
     }
   );

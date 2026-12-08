@@ -371,8 +371,8 @@ export default class CardwrightPlugin extends Plugin {
 
   /** Read the settings; true when the plugin had saved some before — false on a fresh install. */
   async loadSettings(): Promise<boolean> {
-    const data: unknown = await this.loadData();
-    const saved = Object.assign({}, DEFAULT_SETTINGS, data) as CardwrightSettings;
+    const data = (await this.loadData()) as Partial<CardwrightSettings> | null;
+    const saved: CardwrightSettings = { ...DEFAULT_SETTINGS, ...data };
     saved.systems = reconcileSystemEntries(saved.systems, BUNDLED_IDS);
     this.settings = saved;
     setUiLanguage(resolveUiLanguage(saved.language, getLanguage()));

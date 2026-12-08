@@ -6,8 +6,15 @@
 .pf2e-creature-attributes {
   margin: 0.18em 0 0.25em;
   line-height: 1.25;
-  text-indent: -1em;
   padding-left: 1em;
+}
+.pf2e-creature-attributes::before {
+  /* The hanging indent: the first line starts 1em left of the rest. */
+  content: "";
+  margin-left: -1em;
+}
+.pf2e-creature-attributes.cs-split-continuation::before {
+  content: none;
 }
 
 /* On the skills line only the "Fertigkeiten" label is bold; the skill

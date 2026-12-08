@@ -182,9 +182,16 @@
   flex-direction: column;
   align-items: center;
   gap: 0.25em;
-  background: var(--dh-accent);
+  /* The pennant's shape is painted: a block down to the notch's tip, and
+     over the foot two half-planes across the full width, each bounded by
+     one edge of the notch run on to the far side. Together they leave
+     only the notch open, and every edge but the notch's lies inside
+     another layer's fill, so no seam shows. */
+  background:
+    linear-gradient(var(--dh-accent), var(--dh-accent)) top / 100% calc(100% - 0.8em) no-repeat,
+    linear-gradient(to bottom right, var(--dh-accent) 50%, transparent 50%) bottom / 100% 1.6em no-repeat,
+    linear-gradient(to bottom left, var(--dh-accent) 50%, transparent 50%) bottom / 100% 1.6em no-repeat;
   color: #fff;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.8em), 0 100%);
 }
 .daggerheart .dh-banner-number {
   font-size: 2.1em;
@@ -254,14 +261,21 @@
 }
 .daggerheart .dh-ribbon-text {
   padding: 0.3em 1.7em;
-  background: var(--dh-accent);
+  /* The ribbon's swallowtail ends are painted the pennant's way: a block
+     between the notches' tips, and at each end two half-planes twice the
+     notch deep, each bounded by one edge of the notch run on. */
+  background:
+    linear-gradient(var(--dh-accent), var(--dh-accent)) center / calc(100% - 1.4em) 100% no-repeat,
+    linear-gradient(to bottom left, var(--dh-accent) 50%, transparent 50%) left / 1.4em 100% no-repeat,
+    linear-gradient(to top left, var(--dh-accent) 50%, transparent 50%) left / 1.4em 100% no-repeat,
+    linear-gradient(to bottom right, var(--dh-accent) 50%, transparent 50%) right / 1.4em 100% no-repeat,
+    linear-gradient(to top right, var(--dh-accent) 50%, transparent 50%) right / 1.4em 100% no-repeat;
   color: #fff;
   font-size: 0.7em;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.16em;
   line-height: 1;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 50%, 100% 100%, 0 100%, 0.7em 50%);
 }
 
 .daggerheart .dh-header {

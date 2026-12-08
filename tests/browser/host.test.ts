@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import sourceSans from "../../resources/systems/simple/fonts/source-sans-3-normal-latin.woff2?inline";
 import {
   hoistFontFaces,
+  hoistedFonts,
   mountLayoutHost,
   waitForSettledLayout,
   type LayoutHost,
@@ -23,7 +24,7 @@ let host: LayoutHost | undefined;
 afterEach(() => {
   host?.remove();
   host = undefined;
-  document.head.querySelectorAll("style[data-cs-fonts]").forEach((s) => s.remove());
+  document.adoptedStyleSheets = [];
 });
 
 const front = faceHtml({ body: paragraphs(2) });
@@ -138,14 +139,17 @@ describe("pinImages", () => {
 });
 
 describe("hoistFontFaces", () => {
-  it("moves the @font-face rules into one style element per system", () => {
+  const fontRules = (systemId: string) =>
+    Array.from(hoistedFonts(document, systemId)?.cssRules ?? []).map((r) => r.cssText);
+
+  it("moves the @font-face rules into one adopted stylesheet per system", () => {
     const css = `${FONT_RULE}\n\n.a { color: red; }`;
     const stripped = hoistFontFaces(document, "sys", css);
     expect(stripped).not.toContain("@font-face");
     expect(stripped).toContain(".a { color: red; }");
-    const style = document.head.querySelector('style[data-cs-fonts="sys"]');
-    expect(style).not.toBeNull();
-    expect(style!.textContent).toBe(FONT_RULE);
+    const rules = fontRules("sys");
+    expect(rules).toHaveLength(1);
+    expect(rules[0]).toContain(FAMILY);
   });
 
   it("adds a rule once, however many stylesheets carry it", () => {
@@ -153,21 +157,28 @@ describe("hoistFontFaces", () => {
     hoistFontFaces(document, "sys", `${FONT_RULE}\n.b {}`);
     const other = `@font-face { font-family: "Other"; src: local("serif"); }`;
     hoistFontFaces(document, "sys", `${FONT_RULE}\n${other}\n.c {}`);
-    const style = document.head.querySelector('style[data-cs-fonts="sys"]')!;
-    expect(style.textContent!.split("@font-face")).toHaveLength(3);
-    expect(style.textContent).toContain(other);
-    expect(document.head.querySelectorAll("style[data-cs-fonts]")).toHaveLength(1);
+    const rules = fontRules("sys");
+    expect(rules).toHaveLength(2);
+    expect(rules[1]).toContain("Other");
+    expect(document.adoptedStyleSheets).toHaveLength(1);
   });
 
   it("keeps systems apart", () => {
     hoistFontFaces(document, "one", FONT_RULE);
     hoistFontFaces(document, "two", FONT_RULE);
-    expect(document.head.querySelectorAll("style[data-cs-fonts]")).toHaveLength(2);
+    expect(document.adoptedStyleSheets).toHaveLength(2);
+  });
+
+  it("adopts the sheet again when the document dropped it", () => {
+    hoistFontFaces(document, "sys", FONT_RULE);
+    document.adoptedStyleSheets = [];
+    hoistFontFaces(document, "sys", FONT_RULE);
+    expect(fontRules("sys")).toHaveLength(1);
   });
 
   it("leaves a stylesheet without fonts alone", () => {
     expect(hoistFontFaces(document, "sys", ".a {}")).toBe(".a {}");
-    expect(document.head.querySelector('style[data-cs-fonts="sys"]')).toBeNull();
+    expect(hoistedFonts(document, "sys")).toBeUndefined();
   });
 });
 

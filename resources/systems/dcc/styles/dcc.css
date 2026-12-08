@@ -96,7 +96,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: center;
-  column-gap: 0.5em;
+  gap: 0 0.5em;
   padding: 1.1em 0.6em 0.3em;
   margin: 0 0 0.3em;
   background: var(--dcc-paper);

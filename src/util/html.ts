@@ -6,7 +6,8 @@
 export function parseHtml(doc: Document, html: string): DocumentFragment {
   const Parser = doc.defaultView?.DOMParser ?? DOMParser;
   const parsed = new Parser().parseFromString(html, "text/html");
-  const fragment = doc.createDocumentFragment();
+  const Fragment = doc.defaultView?.DocumentFragment ?? DocumentFragment;
+  const fragment = new Fragment();
   // A leading `<style>` or `<link>` lands in the parsed document's head.
   // Appending adopts the nodes into `doc`.
   fragment.append(
@@ -16,9 +17,21 @@ export function parseHtml(doc: Document, html: string): DocumentFragment {
   return fragment;
 }
 
-/** A `<style>` element of `doc` holding `css`. */
-export function styleElement(doc: Document, css: string): HTMLStyleElement {
-  const style = doc.createElement("style");
-  style.textContent = css;
-  return style;
+/**
+ * Give `target` — a shadow root, or the document itself — one more
+ * stylesheet, as a constructed sheet of `target`'s document: the card's
+ * cascade in its shadow root, a system's fonts in the document. Returns
+ * the sheet, so a caller can add rules to it later.
+ */
+export function adoptStylesheet(
+  target: Document | ShadowRoot,
+  css: string
+): CSSStyleSheet {
+  // A shadow root has a host; its document is the one it lives in.
+  const doc = "host" in target ? target.ownerDocument : target;
+  const Sheet = doc.defaultView?.CSSStyleSheet ?? CSSStyleSheet;
+  const sheet = new Sheet();
+  sheet.replaceSync(css);
+  target.adoptedStyleSheets = [...target.adoptedStyleSheets, sheet];
+  return sheet;
 }

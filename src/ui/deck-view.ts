@@ -25,6 +25,9 @@ export const DECK_VIEW_TYPE = "cardwright-deck-preview";
 /** CSS pixels per millimetre at the 96 dpi a browser renders `mm` at. */
 const PX_PER_MM = 96 / 25.4;
 const GUTTER = 16;
+const VIEW_STYLE =
+  "<style>html, body { background: transparent !important; } " +
+  ".cs-page { margin: 0 auto 16px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }</style>";
 
 interface DeckViewState {
   path?: string;
@@ -146,17 +149,12 @@ export class DeckView extends ItemView {
     frame.addEventListener("load", () => {
       const doc = frame.contentDocument;
       if (!doc) return;
-      // The view's own look for the sheets, inside the frame: a gap and a
-      // shadow between pages. The export document itself carries neither.
-      const style = doc.createElement("style");
-      style.textContent =
-        "html, body { background: transparent !important; } " +
-        ".cs-page { margin: 0 auto 16px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }";
-      doc.head.appendChild(style);
       frame.style.height = `${doc.documentElement.scrollHeight}px`;
       this.fit();
     });
-    frame.srcdoc = html;
+    // The view's own look for the sheets, inside the frame: a gap and a
+    // shadow between pages. The export document itself carries neither.
+    frame.srcdoc = html.replace("</head>", `${VIEW_STYLE}</head>`);
   }
 
   /** Lay the frame out at paper width and scale it to the pane's. */

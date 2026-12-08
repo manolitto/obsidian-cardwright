@@ -1,4 +1,4 @@
-import { parseHtml, styleElement } from "../util/html";
+import { adoptStylesheet, parseHtml } from "../util/html";
 import { FACE_CLASS } from "./overflow-splitter";
 
 /** The host off the page: laid out, so it can be measured, but never seen. */
@@ -19,7 +19,7 @@ const HOST_CSS =
  * One thing the shadow root cannot do is load a font: an `@font-face` rule
  * inside a shadow tree never registers with the document, and the text lays
  * out in the fallback face. The host therefore lifts every `@font-face` out
- * of the stylesheet into one `<style>` per system in the document's head,
+ * of the stylesheet into one stylesheet per system adopted by the document,
  * kept across cards — the rules carry the font files as data URIs, and a
  * deck would otherwise parse them once per card.
  *
@@ -66,19 +66,12 @@ export function mountLayoutHost(
 ): LayoutHost {
   const css = hoistFontFaces(doc, systemId, stylesheet);
 
-  const host = doc.createElement("div");
-  host.setAttribute("aria-hidden", "true");
-  doc.body.appendChild(host);
-
+  const host = doc.body.createDiv({ attr: { "aria-hidden": "true" } });
   const root = host.attachShadow({ mode: "open" });
-  const container = doc.createElement("div");
-  for (const face of faces) {
-    const wrapper = doc.createElement("div");
-    wrapper.className = FACE_CLASS;
-    wrapper.append(parseHtml(doc, face));
-    container.append(wrapper);
-  }
-  root.append(styleElement(doc, HOST_CSS + css), container);
+  adoptStylesheet(root, HOST_CSS + css);
+  const container = root.createDiv();
+  for (const face of faces)
+    container.createDiv({ cls: FACE_CLASS }).append(parseHtml(doc, face));
 
   const win = doc.defaultView;
   /** Blob URL → the data URI it stands in for. */
@@ -169,32 +162,44 @@ function blobOfDataUri(uri: string): Blob | undefined {
 }
 
 const FONT_FACE_RULE = /@font-face\s*\{[^}]*\}/g;
-const FONTS_ATTR = "data-cs-fonts";
+/** A system's adopted font sheet, and the rules already in it. */
+interface FontSheet {
+  sheet: CSSStyleSheet;
+  held: Set<string>;
+}
+/** Per document, per system. */
+const fontSheets = new WeakMap<Document, Map<string, FontSheet>>();
 
 /**
- * Move a stylesheet's `@font-face` rules into the document's head, under
- * one `<style>` per system, and return the stylesheet without them. A rule
- * already there is not added twice, so a system's fonts are parsed once
- * however many cards and card types share them. Exported for the tests.
+ * Move a stylesheet's `@font-face` rules into the document, under one
+ * adopted stylesheet per system, and return the stylesheet without them. A
+ * rule already there is not added twice, so a system's fonts are parsed
+ * once however many cards and card types share them. Exported for the
+ * tests.
  */
 export function hoistFontFaces(doc: Document, systemId: string, css: string): string {
   const { fonts, rest } = splitFontFaces(css);
   if (fonts.length === 0) return css;
 
-  let style = doc.head.querySelector<HTMLStyleElement>(
-    `style[${FONTS_ATTR}="${systemId}"]`
-  );
-  if (!style) {
-    style = doc.createElement("style");
-    style.setAttribute(FONTS_ATTR, systemId);
-    doc.head.appendChild(style);
+  let systems = fontSheets.get(doc);
+  if (!systems) fontSheets.set(doc, (systems = new Map<string, FontSheet>()));
+  let entry = systems.get(systemId);
+  if (!entry || !doc.adoptedStyleSheets.includes(entry.sheet)) {
+    entry = { sheet: adoptStylesheet(doc, ""), held: new Set<string>() };
+    systems.set(systemId, entry);
   }
-  const held = style.textContent ?? "";
-  const missing = fonts.filter((rule) => !held.includes(rule));
-  if (missing.length > 0)
-    style.textContent = [held, ...missing].filter(Boolean).join("\n");
-
+  for (const rule of fonts) {
+    if (entry.held.has(rule)) continue;
+    entry.sheet.insertRule(rule, entry.sheet.cssRules.length);
+    entry.held.add(rule);
+  }
   return rest;
+}
+
+/** The sheet a system's fonts were hoisted into, if any. For the tests. */
+export function hoistedFonts(doc: Document, systemId: string): CSSStyleSheet | undefined {
+  const entry = fontSheets.get(doc)?.get(systemId);
+  return entry && doc.adoptedStyleSheets.includes(entry.sheet) ? entry.sheet : undefined;
 }
 
 /**

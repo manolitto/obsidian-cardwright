@@ -67,7 +67,7 @@ export async function fadeImage(img: HTMLImageElement): Promise<void> {
   if (fade === 0) return;
 
   const scale = Math.min(1, MAX_FADE_CANVAS_EDGE / Math.max(width, height));
-  const canvas = img.ownerDocument.createElement("canvas");
+  const canvas = createEl("canvas");
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   const ctx = canvas.getContext("2d");

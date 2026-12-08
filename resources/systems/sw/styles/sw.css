@@ -226,8 +226,15 @@
    line and after hang under the first. */
 .sw-entry {
   margin: 0.18em 0;
-  text-indent: -0.6em;
   padding-left: 0.6em;
+}
+.sw-entry::before {
+  /* The hanging indent: the first line starts 0.6em left of the rest. */
+  content: "";
+  margin-left: -0.6em;
+}
+.sw-entry.cs-split-continuation::before {
+  content: none;
 }
 .sw-entry-name {
   font-weight: 700;

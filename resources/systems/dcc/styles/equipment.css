@@ -7,8 +7,7 @@
 .dcc-stats {
   display: grid;
   grid-template-columns: auto 1fr;
-  column-gap: 0.6em;
-  row-gap: 0.1em;
+  gap: 0.1em 0.6em;
   margin: 0 0 0.4em;
 }
 .dcc-stats dt {

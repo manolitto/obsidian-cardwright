@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { PaperBackground } from "../../src/definitions/deck-settings";
 import { collectDiagnostics } from "../../src/definitions/diagnostics";
 import { layoutCard, type LaidOutCard } from "../../src/layout/engine";
+import { hoistedFonts } from "../../src/layout/host";
 import type { RenderedCard } from "../../src/render/renderer";
 import type { LoadedSystem } from "../../src/systems/loader";
 import {
@@ -100,10 +101,16 @@ describe("mountPreview", () => {
     await document.fonts.ready;
     expect(document.fonts.check(`12px "${family}"`)).toBe(true);
 
-    expect(root.querySelector("style")!.textContent).not.toContain("@font-face");
-    expect(
-      document.head.querySelectorAll('style[data-cs-fonts="dragonbane"]')
-    ).toHaveLength(1);
+    const cardRules = root.adoptedStyleSheets.flatMap((sheet) =>
+      Array.from(sheet.cssRules)
+    );
+    expect(cardRules.length).toBeGreaterThan(0);
+    expect(cardRules.some((rule) => rule instanceof CSSFontFaceRule)).toBe(false);
+    const fonts = hoistedFonts(document, "dragonbane");
+    expect(fonts).toBeDefined();
+    expect(document.adoptedStyleSheets.filter((sheet) => sheet === fonts)).toHaveLength(
+      1
+    );
   });
 
   it("drops a design's texture on plain paper, and keeps it on textured", async () => {

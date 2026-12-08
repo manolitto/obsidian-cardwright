@@ -245,10 +245,17 @@
 .pf2e-stat-line {
   margin: 0.1em 0;
   line-height: 1.28;
-  text-indent: -1em;
   padding-left: 1em;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+.pf2e-stat-line::before {
+  /* The hanging indent: the first line starts 1em left of the rest. */
+  content: "";
+  margin-left: -1em;
+}
+.pf2e-stat-line.cs-split-continuation::before {
+  content: none;
 }
 
 .pf2e-stat-label {
@@ -286,10 +293,17 @@
 .pf2e-entry {
   margin: 0.18em 0;
   line-height: 1.28;
-  text-indent: -1em;
   padding-left: 1em;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+.pf2e-entry::before {
+  /* The hanging indent: the first line starts 1em left of the rest. */
+  content: "";
+  margin-left: -1em;
+}
+.pf2e-entry.cs-split-continuation::before {
+  content: none;
 }
 
 /* The gaps between an entry's spans are literal spaces in the template,

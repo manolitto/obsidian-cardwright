@@ -27,8 +27,8 @@ export function adoptStylesheet(
   target: Document | ShadowRoot,
   css: string
 ): CSSStyleSheet {
-  // A document has no owner document; a shadow root's is the one it lives in.
-  const doc = target.ownerDocument ?? (target as Document);
+  // A shadow root has a host; its document is the one it lives in.
+  const doc = "host" in target ? target.ownerDocument : target;
   const Sheet = doc.defaultView?.CSSStyleSheet ?? CSSStyleSheet;
   const sheet = new Sheet();
   sheet.replaceSync(css);

@@ -162,11 +162,13 @@ function blobOfDataUri(uri: string): Blob | undefined {
 }
 
 const FONT_FACE_RULE = /@font-face\s*\{[^}]*\}/g;
-/** Per document, per system: the adopted sheet holding its fonts, and the rules in it. */
-const fontSheets = new WeakMap<
-  Document,
-  Map<string, { sheet: CSSStyleSheet; held: Set<string> }>
->();
+/** A system's adopted font sheet, and the rules already in it. */
+interface FontSheet {
+  sheet: CSSStyleSheet;
+  held: Set<string>;
+}
+/** Per document, per system. */
+const fontSheets = new WeakMap<Document, Map<string, FontSheet>>();
 
 /**
  * Move a stylesheet's `@font-face` rules into the document, under one
@@ -180,10 +182,10 @@ export function hoistFontFaces(doc: Document, systemId: string, css: string): st
   if (fonts.length === 0) return css;
 
   let systems = fontSheets.get(doc);
-  if (!systems) fontSheets.set(doc, (systems = new Map()));
+  if (!systems) fontSheets.set(doc, (systems = new Map<string, FontSheet>()));
   let entry = systems.get(systemId);
   if (!entry || !doc.adoptedStyleSheets.includes(entry.sheet)) {
-    entry = { sheet: adoptStylesheet(doc, ""), held: new Set() };
+    entry = { sheet: adoptStylesheet(doc, ""), held: new Set<string>() };
     systems.set(systemId, entry);
   }
   for (const rule of fonts) {

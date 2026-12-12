@@ -221,12 +221,18 @@ function breakdown(cardTypes: readonly string[], statblocks: number): string {
     const counts = new Map<string, number>();
     for (const id of cardTypes) counts.set(id, (counts.get(id) ?? 0) + 1);
     const byType = [...counts].map(([id, count]) => `${count} ${id}`);
-    parts.push(
-      `${t("deck.notes.count", { count: cardTypes.length })} — ${byType.join(", ")}`
-    );
+    parts.push(`${counted("deck.notes.count", cardTypes.length)} — ${byType.join(", ")}`);
   }
-  if (statblocks > 0) parts.push(t("deck.statblocks.count", { count: statblocks }));
+  if (statblocks > 0) parts.push(counted("deck.statblocks.count", statblocks));
   return parts.length > 0 ? parts.join(" + ") : t("deck.notes.none");
+}
+
+/** A count in words, its `-one` form for exactly one. */
+function counted(
+  key: "deck.notes.count" | "deck.statblocks.count",
+  count: number
+): string {
+  return count === 1 ? t(`${key}-one`) : t(key, { count });
 }
 
 /** "210 × 297 mm, portrait" — as the deck chain resolved it. */

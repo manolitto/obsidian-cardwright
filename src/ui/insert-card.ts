@@ -92,6 +92,17 @@ export function buildCardBlock(
   return lines.join("\n");
 }
 
+/**
+ * A note kept for Fantasy Statblocks around a card type's
+ * `sample-statblock`: a line saying what it is, then the `statblock`
+ * block and no `cardwright` block.
+ */
+export function buildStatblockNote(yaml: string): string {
+  return [t("sample.statblock-note"), "", "```statblock", yaml.trim(), "```", ""].join(
+    "\n"
+  );
+}
+
 /** The property's description as comment lines, in `language`. */
 function describe(def: PropertyDef | undefined, language: string): string[] {
   const description = propertyDescription(def, language);
@@ -100,7 +111,7 @@ function describe(def: PropertyDef | undefined, language: string): string[] {
 }
 
 /** A per-language sample in `language`, else in the first the system documents, else any. */
-function forLanguage<T>(
+export function forLanguage<T>(
   system: LoadedSystem,
   samples: Record<string, T> | undefined,
   language: string

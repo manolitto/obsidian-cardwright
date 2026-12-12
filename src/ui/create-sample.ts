@@ -4,12 +4,15 @@ import { IGNORE_DIAGNOSTICS } from "../definitions/diagnostics";
 import { noteCardTypeId, noteSystemId } from "../render/card";
 import { parseNote } from "../render/note";
 import type { SystemEntry } from "../settings/types";
+import type { LoadedSystem } from "../systems/loader";
 import { notice } from "./export-run";
 import { buildDeckBlock, deckCardTypes, soleSystem } from "./insert-deck";
 import {
   availableNotePath,
   availablePath,
   buildCardBlock,
+  buildStatblockNote,
+  forLanguage,
   replaceLines,
   type InsertMode,
   sampleNoteName,
@@ -87,7 +90,10 @@ async function createNote(
  * Pick a system and create a sample deck for it where Obsidian puts a new
  * note: a folder `<system> – sample deck` with one sample card note per
  * card type and a deck note beside them, which opens — so *Export PDF* is
- * one click away. Returns the deck note, or nothing when dismissed.
+ * one click away. A system whose card type declares a `sample-statblock`
+ * also gets that note, kept for Fantasy Statblocks, and the deck its
+ * `fantasy-statblocks:` key. Returns the deck note, or nothing when
+ * dismissed.
  */
 export function createSampleDeck(context: SampleContext): Promise<TFile | undefined> {
   return reported(async () => {
@@ -116,11 +122,13 @@ export function createSampleDeck(context: SampleContext): Promise<TFile | undefi
         unavailable.push(...written.unavailable);
       }
       reportUnavailable([...new Set(unavailable)]);
+      const statblock = await writeStatblockNote(context, system, folder);
 
       const block = buildDeckBlock(
         system.id,
         cardTypes.map((cardType) => cardType.declaration.id),
-        uiLanguage()
+        uiLanguage(),
+        statblock
       );
       const path = availableNotePath(
         folder,
@@ -162,6 +170,32 @@ async function writeSampleNote(
   const file = await app.vault.create(path, noteText(block));
   const { unavailable } = await writeSamplePictures(app, system, block, file.path);
   return { file, unavailable };
+}
+
+/**
+ * Write the note of the first card type that declares a
+ * `sample-statblock`, named after its creature, and return that card
+ * type's id — or nothing when no card type declares one.
+ */
+async function writeStatblockNote(
+  context: SampleContext,
+  system: LoadedSystem,
+  folder: string
+): Promise<string | undefined> {
+  const { app } = context;
+  for (const cardType of Object.values(system.cardTypes)) {
+    const yaml = forLanguage(system, cardType.declaration.sampleStatblock, uiLanguage());
+    if (!yaml) continue;
+    const name = /^name:\s*(.+)$/m.exec(yaml)?.[1]?.trim() ?? cardType.declaration.id;
+    const path = availableNotePath(
+      folder,
+      sampleNoteName(name),
+      (candidate) => app.vault.getAbstractFileByPath(candidate) !== null
+    );
+    await app.vault.create(path, buildStatblockNote(yaml));
+    return cardType.declaration.id;
+  }
+  return undefined;
 }
 
 /** Where Obsidian puts a new note, seen from the note open now. */

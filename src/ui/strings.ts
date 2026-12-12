@@ -28,6 +28,8 @@ const en = {
   "sample.create-deck": "Create a sample deck",
   "sample.deck-folder": "{system} – sample deck",
   "sample.deck-progress": "Creating a sample deck of {system}…",
+  "sample.statblock-note":
+    "Kept the way the Fantasy Statblocks plugin keeps a creature: a statblock block and no cardwright block. The deck beside it prints it as a card through its `fantasy-statblocks:` key.",
   "command.create-sample-deck": "Create sample deck",
   "settings.start.deck-name": "Sample deck",
   "settings.start.deck-desc":
@@ -117,9 +119,11 @@ const en = {
   "deck.languages": "Card languages",
   "deck.notes": "Notes",
   "deck.notes.count": "{count} notes",
+  "deck.notes.count-one": "1 note",
   "deck.notes.none": "no card note matches",
   "deck.statblocks": "Fantasy Statblocks",
   "deck.statblocks.count": "{count} statblocks",
+  "deck.statblocks.count-one": "1 statblock",
   "deck.create-sample": "Create a sample card here",
   "deck.paper": "Paper",
   "deck.card-size": "Card size",
@@ -264,6 +268,8 @@ const de: Strings = {
   "sample.create-deck": "Beispieldeck erstellen",
   "sample.deck-folder": "{system} – Beispieldeck",
   "sample.deck-progress": "Beispieldeck für {system} wird angelegt …",
+  "sample.statblock-note":
+    "So, wie das Plugin Fantasy Statblocks eine Kreatur ablegt: ein statblock-Block und kein cardwright-Block. Das Deck daneben druckt sie über seinen Schlüssel `fantasy-statblocks:` als Karte.",
   "command.create-sample-deck": "Beispieldeck erstellen",
   "settings.start.deck-name": "Beispieldeck",
   "settings.start.deck-desc":
@@ -354,9 +360,11 @@ const de: Strings = {
   "deck.languages": "Kartensprachen",
   "deck.notes": "Notizen",
   "deck.notes.count": "{count} Notizen",
+  "deck.notes.count-one": "1 Notiz",
   "deck.notes.none": "keine Kartennotiz passt",
   "deck.statblocks": "Fantasy Statblocks",
   "deck.statblocks.count": "{count} Statblocks",
+  "deck.statblocks.count-one": "1 Statblock",
   "deck.create-sample": "Hier eine Beispielkarte erstellen",
   "deck.paper": "Papier",
   "deck.card-size": "Kartengröße",

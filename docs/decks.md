@@ -25,6 +25,9 @@ To see a deck before writing one, *Create a sample deck* under *Getting
 started* in the plugin's settings — or *Create sample deck* in the
 command palette — asks for a system and creates a folder with a sample
 card of every card type and a deck note beside them, and opens the deck.
+For `5e_2014`, `5e_2024`, `pf2e` and `daggerheart` the folder also holds
+a creature kept for Fantasy Statblocks, and the deck prints it
+(*Notes kept for Fantasy Statblocks*).
 
 ## Which notes
 
@@ -119,7 +122,7 @@ Creature Layout's (`abilities_top`, `spellcasting`, …), `daggerheart` the
 Daggerheart Adversary and Environment layouts' (`feats`,
 `motives_and_tactics`, …). The statblocks print only in a deck: the
 note itself has no card preview, as Fantasy Statblocks draws the blocks
-there.
+there. The sample deck of these four systems shows one at work.
 
 ## Order, and copies
 

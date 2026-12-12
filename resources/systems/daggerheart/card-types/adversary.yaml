@@ -11,6 +11,32 @@ front-template: templates/statblock-front.hbs
 back-template: templates/back.hbs
 overflow-mode: back-then-cards
 
+# The adversary *Create sample deck* writes as a note kept for Fantasy
+# Statblocks — its Daggerheart Adversary layout, no cardwright block — printed
+# through the deck's `fantasy-statblocks:`. Invented.
+sample-statblock:
+  en: |
+    layout: Daggerheart Adversary
+    name: Bog Hag
+    tier: 2
+    type: Support
+    description: A crooked figure wrapped in reeds, singing to the mist.
+    motives_and_tactics: Bargain, curse, lure travellers off the path
+    difficulty: 14
+    thresholds: 9/17
+    hp: 5
+    stress: 4
+    atk: 1
+    attack: Rotten Staff
+    range: Close
+    damage: 2d6+3 mag
+    experience: Swamp Lore +3
+    feats:
+      - name: Fog Veil – Passive
+        desc: While the hag stands in mist, attacks against her are made with disadvantage.
+      - name: Curse of Mud – Action
+        desc: Spend a Fear to make a target within Far range Restrained until they succeed at an Agility Roll (14).
+
 # The German role names and "Motive & Taktiken" are provisional: the
 # official German edition's terms for the GM side were not at hand. A
 # German value written in a note prints as it is written.

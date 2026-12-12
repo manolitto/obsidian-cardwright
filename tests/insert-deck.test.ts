@@ -36,6 +36,18 @@ describe.each(cases)("buildDeckBlock for %s", (systemId, cardTypeIds) => {
   });
 });
 
+describe("a deck of a sample statblock", () => {
+  it("sets fantasy-statblocks: to its card type instead of commenting it out", () => {
+    const block = buildDeckBlock("pf2e", ["creature", "item"], "en", "creature");
+    expect(block).toMatch(/^fantasy-statblocks: creature$/m);
+    expect(block).not.toMatch(/^# fantasy-statblocks:/m);
+    const diagnostics = collectDiagnostics();
+    const parsed = parseDeckBlock(block, "deck.md", diagnostics);
+    expect(parsed?.selection).toMatchObject({ statblocks: "creature" });
+    expect(diagnostics.messages).toEqual([]);
+  });
+});
+
 describe("the deck template", () => {
   const block = buildDeckBlock("dragonbane", ["gear", "creature"], "en");
   const keys = [...block.matchAll(/^(?:# )?([a-z-]+):/gm)].map((m) => m[1]!);

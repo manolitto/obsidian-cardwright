@@ -3,13 +3,16 @@ import { join, relative } from "path";
 import { describe, expect, it, vi } from "vitest";
 import { collectDiagnostics } from "../src/definitions/diagnostics";
 import { BUNDLED_SYSTEMS } from "../src/generated/bundled-systems";
-import { parseNote } from "../src/render/note";
+import { parseNote, statblockNotes } from "../src/render/note";
+import { CardRenderer } from "../src/render/renderer";
+import { TemplateEngine } from "../src/templates/engine";
 import { resolveCards } from "../src/render/card";
 import type { LoadedCardType, LoadedSystem } from "../src/systems/loader";
 import type { App, Editor, EditorPosition } from "obsidian";
 import {
   blankLineBefore,
   buildCardBlock,
+  buildStatblockNote,
   insertAtCursor,
   availableNotePath,
   availablePath,
@@ -199,6 +202,57 @@ describe("a sample text", () => {
     const block = buildCardBlock(system, system.cardTypes["generic"]!, "de", "empty");
     expect(block).not.toContain("Wirkungsdauer");
     expect(block.endsWith("```\n")).toBe(true);
+  });
+});
+
+describe("a sample statblock", () => {
+  const declared = async () => {
+    const out: [LoadedSystem, LoadedCardType, string][] = [];
+    for (const bundled of BUNDLED_SYSTEMS) {
+      const system = await loadedSystem(bundled.id);
+      for (const cardType of Object.values(system.cardTypes)) {
+        const yaml = cardType.declaration.sampleStatblock?.["en"];
+        if (yaml) out.push([system, cardType, yaml]);
+      }
+    }
+    return out;
+  };
+
+  it("is declared by one card type of each system that reads Fantasy Statblocks' layouts", async () => {
+    const ids = (await declared()).map(
+      ([system, cardType]) => `${system.id}/${cardType.declaration.id}`
+    );
+    expect(ids).toEqual([
+      "pf2e/creature",
+      "5e_2014/creature",
+      "5e_2024/creature",
+      "daggerheart/adversary",
+    ]);
+  });
+
+  it("is a note without a card block that a deck prints as one clean card", async () => {
+    const renderer = new CardRenderer(new TemplateEngine(), {
+      resolve: () => Promise.resolve(undefined),
+    });
+    for (const [system, cardType, yaml] of await declared()) {
+      const id = `${system.id}/${cardType.declaration.id}`;
+      const text = buildStatblockNote(yaml);
+      expect(parseNote(text, `${id}.md`, collectDiagnostics()), id).toBeUndefined();
+
+      const diagnostics = collectDiagnostics();
+      const notes = statblockNotes(
+        text,
+        `${id}.md`,
+        { system: system.id, cardType: cardType.declaration.id },
+        diagnostics
+      );
+      expect(notes, id).toHaveLength(1);
+      const cards = await renderer.render(notes[0]!, system, diagnostics);
+      expect(cards, id).toHaveLength(1);
+      const name = /^name:\s*(.+)$/m.exec(yaml)![1]!.trim();
+      expect(cards[0]!.faces.front, id).toContain(name);
+      expect(diagnostics.messages, id).toEqual([]);
+    }
   });
 });
 

@@ -63,6 +63,19 @@ rule with a picture — declares a `sample-text:` per language instead, and
 note's text, where an author would write it. Leave the sample off the
 property that text fills, or the block's value would win over it.
 
+A card type that prints notes kept for Fantasy Statblocks may declare
+a `sample-statblock:` per language — the YAML inside a `statblock`
+block. *Create sample deck* writes it as a note of its own, without a
+`cardwright` block, and sets the deck's `fantasy-statblocks:` to the
+first card type that declares one:
+
+```yaml from=resources/systems/daggerheart/card-types/adversary.yaml
+sample-statblock:
+  en: |
+    layout: Daggerheart Adversary
+    name: Bog Hag
+```
+
 ```yaml from=resources/systems/simple/simple.yaml
 card-types:
   # The one, universal card type. As the system's only one, a note need not

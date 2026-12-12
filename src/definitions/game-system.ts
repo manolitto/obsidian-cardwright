@@ -164,6 +164,12 @@ export interface CardTypeDeclaration {
    * the note rather than into a YAML value.
    */
   sampleText?: Record<string, string>;
+  /**
+   * A note kept for Fantasy Statblocks — the YAML inside its `statblock`
+   * block, per language — that *Create sample deck* writes beside the
+   * sample cards and prints through the deck's `fantasy-statblocks:`.
+   */
+  sampleStatblock?: Record<string, string>;
 }
 
 /**
@@ -206,6 +212,7 @@ const CARD_TYPE_KEYS: readonly string[] = [
   "properties",
   "sample-table",
   "sample-text",
+  "sample-statblock",
 ];
 
 /**
@@ -391,10 +398,17 @@ function parseCardType(
   );
   if (sampleText) out.sampleText = sampleText;
 
+  const sampleStatblock = parseSampleTexts(
+    raw["sample-statblock"],
+    `${context}.sample-statblock`,
+    diagnostics
+  );
+  if (sampleStatblock) out.sampleStatblock = sampleStatblock;
+
   return out;
 }
 
-/** `sample-text:` — one markdown text per language; a language whose text is not one is dropped. */
+/** `sample-text:`, `sample-statblock:` — one text per language; a language whose text is not one is dropped. */
 function parseSampleTexts(
   raw: unknown,
   context: string,
@@ -404,7 +418,7 @@ function parseSampleTexts(
   const out: Record<string, string> = {};
   for (const [language, text] of Object.entries(asMapping(raw, context, diagnostics))) {
     if (typeof text === "string" && text.trim()) out[language] = text.trim();
-    else diagnostics.warn(`${context}.${language} must be markdown text; ignoring it`);
+    else diagnostics.warn(`${context}.${language} must be text; ignoring it`);
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }

@@ -207,7 +207,7 @@ card-types:
     )?.cardTypes["card"];
     expect(card?.sampleText).toEqual({ de: "Ein **Zauber**." });
     expect(
-      diagnostics.matching("card-types.card.sample-text.en must be markdown text")
+      diagnostics.matching("card-types.card.sample-text.en must be text")
     ).toHaveLength(1);
   });
 

@@ -77,7 +77,9 @@ property reference* lists them.
 
 To print a folder of such notes, add a deck note beside them — or let
 *Create a sample deck* under *Getting started* make a folder of sample
-cards with its deck note:
+cards with its deck note — for the fifth-edition, Pathfinder and
+Daggerheart systems with a creature kept for Fantasy Statblocks among
+them:
 
 ````yaml from=tests/fixtures/simple/_deck.md
 ```cardwright-deck

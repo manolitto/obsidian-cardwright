@@ -18,10 +18,13 @@ import {
   availablePath,
   linkedSamplePictures,
   replaceLines,
+  sampleLanguage,
   sampleNoteName,
   writeSamplePictures,
   type InsertMode,
 } from "../src/ui/insert-card";
+import { buildDeckBlock } from "../src/ui/insert-deck";
+import { parseDeckBlock } from "../src/deck/block";
 import { BundledSystemSource } from "../src/systems/bundled-source";
 import { loadSystem } from "../src/systems/loader";
 import { FIXTURES_DIR } from "./helpers/render-fixture";
@@ -252,6 +255,35 @@ describe("a sample statblock", () => {
       const name = /^name:\s*(.+)$/m.exec(yaml)![1]!.trim();
       expect(cards[0]!.faces.front, id).toContain(name);
       expect(diagnostics.messages, id).toEqual([]);
+    }
+  });
+
+  it("prints in the language of its text, whatever the UI's and the system's first", async () => {
+    const renderer = new CardRenderer(new TemplateEngine(), {
+      resolve: () => Promise.resolve(undefined),
+    });
+    for (const [system, cardType] of await declared()) {
+      const samples = cardType.declaration.sampleStatblock;
+      for (const ui of ["en", "de"] as const) {
+        const id = `${system.id}/${cardType.declaration.id} (${ui})`;
+        const language = sampleLanguage(system, samples, ui)!;
+        const yaml = samples![language]!;
+        const block = buildDeckBlock(system.id, [cardType.declaration.id], ui, {
+          "fantasy-statblocks": cardType.declaration.id,
+          language,
+        });
+        const diagnostics = collectDiagnostics();
+        const deck = parseDeckBlock(block, "deck.md", diagnostics)!;
+        const [note] = statblockNotes(
+          buildStatblockNote(yaml),
+          `${id}.md`,
+          { system: system.id, cardType: cardType.declaration.id },
+          diagnostics
+        );
+        const cards = await renderer.render(note!, system, diagnostics, deck.cardLayer);
+        expect(cards[0]!.faces.front, id).toContain(`lang="${language}"`);
+        expect(diagnostics.messages, id).toEqual([]);
+      }
     }
   });
 });

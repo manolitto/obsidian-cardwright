@@ -12,7 +12,7 @@ import {
   availablePath,
   buildCardBlock,
   buildStatblockNote,
-  forLanguage,
+  sampleLanguage,
   replaceLines,
   type InsertMode,
   sampleNoteName,
@@ -129,6 +129,10 @@ export function createSampleDeck(context: SampleContext): Promise<TFile | undefi
         cardTypes.map((cardType) => cardType.declaration.id),
         uiLanguage(),
         statblock
+          ? // The statblock note has no block to say its language; the deck
+            // says it, so its labels print in the language of its text.
+            { "fantasy-statblocks": statblock.cardType, language: statblock.language }
+          : {}
       );
       const path = availableNotePath(
         folder,
@@ -175,17 +179,20 @@ async function writeSampleNote(
 /**
  * Write the note of the first card type that declares a
  * `sample-statblock`, named after its creature, and return that card
- * type's id — or nothing when no card type declares one.
+ * type's id and the language its text is in — or nothing when no card
+ * type declares one.
  */
 async function writeStatblockNote(
   context: SampleContext,
   system: LoadedSystem,
   folder: string
-): Promise<string | undefined> {
+): Promise<{ cardType: string; language: string } | undefined> {
   const { app } = context;
   for (const cardType of Object.values(system.cardTypes)) {
-    const yaml = forLanguage(system, cardType.declaration.sampleStatblock, uiLanguage());
-    if (!yaml) continue;
+    const samples = cardType.declaration.sampleStatblock;
+    const language = sampleLanguage(system, samples, uiLanguage());
+    const yaml = language === undefined ? undefined : samples?.[language];
+    if (language === undefined || !yaml) continue;
     const name = /^name:\s*(.+)$/m.exec(yaml)?.[1]?.trim() ?? cardType.declaration.id;
     const path = availableNotePath(
       folder,
@@ -193,7 +200,7 @@ async function writeStatblockNote(
       (candidate) => app.vault.getAbstractFileByPath(candidate) !== null
     );
     await app.vault.create(path, buildStatblockNote(yaml));
-    return cardType.declaration.id;
+    return { cardType: cardType.declaration.id, language };
   }
   return undefined;
 }

@@ -111,16 +111,24 @@ function describe(def: PropertyDef | undefined, language: string): string[] {
 }
 
 /** A per-language sample in `language`, else in the first the system documents, else any. */
-export function forLanguage<T>(
+function forLanguage<T>(
   system: LoadedSystem,
   samples: Record<string, T> | undefined,
   language: string
 ): T | undefined {
+  const picked = sampleLanguage(system, samples, language);
+  return picked === undefined ? undefined : samples?.[picked];
+}
+
+/** Which of `samples`' languages `forLanguage` takes. */
+export function sampleLanguage(
+  system: LoadedSystem,
+  samples: Record<string, unknown> | undefined,
+  language: string
+): string | undefined {
   if (!samples) return undefined;
-  return (
-    samples[language] ??
-    samples[system.declaration.languages[0] ?? ""] ??
-    Object.values(samples)[0]
+  return [language, system.declaration.languages[0] ?? "", ...Object.keys(samples)].find(
+    (key) => samples[key] !== undefined
   );
 }
 

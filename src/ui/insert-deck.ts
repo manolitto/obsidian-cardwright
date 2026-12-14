@@ -16,14 +16,14 @@ import { translate, type ResolvedLanguage, type StringKey } from "./strings";
 
 /**
  * The block for a system and the card types it should collect, in
- * `language`; with `statblockCardType`, `fantasy-statblocks:` is set to
- * it rather than commented out.
+ * `language`; a key in `values` is set to its value rather than
+ * commented out.
  */
 export function buildDeckBlock(
   systemId: string,
   cardTypeIds: readonly string[],
   language: ResolvedLanguage,
-  statblockCardType?: string
+  values: Readonly<Record<string, string>> = {}
 ): string {
   const lines = ["```cardwright-deck", `system: ${systemId}`];
   lines.push(
@@ -34,8 +34,9 @@ export function buildDeckBlock(
 
   const documented = (key: string, description: StringKey): void => {
     lines.push("", `# ${translate(language, description)}`);
-    if (key === "fantasy-statblocks" && statblockCardType) {
-      lines.push(`${key}: ${statblockCardType}`);
+    const value = values[key];
+    if (value !== undefined) {
+      lines.push(`${key}: ${value}`);
       return;
     }
     const fallback = BASELINE.defaults[key];

@@ -37,13 +37,19 @@ describe.each(cases)("buildDeckBlock for %s", (systemId, cardTypeIds) => {
 });
 
 describe("a deck of a sample statblock", () => {
-  it("sets fantasy-statblocks: to its card type instead of commenting it out", () => {
-    const block = buildDeckBlock("pf2e", ["creature", "item"], "en", "creature");
+  it("sets fantasy-statblocks: and language: instead of commenting them out", () => {
+    const block = buildDeckBlock("pf2e", ["creature", "item"], "en", {
+      "fantasy-statblocks": "creature",
+      language: "en",
+    });
     expect(block).toMatch(/^fantasy-statblocks: creature$/m);
     expect(block).not.toMatch(/^# fantasy-statblocks:/m);
+    expect(block).toMatch(/^language: en$/m);
+    expect(block).not.toMatch(/^# language:/m);
     const diagnostics = collectDiagnostics();
     const parsed = parseDeckBlock(block, "deck.md", diagnostics);
     expect(parsed?.selection).toMatchObject({ statblocks: "creature" });
+    expect(parsed?.cardLayer).toMatchObject({ language: "en" });
     expect(diagnostics.messages).toEqual([]);
   });
 });

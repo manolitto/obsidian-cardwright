@@ -35,7 +35,7 @@ import { linkTarget } from "../templates/inline-markdown";
  * system: dragonbane
  * card-type: [gear, creature]      # also the order the cards are grouped in
  * folder: [Karten/Waffen, Karten/Rüstung]   # one or a list; default: the deck note's own folder
- * notes: [Wolf, "[[Heiltrank]]"]   # named notes, beside or instead of the folders
+ * notes: [Wolf, "[[Fischfang#Nebelbarsch]]"]   # named notes, or one card of a note; beside or instead of the folders
  * fantasy-statblocks: creature    # a note with statblocks and no card block: a card per statblock
  * include-tags-all: [#Waffe]
  * card-languages: de
@@ -56,6 +56,16 @@ export interface DeckBlock {
   outputPath: { pdf: string; html: string };
 }
 
+/**
+ * One entry of `notes:`: a note as a link target (`Wolf`, `Karten/Wolf.md`)
+ * and, when the entry carries a `#fragment`, the name of the one card of
+ * that note it asks for — a row of a table note, a statblock of a note.
+ */
+export interface NamedNote {
+  target: string;
+  card?: string;
+}
+
 /** Which notes are the deck. Every list is empty when the block does not filter by it. */
 export interface DeckSelection {
   /**
@@ -64,8 +74,8 @@ export interface DeckSelection {
    * folder — otherwise the deck note's own folder stands in.
    */
   folders: string[];
-  /** Notes named one by one, as link targets (`Wolf`, `Karten/Wolf.md`), in the order written — a note named twice is printed twice. */
-  notes: string[];
+  /** Notes named one by one, in the order written — a note named twice is printed twice. */
+  notes: NamedNote[];
   systemId: string;
   /** In the order written — the cards group in this order. Empty: every card type. */
   cardTypeIds: string[];
@@ -227,18 +237,27 @@ function folderList(
 /**
  * The notes the block names — one or a list, each a name, a path or a
  * wikilink — as the link targets they stand for: `[[Wolf|the wolf]]` is
- * `Wolf`, a `#heading` is dropped, since a deck takes whole notes. In the
- * order written, repeats kept: each is one more time the note is printed.
+ * `Wolf`. A `#fragment` names one card of the note by its name —
+ * `Fischfang#Nebelbarsch` is that row of the table — and runs to the end,
+ * so a card's name may hold a `#` of its own. In the order written,
+ * repeats kept: each is one more time the note, or the card, is printed.
  */
-function noteList(raw: unknown, diagnostics: Diagnostics): string[] {
-  const out: string[] = [];
+function noteList(raw: unknown, diagnostics: Diagnostics): NamedNote[] {
+  const out: NamedNote[] = [];
   for (const entry of stringList(raw, "notes", diagnostics)) {
-    const target = linkTarget(entry).replace(/#.*$/, "").trim();
+    const link = linkTarget(entry);
+    const hash = link.indexOf("#");
+    const target = (hash < 0 ? link : link.slice(0, hash)).trim();
+    const card = hash < 0 ? "" : link.slice(hash + 1).trim();
     if (!target) {
       diagnostics.warn(`notes: "${entry}" names no note; ignoring it`);
       continue;
     }
-    out.push(target);
+    if (hash >= 0 && !card) {
+      diagnostics.warn(`notes: "${entry}" names no card after the #; ignoring it`);
+      continue;
+    }
+    out.push(card ? { target, card } : { target });
   }
   return out;
 }

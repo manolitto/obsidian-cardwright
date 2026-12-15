@@ -211,10 +211,46 @@ describe("the named notes", () => {
         ].join("\n"),
         diagnostics
       )?.selection.notes
-    ).toEqual(["Wolf", "Karten/Waffen/Beil.md", "Heiltrank", "Wolf", "Bär"]);
+    ).toEqual([
+      { target: "Wolf" },
+      { target: "Karten/Waffen/Beil.md" },
+      { target: "Heiltrank" },
+      { target: "Wolf", card: "Werte" },
+      { target: "Bär" },
+    ]);
     expect(diagnostics.matching("notes: ")).toHaveLength(1);
-    expect(parse("system: s\nnotes: Wolf")?.selection.notes).toEqual(["Wolf"]);
+    expect(parse("system: s\nnotes: Wolf")?.selection.notes).toEqual([
+      { target: "Wolf" },
+    ]);
     expect(parse("system: s")?.selection.notes).toEqual([]);
+  });
+
+  it("name one card of a note after a #, the rest of the entry", () => {
+    const diagnostics = collectDiagnostics();
+    expect(
+      parse(
+        [
+          "system: s",
+          "notes:",
+          "  - Fischfang#Nebelbarsch",
+          '  - "[[Karten/Fischfang#Schlickaal|der Aal]]"',
+          "  - Noten#C#",
+          "  - Fischfang#",
+          '  - "#Nebelbarsch"',
+        ].join("\n"),
+        diagnostics
+      )?.selection.notes
+    ).toEqual([
+      { target: "Fischfang", card: "Nebelbarsch" },
+      { target: "Karten/Fischfang", card: "Schlickaal" },
+      { target: "Noten", card: "C#" },
+    ]);
+    expect(diagnostics.messages).toEqual([
+      expect.stringMatching(
+        /notes: "Fischfang#" names no card after the #; ignoring it$/
+      ),
+      expect.stringMatching(/notes: "#Nebelbarsch" names no note; ignoring it$/),
+    ]);
   });
 
   it("stand instead of the deck note's folder, and beside a folder named", () => {

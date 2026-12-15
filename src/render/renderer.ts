@@ -19,6 +19,8 @@ import type { CardNote } from "./note";
 export interface RenderedCard {
   /** The note's name — a table note's rows share it and differ by position. */
   name: string;
+  /** The card's own name — a table row's `name`, else the note's; what `notes: [note#name]` picks by. */
+  title: string;
   cardTypeId: string;
   /** Baseline → system → card type → deck → note. */
   settings: CardSettings;
@@ -75,6 +77,7 @@ export class CardRenderer {
       }
       out.push({
         name: note.name,
+        title: card.title,
         cardTypeId: card.cardTypeId,
         settings: card.settings,
         faces,

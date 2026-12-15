@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { DeckSelection } from "../src/deck/block";
-import { selectNotes, sortCards, statblockCardTypeProblem } from "../src/deck/select";
+import type { DeckSelection, NamedNote } from "../src/deck/block";
+import {
+  pickCards,
+  selectNotes,
+  sortCards,
+  statblockCardTypeProblem,
+} from "../src/deck/select";
 import {
   listDeckNotes,
+  type DeckCandidate,
   type DeckSource,
   type NoteFile,
   type TaggedNote,
@@ -41,6 +47,13 @@ const selection = (over: Partial<DeckSelection> = {}): DeckSelection => ({
   languages: [],
   ...over,
 });
+
+/** `notes:` entries as the block parser hands them over: `Beil`, or `Fischfang#Nebelbarsch`. */
+const named = (...entries: string[]): NamedNote[] =>
+  entries.map((entry) => {
+    const [target = "", card] = entry.split("#");
+    return card === undefined ? { target } : { target, card };
+  });
 
 const names = (kept: TaggedNote[]): string[] => kept.map((entry) => entry.note.name);
 
@@ -287,7 +300,12 @@ describe("listing the folders", () => {
     names(
       await listDeckNotes(
         source,
-        { folders, notes, systemId: "demo", ...(statblocks ? { statblocks } : {}) },
+        {
+          folders,
+          notes: named(...notes),
+          systemId: "demo",
+          ...(statblocks ? { statblocks } : {}),
+        },
         "Deck.md",
         recursive,
         diagnostics
@@ -330,7 +348,7 @@ describe("listing the folders", () => {
       source,
       {
         folders: ["Waffen"],
-        notes: ["Beil", "Helm", "Waffen/Beil.md", "Beil"],
+        notes: named("Beil", "Helm", "Waffen/Beil.md", "Beil"),
         systemId: "demo",
       },
       "Deck.md",
@@ -341,6 +359,48 @@ describe("listing the folders", () => {
       ["Beil", 3],
       ["Bogen", 0],
       ["Helm", 1],
+    ]);
+  });
+
+  it("counts the cards a #name asks for, one map per file, and marks a note reached only so", async () => {
+    const listed = await listDeckNotes(
+      source,
+      {
+        folders: ["Waffen"],
+        notes: named("Beil#Axt", "Helm#Visier", "Helm#Visier", "Moor#Irrlicht"),
+        systemId: "demo",
+        statblocks: "creature",
+      },
+      "Deck.md",
+      false,
+      collectDiagnostics()
+    );
+    expect(
+      listed.map(({ note, cards, partial }) => [
+        note.name,
+        Object.fromEntries(cards ?? []),
+        partial ?? false,
+      ])
+    ).toEqual([
+      ["Beil", { Axt: 1 }, false],
+      ["Bogen", {}, false],
+      ["Helm", { Visier: 2 }, true],
+      ["Moorwicht", { Irrlicht: 1 }, true],
+      ["Irrlicht", { Irrlicht: 1 }, true],
+    ]);
+    expect(listed[3]?.cards).toBe(listed[4]?.cards);
+  });
+
+  it("takes a note named whole after a #name as whole", async () => {
+    const listed = await listDeckNotes(
+      source,
+      { folders: [], notes: named("Helm#Visier", "Helm"), systemId: "demo" },
+      "Deck.md",
+      false,
+      collectDiagnostics()
+    );
+    expect(listed.map(({ listed, partial }) => [listed, partial ?? false])).toEqual([
+      [1, false],
     ]);
   });
 
@@ -412,7 +472,7 @@ describe("listing the folders", () => {
     it("names a statblock card by its block, and mixes nothing else of the note in", async () => {
       const [moor] = await listDeckNotes(
         source,
-        { folders: [], notes: ["Moor"], systemId: "demo", statblocks: "creature" },
+        { folders: [], notes: named("Moor"), systemId: "demo", statblocks: "creature" },
         "Deck.md",
         false,
         collectDiagnostics()
@@ -431,7 +491,7 @@ describe("listing the folders", () => {
         source,
         {
           folders: ["Monster"],
-          notes: ["Moor", "Moor"],
+          notes: named("Moor", "Moor"),
           systemId: "demo",
           statblocks: "creature",
         },
@@ -446,6 +506,58 @@ describe("listing the folders", () => {
         ["Monster/Troll.md", 0],
       ]);
     });
+  });
+});
+
+describe("picking the cards", () => {
+  const candidate = (over: Partial<DeckCandidate> = {}): DeckCandidate => ({
+    ...note("Fischfang.md", "system: demo"),
+    ...over,
+  });
+  const rows = ["Nebelbarsch", "Schlickaal", "Fischfang"].map((title) => ({ title }));
+  const pick = (over: Partial<DeckCandidate>, diagnostics = collectDiagnostics()) =>
+    pickCards([{ candidate: candidate(over), cards: rows }], "Deck.md", diagnostics).map(
+      ({ card, times }) => `${card.title}×${times}`
+    );
+
+  it("prints every card of a note the deck holds, once, or as often as it is named whole", () => {
+    expect(pick({})).toEqual(["Nebelbarsch×1", "Schlickaal×1", "Fischfang×1"]);
+    expect(pick({ listed: 2 })).toEqual(["Nebelbarsch×2", "Schlickaal×2", "Fischfang×2"]);
+  });
+
+  it("keeps only the cards named of a note reached through #name alone", () => {
+    expect(pick({ partial: true, cards: new Map([["Schlickaal", 2]]) })).toEqual([
+      "Schlickaal×2",
+    ]);
+  });
+
+  it("adds a card named to a note held anyway — in a folder once, named whole once more", () => {
+    const cards = new Map([["Nebelbarsch", 1]]);
+    expect(pick({ cards })).toEqual(["Nebelbarsch×1", "Schlickaal×1", "Fischfang×1"]);
+    expect(pick({ cards, listed: 1 })).toEqual([
+      "Nebelbarsch×2",
+      "Schlickaal×1",
+      "Fischfang×1",
+    ]);
+  });
+
+  it("reports a #name no card of the note carries, once, with the names it has", () => {
+    const diagnostics = collectDiagnostics();
+    const cards = new Map([["Nebelbars", 1]]);
+    const shared = candidate({ partial: true, cards });
+    expect(
+      pickCards(
+        [
+          { candidate: shared, cards: rows.slice(0, 1) },
+          { candidate: shared, cards: rows.slice(1) },
+        ],
+        "Deck.md",
+        diagnostics
+      )
+    ).toEqual([]);
+    expect(diagnostics.messages).toEqual([
+      'Deck.md: notes: no card named "Nebelbars" in Fischfang.md; its cards: Nebelbarsch, Schlickaal, Fischfang',
+    ]);
   });
 });
 

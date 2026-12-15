@@ -5,7 +5,7 @@ card-type: [gear, creature]
 # Der Vault-Ordner, dessen Kartennotizen das Deck sind — einer oder eine Liste mehrerer. Standard: der Ordner der Deck-Notiz, außer `notes` nennt die Notizen; "" ist die Vault-Wurzel.
 # folder:
 
-# Einzeln genannte Kartennotizen — ein Name, ein Pfad oder ein [[Link]] — neben dem Ordner oder statt seiner. Zweimal genannt, zweimal gedruckt. Fällt eine genannte Notiz durch einen Filter, wird das gemeldet.
+# Einzeln genannte Kartennotizen — ein Name, ein Pfad oder ein [[Link]] — neben dem Ordner oder statt seiner; `Notiz#Name` ist eine Karte der Notiz, eine Tabellenzeile über ihren Namen. Zweimal genannt, zweimal gedruckt. Fällt eine genannte Notiz durch einen Filter, wird das gemeldet.
 # notes:
 
 # Eine Notiz ohne cardwright-Block druckt je statblock-Block eine Karte dieses Kartentyps, gelesen allein aus diesem Block. Standard: solche Notizen gehören nicht zum Deck.

@@ -5,7 +5,7 @@ card-type: simple
 # The vault folder whose card notes are the deck — one, or a list of several. Default: the deck note's own folder, unless `notes` names the notes; "" is the vault root.
 # folder:
 
-# Card notes named one by one — a name, a path or a [[link]] — beside or instead of the folder. Named twice, printed twice. A named note the filters drop is reported.
+# Card notes named one by one — a name, a path or a [[link]] — beside or instead of the folder; `note#name` is one card of the note, a table row by its name. Named twice, printed twice. A named note the filters drop is reported.
 # notes:
 
 # A note without a cardwright block prints one card of this card type per statblock block, read from that block alone. Default: such notes are not in the deck.

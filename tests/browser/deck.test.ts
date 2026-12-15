@@ -245,6 +245,36 @@ describe("buildDeck over the fixture folders", () => {
     ]);
   });
 
+  it("prints the cards of a table note it names by #name, and reports a name none carries", async () => {
+    const { built, diagnostics } = await build(
+      "dragonbane",
+      [
+        "```cardwright-deck",
+        "system: dragonbane",
+        "card-size: poker",
+        "notes:",
+        "  - Fischfang#Schlickaal",
+        "  - Fischfang#Nebelbarsch",
+        '  - "[[Fischfang#Nebelbarsch]]"',
+        "  - Fischfang#Hecht",
+        "```",
+      ].join("\n")
+    );
+    const caught = (front = ""): string =>
+      ["Nebelbarsch", "Schlickaal", "Fischfang"].find((fish) => front.includes(fish)) ??
+      "?";
+    expect(built.cards.map((c) => `${c.name}/${caught(c.front)}`)).toEqual([
+      "Fischfang/Nebelbarsch",
+      "Fischfang/Nebelbarsch",
+      "Fischfang/Schlickaal",
+    ]);
+    expect(diagnostics.messages).toEqual([
+      expect.stringMatching(
+        /notes: no card named "Hecht" in .*Fischfang\.md; its cards: Nebelbarsch, Schlickaal, Fischfang$/
+      ),
+    ]);
+  });
+
   it("adds the notes it names to its folder's, each once", async () => {
     const { built } = await build(
       "simple",

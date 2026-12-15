@@ -35,7 +35,7 @@ function card(
 ): RenderedCard {
   const faces: RenderedCard["faces"] = { front: faceHtml({ body }) };
   if (withBack) faces.back = backHtml();
-  return { name: "Synthetic", cardTypeId: "card", settings, faces };
+  return { name: "Synthetic", title: "Synthetic", cardTypeId: "card", settings, faces };
 }
 
 const roots = (html: string | undefined) => {

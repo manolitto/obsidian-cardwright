@@ -1,13 +1,17 @@
 import { Platform, TFile, type App, type MarkdownPostProcessorContext } from "obsidian";
-import { parseDeckBlock } from "../deck/block";
-import { selectNotes, statblockCardTypeProblem } from "../deck/select";
-import { listDeckNotes, type DeckSource } from "../deck/source";
-import { cardSettingEntries } from "../definitions/card-settings";
+import { parseDeckBlock, type NamedNote } from "../deck/block";
+import { pickCards, selectNotes, statblockCardTypeProblem } from "../deck/select";
+import { listDeckNotes, type DeckCandidate, type DeckSource } from "../deck/source";
+import { cardSettingEntries, type CardSettings } from "../definitions/card-settings";
 import { deckSettingEntries } from "../definitions/deck-settings";
-import { collectDiagnostics } from "../definitions/diagnostics";
+import {
+  collectDiagnostics,
+  IGNORE_DIAGNOSTICS,
+  type Diagnostics,
+} from "../definitions/diagnostics";
 import type { BuiltDeck, DeckExporter, ExportFormat } from "../export/exporter";
 import type { PaperSize } from "../model/paper-size";
-import { noteCardTypeId } from "../render/card";
+import { noteCardTypeId, resolveCards } from "../render/card";
 import type { LoadedSystem } from "../systems/loader";
 import { notice, runExport } from "./export-run";
 import type { PickerScope } from "./pickers";
@@ -91,7 +95,8 @@ export function deckBlockProcessor(context: DeckBlockContext) {
           )})`
         );
       }
-      if (selection.notes.length > 0) row("deck.named-notes", selection.notes.join(", "));
+      if (selection.notes.length > 0)
+        row("deck.named-notes", selection.notes.map(entryText).join(", "));
       if (selection.statblocks) row("deck.statblocks", selection.statblocks);
       const tagRows = [
         ["deck.include-tags-all", selection.includeTagsAll],
@@ -143,14 +148,26 @@ export function deckBlockProcessor(context: DeckBlockContext) {
           settings.folderRecursive ?? false,
           diagnostics
         );
-        const kept = selectNotes(listed, selection, system, diagnostics);
+        const selected = selectNotes(listed, selection, system, diagnostics);
+        const { kept, partial } = pickedNotes(
+          selected,
+          system,
+          cardLayer,
+          ctx.sourcePath,
+          diagnostics
+        );
         notes.setText(
-          breakdown(
-            kept
-              .filter(({ statblock }) => !statblock)
-              .map(({ note }) => noteCardTypeId(note, system) ?? "?"),
-            kept.filter(({ statblock }) => statblock).length
-          )
+          [
+            breakdown(
+              kept
+                .filter(({ statblock }) => !statblock)
+                .map(({ note }) => noteCardTypeId(note, system) ?? "?"),
+              kept.filter(({ statblock }) => statblock).length
+            ),
+            ...partial.map(({ name, count, total }) =>
+              t("deck.cards-of", { note: name, count, total })
+            ),
+          ].join(" · ")
         );
         const folder = selection.folders[0];
         if (kept.length === 0 && folder !== undefined) {
@@ -213,6 +230,58 @@ const SHOWN_ABOVE = new Set([
   "fold",
   "hinge",
 ]);
+
+/** A `notes:` entry as the block wrote it: `Wolf`, `Fischfang#Nebelbarsch`. */
+function entryText({ target, card }: NamedNote): string {
+  return card === undefined ? target : `${target}#${card}`;
+}
+
+/**
+ * The selected notes as the deck will print them, for the summary: a note
+ * reached only through `#name` entries whose names match none of its cards
+ * left out, and for each such note how many of its cards are picked. The
+ * notes `#name` entries touch are resolved — not rendered — to learn their
+ * cards' names; what goes wrong resolving them is the card preview's to
+ * say, what the names miss is the deck's.
+ */
+function pickedNotes(
+  selected: readonly DeckCandidate[],
+  system: LoadedSystem,
+  cardLayer: CardSettings,
+  deckPath: string,
+  diagnostics: Diagnostics
+): {
+  kept: DeckCandidate[];
+  partial: { name: string; count: number; total: number }[];
+} {
+  const named = selected
+    .filter(({ cards }) => cards)
+    .map((candidate) => ({
+      candidate,
+      cards: resolveCards(candidate.note, system, IGNORE_DIAGNOSTICS, cardLayer),
+    }));
+  const picked = new Set(pickCards(named, deckPath, diagnostics).map(({ card }) => card));
+  const empty = new Set<DeckCandidate>();
+  const byPath = new Map<string, { name: string; count: number; total: number }>();
+  for (const { candidate, cards } of named) {
+    const count = cards.filter((card) => picked.has(card)).length;
+    if (!candidate.partial) continue;
+    if (count === 0) empty.add(candidate);
+    const path = candidate.note.path;
+    const entry = byPath.get(path) ?? {
+      name: path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, ""),
+      count: 0,
+      total: 0,
+    };
+    entry.count += count;
+    entry.total += cards.length;
+    byPath.set(path, entry);
+  }
+  return {
+    kept: selected.filter((candidate) => !empty.has(candidate)),
+    partial: [...byPath.values()],
+  };
+}
 
 /** "24 notes — 20 gear, 4 npc", "+ 6 statblocks" for the cards read from statblocks, or that none matches. */
 function breakdown(cardTypes: readonly string[], statblocks: number): string {

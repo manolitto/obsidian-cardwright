@@ -121,6 +121,7 @@ const en = {
   "deck.notes.count": "{count} notes",
   "deck.notes.count-one": "1 note",
   "deck.notes.none": "no card note matches",
+  "deck.cards-of": "{note}: {count} of {total} cards",
   "deck.statblocks": "Fantasy Statblocks",
   "deck.statblocks.count": "{count} statblocks",
   "deck.statblocks.count-one": "1 statblock",
@@ -157,7 +158,7 @@ const en = {
   "deck-key.folder":
     'The vault folder whose card notes are the deck — one, or a list of several. Default: the deck note\'s own folder, unless `notes` names the notes; "" is the vault root.',
   "deck-key.notes":
-    "Card notes named one by one — a name, a path or a [[link]] — beside or instead of the folder. Named twice, printed twice. A named note the filters drop is reported.",
+    "Card notes named one by one — a name, a path or a [[link]] — beside or instead of the folder; `note#name` is one card of the note, a table row by its name. Named twice, printed twice. A named note the filters drop is reported.",
   "deck-key.fantasy-statblocks":
     "A note without a cardwright block prints one card of this card type per statblock block, read from that block alone. Default: such notes are not in the deck.",
   "deck-key.include-tags-all": "A note must carry every one of these tags.",
@@ -362,6 +363,7 @@ const de: Strings = {
   "deck.notes.count": "{count} Notizen",
   "deck.notes.count-one": "1 Notiz",
   "deck.notes.none": "keine Kartennotiz passt",
+  "deck.cards-of": "{note}: {count} von {total} Karten",
   "deck.statblocks": "Fantasy Statblocks",
   "deck.statblocks.count": "{count} Statblocks",
   "deck.statblocks.count-one": "1 Statblock",
@@ -398,7 +400,7 @@ const de: Strings = {
   "deck-key.folder":
     'Der Vault-Ordner, dessen Kartennotizen das Deck sind — einer oder eine Liste mehrerer. Standard: der Ordner der Deck-Notiz, außer `notes` nennt die Notizen; "" ist die Vault-Wurzel.',
   "deck-key.notes":
-    "Einzeln genannte Kartennotizen — ein Name, ein Pfad oder ein [[Link]] — neben dem Ordner oder statt seiner. Zweimal genannt, zweimal gedruckt. Fällt eine genannte Notiz durch einen Filter, wird das gemeldet.",
+    "Einzeln genannte Kartennotizen — ein Name, ein Pfad oder ein [[Link]] — neben dem Ordner oder statt seiner; `Notiz#Name` ist eine Karte der Notiz, eine Tabellenzeile über ihren Namen. Zweimal genannt, zweimal gedruckt. Fällt eine genannte Notiz durch einen Filter, wird das gemeldet.",
   "deck-key.fantasy-statblocks":
     "Eine Notiz ohne cardwright-Block druckt je statblock-Block eine Karte dieses Kartentyps, gelesen allein aus diesem Block. Standard: solche Notizen gehören nicht zum Deck.",
   "deck-key.include-tags-all": "Eine Notiz muss jedes dieser Tags tragen.",

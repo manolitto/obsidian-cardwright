@@ -22,8 +22,8 @@ export interface SelectionSystem {
  * The notes the selection keeps, in the order given. Every filter is a
  * conjunction; an empty list filters nothing. A folder's note of another
  * system, or of a card type the deck does not list, is left out silently —
- * that is what the deck asked for. A note the deck names under `notes:` is
- * held to the same filters, but one they drop is reported with the reason:
+ * that is what the deck asked for. A note the deck names under `notes:`,
+ * whole or a card of it, is held to the same filters, but one they drop is reported with the reason:
  * someone asked for it by name. So is a card note that names no system at
  * all: it can be in no deck, and someone should hear it.
  *
@@ -40,9 +40,9 @@ export function selectNotes<T extends DeckCandidate>(
   const cardTypeIds = new Set(selection.cardTypeIds);
   const languages = new Set(selection.languages);
 
-  return notes.filter(({ note, tags, listed, statblock }) => {
+  return notes.filter(({ note, tags, listed, cards, statblock }) => {
     const drop = (reason: string): false => {
-      if (listed) {
+      if (listed || cards) {
         diagnostics.warn(
           `${note.path}: named under notes:, but ${reason}; not in the deck`
         );
@@ -132,6 +132,59 @@ function noteLanguage(
     .toLowerCase();
   if (own) return own;
   return (cardTypeId && system.cardTypes[cardTypeId]?.cardSettings.language) ?? "";
+}
+
+// ── The pick ───────────────────────────────────────────────────────
+
+/** A card with how often the deck prints it, before its own copies. */
+export interface PickedCard<C> {
+  card: C;
+  times: number;
+}
+
+/**
+ * The cards of the selected notes that print, each with how often: the
+ * times `notes:` names its note whole, plus the times it names the card
+ * by `#name` (the card's `title`) — at least once for a note the deck
+ * holds anyway, so a note in a folder and one of its cards named once
+ * prints that card once. A note reached only through `#name` entries
+ * keeps only the cards named. Runs on cards, since a table row's name is
+ * known only once the note is resolved.
+ *
+ * A `#name` that matches none of the note's cards is reported, once per
+ * note, with the names it has.
+ */
+export function pickCards<C extends { title: string }>(
+  notes: readonly { candidate: DeckCandidate; cards: readonly C[] }[],
+  deckPath: string,
+  diagnostics: Diagnostics
+): PickedCard<C>[] {
+  const out: PickedCard<C>[] = [];
+  const seen = new Map<Map<string, number>, { path: string; titles: Set<string> }>();
+  for (const { candidate, cards } of notes) {
+    const named = candidate.cards;
+    let titles: Set<string> | undefined;
+    if (named) {
+      const entry = seen.get(named) ?? { path: candidate.note.path, titles: new Set() };
+      seen.set(named, entry);
+      titles = entry.titles;
+    }
+    for (const card of cards) {
+      titles?.add(card.title);
+      const times = (candidate.listed ?? 0) + (named?.get(card.title) ?? 0);
+      if (times > 0) out.push({ card, times });
+      else if (!candidate.partial) out.push({ card, times: 1 });
+    }
+  }
+  for (const [named, { path, titles }] of seen) {
+    for (const name of named.keys()) {
+      if (titles.has(name)) continue;
+      diagnostics.warn(
+        `${deckPath}: notes: no card named "${name}" in ${path}${titles.size > 0 ? `; its cards: ${[...titles].join(", ")}` : ""}`
+      );
+    }
+  }
+  return out;
 }
 
 // ── The sort ───────────────────────────────────────────────────────

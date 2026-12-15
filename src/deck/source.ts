@@ -46,13 +46,21 @@ export interface TaggedNote {
   tags: readonly string[];
 }
 
-/** A candidate note of a deck, marked when the block names it under `notes:`. */
+/** A candidate note of a deck, marked when the block names it, or cards of it, under `notes:`. */
 export interface DeckCandidate extends TaggedNote {
   /**
-   * How often `notes:` names it — each time is the note once more in the
-   * deck. A note someone asked for, so the filter says why it drops one.
+   * How often `notes:` names it whole — each time is the note once more in
+   * the deck. A note someone asked for, so the filter says why it drops one.
    */
   listed?: number;
+  /**
+   * The cards of the file `notes:` names by `#name`, each with how often —
+   * one map for every candidate the file yields, since a name may be any
+   * of their cards. `pickCards` reads it.
+   */
+  cards?: Map<string, number>;
+  /** Reached only through `#name` entries: of its cards, only those named print. */
+  partial?: true;
   /** Read from a `statblock` block of a note without a `cardwright` block, under `fantasy-statblocks:`. */
   statblock?: true;
 }
@@ -64,7 +72,8 @@ export interface DeckCandidate extends TaggedNote {
  * named. A folder named beside a parent listed recursively contributes its
  * notes once; a note named that a folder already holds is that note,
  * named — so a note in a folder and named once prints once, a note named
- * twice (by any spelling) twice.
+ * twice (by any spelling) twice. An entry `note#name` counts the card of
+ * that name instead; a note reached only that way is marked `partial`.
  *
  * A file with a `cardwright` block is one card note. Under
  * `fantasy-statblocks:`, a file without one yields a card note per
@@ -97,24 +106,36 @@ export async function listDeckNotes(
       if (!byPath.has(file.path)) byPath.set(file.path, read(file));
     }
   }
-  for (const target of selection.notes) {
+  for (const { target, card } of selection.notes) {
     const found = await source.resolveNote(target, deckPath);
+    const entry = card === undefined ? target : `${target}#${card}`;
     if (!found) {
-      diagnostics.warn(`${deckPath}: notes: "${target}" — no such note`);
+      diagnostics.warn(`${deckPath}: notes: "${entry}" — no such note`);
       continue;
     }
     let candidates = byPath.get(found.path);
     if (!candidates) {
       candidates = "text" in found ? read(found) : [];
+      if (card !== undefined)
+        for (const candidate of candidates) candidate.partial = true;
       byPath.set(found.path, candidates);
     }
     if (candidates.length === 0) {
       diagnostics.warn(
-        `${deckPath}: notes: "${target}" — ${notCardNote(found, selection.statblocks)}`
+        `${deckPath}: notes: "${entry}" — ${notCardNote(found, selection.statblocks)}`
       );
       continue;
     }
-    for (const candidate of candidates) candidate.listed = (candidate.listed ?? 0) + 1;
+    if (card === undefined) {
+      for (const candidate of candidates) {
+        candidate.listed = (candidate.listed ?? 0) + 1;
+        delete candidate.partial;
+      }
+      continue;
+    }
+    const cards = candidates[0]?.cards ?? new Map<string, number>();
+    cards.set(card, (cards.get(card) ?? 0) + 1);
+    for (const candidate of candidates) candidate.cards = cards;
   }
   return [...byPath.values()].flat();
 }

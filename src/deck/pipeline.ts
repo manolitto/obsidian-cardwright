@@ -5,13 +5,14 @@ import type { CardRenderer, RenderedCard } from "../render/renderer";
 import type { LoadedSystem } from "../systems/loader";
 import { parseDeckBlock, type DeckSelection } from "./block";
 import { applyCopies, type DeckCard, type PhysicalCard } from "./copies";
-import { selectNotes, sortCards, statblockCardTypeProblem } from "./select";
-import { listDeckNotes, type DeckSource } from "./source";
+import { pickCards, selectNotes, sortCards, statblockCardTypeProblem } from "./select";
+import { listDeckNotes, type DeckCandidate, type DeckSource } from "./source";
 
 /**
  * A deck note in, its physical cards out in print order: the block parsed,
  * the folders listed, the notes selected, every note rendered with the
- * deck's layer and laid out, the cards sorted, the copies applied. What
+ * deck's layer, the cards `notes:` picks kept, the cards sorted and laid
+ * out, the copies applied. What
  * comes out is everything the export composes from and nothing it has to
  * compute again.
  */
@@ -83,14 +84,23 @@ export async function buildDeck(
   }
 
   const paint = paintBetween(doc);
-  const rendered: (RenderedCard & { path: string; times: number })[] = [];
-  for (const [index, { note, listed }] of notes.entries()) {
-    const cards = await renderer.render(note, system, diagnostics, cardLayer);
-    for (const card of cards)
-      rendered.push({ ...card, path: note.path, times: listed ?? 1 });
+  const perNote: {
+    candidate: DeckCandidate;
+    cards: (RenderedCard & { path: string })[];
+  }[] = [];
+  for (const [index, candidate] of notes.entries()) {
+    const cards = await renderer.render(candidate.note, system, diagnostics, cardLayer);
+    perNote.push({
+      candidate,
+      cards: cards.map((card) => ({ ...card, path: candidate.note.path })),
+    });
     progress("render", index + 1, notes.length);
     await paint();
   }
+  const rendered = pickCards(perNote, path, diagnostics).map(({ card, times }) => ({
+    ...card,
+    times,
+  }));
   if (rendered.length === 0) {
     throw new Error(
       `${path}: no cards — none of the ${notes.length} selected notes rendered`

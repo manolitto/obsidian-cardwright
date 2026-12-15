@@ -33,6 +33,7 @@ const ARROWS = trackerHtml({ count: 20, label: "Arrows" }, () => undefined);
 function card(body: string, overflowMode: "none" | "extra-cards"): RenderedCard {
   return {
     name: "Synthetic",
+    title: "Synthetic",
     cardTypeId: "card",
     settings: { overflowMode },
     faces: { front: faceHtml({ body }), back: backHtml() },

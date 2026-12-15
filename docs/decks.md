@@ -60,12 +60,34 @@ notes:
 
 An entry is a note's name, its path (with or without `.md`) or a
 wikilink, quoted or not, and it finds the note the way a link written in
-the deck note would — a bare name wherever the note sits. A `|alias` or `#heading` in a
-link is ignored: a deck takes whole notes. A note named twice — in any
+the deck note would — a bare name wherever the note sits. A `|alias` in a
+link is ignored. A note named twice — in any
 spelling — is printed twice, and its `copies` apply to each: named twice
 with `copies: 3` is six cards. A note that is named and also in a `folder`
 counts as named, not once more. The order of the list is not the print
 order; the cards sort as every deck's do.
+
+### One card of a note
+
+After a `#`, an entry names one card of the note by its name — a row of
+a table note, a statblock of a note kept for Fantasy Statblocks:
+
+```cardwright-deck
+system: dragonbane
+notes:
+  - Fischfang#Nebelbarsch
+  - "[[Fischfang#Schlickaal]]"
+```
+
+Only the cards named print, each as often as it is named. A note the
+deck holds anyway prints all its cards: in its `folder`, a card named
+prints as often as it is named, as a note in a folder and named does;
+named whole too, every naming counts — `Fischfang` beside
+`Fischfang#Nebelbarsch` prints Nebelbarsch twice. The name is the card's
+`name` exactly as the card prints it; a row without a name of its own
+takes the note's. A name that matches no card is reported with the names
+the note has. The summary in reading view says how many of a note's
+cards are in: `Fischfang: 2 of 5 cards`.
 
 A named note passes the same filters as any other. Where a folder's note
 that fails them simply stays out, a named one is reported, with the

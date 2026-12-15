@@ -30,6 +30,8 @@ import { tableRows } from "./table";
  * with it is one card per row, the rows sharing everything below them.
  */
 export interface ResolvedCard {
+  /** The card's own name — `name` as the props resolve it, so a table row's, else the note's. */
+  title: string;
   cardTypeId: string;
   /** Baseline → system → card type → deck → note. */
   settings: CardSettings;
@@ -121,12 +123,14 @@ export function resolveCards(
   return rows.flatMap((row) => {
     const raw = { ...below, ...canonicalKeys(row) };
     const props = prepare(raw);
+    const title = titleOf(props, note.name);
     const range = rollRange(props);
     if (!range)
-      return [{ cardTypeId: cardType.declaration.id, settings, language, props }];
+      return [{ title, cardTypeId: cardType.declaration.id, settings, language, props }];
     if (!settings.expandByRoll || range.min === range.max) {
       return [
         {
+          title,
           cardTypeId: cardType.declaration.id,
           settings,
           language,
@@ -138,6 +142,7 @@ export function resolveCards(
     // One card per value; the canonical keys are written over the raw
     // fold, so they win however the note spelled the range.
     return rollValues(range, props["roll"]).map(({ value, roll }) => ({
+      title,
       cardTypeId: cardType.declaration.id,
       settings,
       language,
@@ -145,6 +150,14 @@ export function resolveCards(
       rollMin: value,
     }));
   });
+}
+
+/** A card's name as a deck names it: the `name` prop when it is text or a number, else the note's. */
+function titleOf(props: Record<string, unknown>, noteName: string): string {
+  const name = props["name"];
+  const text =
+    typeof name === "string" || typeof name === "number" ? String(name).trim() : "";
+  return text || noteName;
 }
 
 // ── The roll range ─────────────────────────────────────────────────

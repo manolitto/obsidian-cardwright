@@ -332,10 +332,20 @@ function applyFrontFaceMarkers(orderedRoots: ArrayLike<HTMLElement>): void {
  * counter's width is constant for single-digit counts (the overwhelmingly common
  * case), so the "1 / 2" placeholder matches the eventual "X / N" width;
  * finalizeGroup overwrites the props with the real values (same width → no
- * re-wrap). The measured title sits at its pre-finalize (larger-or-equal) font,
- * so the final scaleTitles pass can only keep the header at the measured height
- * or shrink it — never grow it past the budget. A card-type with no counter
- * placeholder is unaffected (nothing renders under `.cs-overflow-active`).
+ * re-wrap). A card-type with no counter placeholder is unaffected (nothing
+ * renders under `.cs-overflow-active`).
+ *
+ * The titles are re-fitted here, with the counter beside them, so the header is
+ * measured at the height it will print at. Left at the size that fitted without
+ * the counter, a title the counter pushes onto a second line is budgeted at two
+ * lines, then shrinks back to one in the final relayout — after the cut — and
+ * the line it frees stays blank at the foot of the face.
+ *
+ * The re-fit is also what gives a continuation's smaller title its effect (see
+ * markContinuationFace): the face is cloned with the first face's titles at the
+ * INLINE size the scaler committed for them, and an inline size beats the
+ * cascade. `scaleFontSize` clears it and fits from the cascade, so one pass over
+ * the face is all it takes, and the group relayout later finds it already there.
  *
  * Always correct to apply: performSplit only runs once the single card already
  * overflows at the scale floor, so the committed group always has >1 face and
@@ -351,24 +361,13 @@ function applyFrontFaceMarkers(orderedRoots: ArrayLike<HTMLElement>): void {
  * counted into the cut, rather than handed to the face after the cut was
  * already decided.
  *
- * The title has to be re-fitted for the class to mean anything geometrically.
- * The face is cloned from the snapshot, which carries the first face's titles
- * at the INLINE size the scaler committed for them, and an inline size beats
- * the cascade — so a continuation rule that sets a smaller title changes
- * nothing until the title is scaled again. It shows up only on the cards whose
- * titles were scaled at all, i.e. the long ones, which is why it hides: a
- * short title sits at its cascade size on both faces and the class bites
- * immediately, while a two-line title keeps face 1's size through the
- * measurement, then drops to the continuation size in the final relayout and
- * takes a line and a half of head with it — after the cut. `scaleFontSize`
- * clears the inline size and re-fits from the cascade, so one pass over this
- * face is all it takes, and the group relayout later finds it already there.
+ * Called before `reserveOverflowCounter`, whose title re-fit then runs under
+ * this class and with the counter in place.
  *
  * Idempotent; `applyFrontFaceMarkers` re-asserts the whole family on the
  * committed sequence afterwards. */
 function markContinuationFace(cardRoot: HTMLElement): void {
   cardRoot.classList.add(FRONT_CONTINUED_CLASS);
-  scaleTitlesInRoot(cardRoot);
 }
 
 /* What the reserved counter reads until the real numbers are stamped. */
@@ -382,6 +381,7 @@ function reserveOverflowCounter(cardRoot: HTMLElement): void {
   if (!cardRoot.style.getPropertyValue("--cs-front-total")) {
     cardRoot.style.setProperty("--cs-front-total", String(RESERVED_COUNTER.total));
   }
+  scaleTitlesInRoot(cardRoot);
 }
 
 /* ── Layout-candidate helpers ────────────────────────────────────────────────

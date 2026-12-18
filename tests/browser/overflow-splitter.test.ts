@@ -296,6 +296,38 @@ describe("where the cut lands", () => {
     expect(flowWords(container)).toEqual(wordsOfHtml(body));
   });
 
+  it("budgets a title at the size it prints at beside the counter", () => {
+    // The title fits its line alone and has to shrink once the counter stands
+    // beside it, which makes the header a good line of text shorter. A cut
+    // chosen against the taller header would leave that line blank.
+    const title = 'The Lantern of Revealing<span class="cs-overflow-counter"></span>';
+    const css = `${NO_GROWTH}
+.card-title { white-space: nowrap; font-size: 1px; line-height: 4; }
+.card-title .text-scalable { font-size: 20px; }
+.card-body-scalable p { margin: 0; }`;
+    const text = wordsOfHtml(paragraphs(40)).join(" ");
+    const front = faceHtml({ title, body: `<p>${text}</p>` });
+    mounted = mountHost([front, backHtml()], css);
+    // Read afresh each time: the splitter puts copies of the nodes back.
+    const title1 = () => mounted!.container.querySelector<HTMLElement>(".card-title")!;
+    const alone = title1().offsetHeight;
+    const result = scaleAndSplitInDom(mounted.container, {
+      mode: "back-then-cards",
+      layout: ANY,
+      frontHtml: front,
+    });
+    expect(result.clipped).toBe(false);
+
+    const bodies = frontBodies(mounted.container);
+    expect(bodies.length).toBeGreaterThan(2);
+    const line = parseFloat(getComputedStyle(bodies[0]!).lineHeight);
+    expect(alone - title1().offsetHeight).toBeGreaterThan(line);
+    for (const body of bodies.slice(0, -1)) {
+      const foot = body.lastElementChild!.getBoundingClientRect().bottom;
+      expect(body.getBoundingClientRect().bottom - foot).toBeLessThan(line);
+    }
+  });
+
   it("moves an atomic block whole rather than cutting it", () => {
     // Four paragraphs, then a keep-together block too tall to follow them but
     // short enough for a face of its own: it goes over intact.

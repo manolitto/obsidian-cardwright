@@ -7,7 +7,7 @@ data:
   # Name of the skill, ability or spell. Also on the plaque of the back.
   name:
 
-  # Description or rule text of the card — the paragraph below the stat block.
+  # Description or rule text of the card — the text below the stat block. A longer text reads better as a `## Description` section of the note, with paragraphs, lists and `%% card-break %%`; a value here or in the frontmatter takes precedence.
   description:
 
   # Empty boxes to tick off with a pen. A number (`20`), a labelled row (`{ count: 20, label: Arrows }`) or a list of such rows. `group` (default 5) sets how many boxes stand together.

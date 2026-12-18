@@ -10,6 +10,6 @@ Ember-Sparks · 1 card · 2 faces · clipped: no
        p.db-trait "Requirement Word, gesture"
      div.db-stats-row "Casting Time Action Range 10 meters …"
    div.db-effect-block.db-effect-block-bottom
-     p.db-effect-text "A shower of glowing sparks leaps …"
+     p "A shower of glowing sparks leaps …"
      p.db-effect-text "Effect For each power level beyond …"
 2. back [cs-layout-default] scale —

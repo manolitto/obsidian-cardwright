@@ -1,0 +1,20 @@
+Reed-Walk · 2 cards · 4 faces · clipped: no
+1. front [cs-overflow-active cs-layout-default cs-front-first cs-front-has-next] scale 1.00
+   span.db-fill-top
+   div.db-stats-box
+     div.db-stats-row "Rank 2 WP 2 per power …"
+     div.db-stats-row.db-stats-row-wide
+       p.db-trait "Requirement Word, gesture"
+     div.db-stats-row "Casting Time Action Range Self Duration …"
+   span.db-fill-mid
+   div.db-effect-block.db-effect-block-bottom
+     p "The reeds bend under your step …"
+     p "You leave no trace. Whoever follows …"
+     ul (2 items) "wait for the mist to lift, …"
+2. front [cs-overflow-active cs-layout-default cs-front-continued cs-front-has-next] scale 1.00
+   div.db-effect-block.db-effect-block-bottom
+     p "When the spell ends on open …"
+     p.db-effect-text "Cast at dawn it costs no …"
+   span.db-fill-bottom
+3. front [cs-overflow-active cs-layout-default cs-front-continued] scale 1.00
+4. back [cs-layout-default cs-overflow-active] scale —

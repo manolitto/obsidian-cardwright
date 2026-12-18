@@ -5,6 +5,6 @@ language-in-block · 1 card · 2 faces · clipped: no
      div.db-stats-row "Attribute GEW"
    span.db-fill-mid
    div.db-effect-block.db-effect-block-bottom
-     p.db-effect-text "Knoten, Takelage und alles, was an …"
+     p "Knoten, Takelage und alles, was an …"
    span.db-fill-bottom
 2. back [cs-layout-default] scale —

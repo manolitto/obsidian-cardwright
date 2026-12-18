@@ -319,7 +319,8 @@
     {{#if (or (slot "front-text-bottom") (slot "front-effect-bottom") (slot "front-note-bottom"))}}
     <div class="db-effect-block db-effect-block-bottom">
       {{#if (slot "front-text-bottom")}}
-      <p class="db-effect-text">{{slot "front-text-bottom"}}</p>
+      {{!-- A body, not a value: it may be a section of the note. --}}
+      {{slot "front-text-bottom" markdown="block"}}
       {{/if}}
       {{#if (slot "front-effect-bottom")}}
       <p class="db-effect-text"><span class="db-effect-label">{{t "effect-label"}}</span>{{slot "front-effect-bottom"}}</p>

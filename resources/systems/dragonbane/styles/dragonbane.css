@@ -1271,7 +1271,10 @@
   padding: 0.1em 0;
 }
 
-.card-root.dragonbane .db-effect-text {
+/* Also a description's markdown paragraphs; `:where()` leaves their margin
+   to the general paragraph rule. */
+.card-root.dragonbane .db-effect-text,
+.card-root.dragonbane :where(.db-effect-block > p) {
   font-family: var(--font-body);
   font-size: 1em;
   line-height: 1.37;

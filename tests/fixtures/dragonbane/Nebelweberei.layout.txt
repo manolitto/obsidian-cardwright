@@ -7,10 +7,10 @@ Nebelweberei · 2 cards · 4 faces · clipped: no
        p.db-trait "Voraussetzung Beruf Nebelweber oder Magiebegabung"
    span.db-fill-mid
    div.db-effect-block.db-effect-block-bottom.cs-split-head
-     p.db-effect-text.cs-split-head "Nebelweber lesen das Wetter wie andere …"
+     p.cs-split-head "Nebelweber lesen das Wetter wie andere …"
 2. front [cs-overflow-active cs-layout-default cs-front-continued cs-front-has-next] scale 0.99
    div.db-effect-block.db-effect-block-bottom.cs-split-continuation.cs-split-head
-     p.db-effect-text.cs-split-continuation "ans Wasser wird der Dunst störrisch …"
+     p.cs-split-continuation "ans Wasser wird der Dunst störrisch …"
      p.db-effect-text.cs-split-head "Effekt Du kannst die Zauber und …"
 3. front [cs-overflow-active cs-layout-default cs-front-continued] scale 0.99
    div.db-effect-block.db-effect-block-bottom.cs-split-continuation

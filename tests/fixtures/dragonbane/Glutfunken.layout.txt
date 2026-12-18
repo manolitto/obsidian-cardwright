@@ -10,6 +10,6 @@ Glutfunken · 1 card · 2 faces · clipped: no
        p.db-trait "Vorgabe Wort, Geste"
      div.db-stats-row "Zauberdauer Aktion Reichweite 10 Meter Wirkungsdauer …"
    div.db-effect-block.db-effect-block-bottom
-     p.db-effect-text "Ein Schauer glühender Funken springt von …"
+     p "Ein Schauer glühender Funken springt von …"
      p.db-effect-text "Effekt Je Kraftstufe über der ersten: …"
 2. back [cs-layout-default] scale —
